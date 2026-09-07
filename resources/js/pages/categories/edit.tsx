@@ -1,5 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import CategoryController, { index as categoriesIndex } from '@/actions/App/Http/Controllers/CategoryController';
+import CategoryController, {
+    index as categoriesIndex,
+} from '@/actions/App/Http/Controllers/CategoryController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -20,9 +22,15 @@ export default function CategoriesEdit({ category }: { category: Category }) {
             <Head title={`Editar — ${category.name}`} />
 
             <div className="space-y-6 p-6">
-                <Heading title="Editar categoría" description={`Modificando "${category.name}"`} />
+                <Heading
+                    title="Editar categoría"
+                    description={`Modificando "${category.name}"`}
+                />
 
-                <Form {...CategoryController.update.form(category)} className="max-w-lg space-y-5">
+                <Form
+                    {...CategoryController.update.form(category)}
+                    className="max-w-lg space-y-5"
+                >
                     {({ errors, processing }) => (
                         <>
                             <div className="grid gap-2">
@@ -54,15 +62,21 @@ export default function CategoriesEdit({ category }: { category: Category }) {
                                     defaultChecked={category.is_active}
                                     value="1"
                                 />
-                                <Label htmlFor="is_active">Categoría activa</Label>
+                                <Label htmlFor="is_active">
+                                    Categoría activa
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Guardar cambios'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Guardar cambios'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={categoriesIndex.url()}>Cancelar</Link>
+                                    <Link href={categoriesIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

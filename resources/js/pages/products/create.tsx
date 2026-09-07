@@ -1,12 +1,20 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import ProductController, { index as productsIndex } from '@/actions/App/Http/Controllers/ProductController';
+import ProductController, {
+    index as productsIndex,
+} from '@/actions/App/Http/Controllers/ProductController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 interface Option {
     id: number;
@@ -30,7 +38,10 @@ function deriveCategoryPrefix(name: string): string {
             .slice(0, 4);
     }
 
-    return stripped.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 4);
+    return stripped
+        .replace(/[^a-zA-Z]/g, '')
+        .toUpperCase()
+        .slice(0, 4);
 }
 
 export default function ProductsCreate({
@@ -61,7 +72,9 @@ export default function ProductsCreate({
         setData('category_id', categoryId);
 
         if (!data.sku) {
-            const category = categories.find((c) => String(c.id) === categoryId);
+            const category = categories.find(
+                (c) => String(c.id) === categoryId,
+            );
 
             if (category) {
                 const prefix = deriveCategoryPrefix(category.name);
@@ -81,7 +94,10 @@ export default function ProductsCreate({
             <Head title="Nuevo producto" />
 
             <div className="space-y-6 p-6">
-                <Heading title="Nuevo producto" description="Registra un producto en el catálogo" />
+                <Heading
+                    title="Nuevo producto"
+                    description="Registra un producto en el catálogo"
+                />
 
                 <form onSubmit={submit} className="max-w-2xl space-y-5">
                     <div className="grid grid-cols-2 gap-4">
@@ -102,7 +118,9 @@ export default function ProductsCreate({
                             <Input
                                 id="barcode"
                                 value={data.barcode}
-                                onChange={(e) => setData('barcode', e.target.value)}
+                                onChange={(e) =>
+                                    setData('barcode', e.target.value)
+                                }
                                 placeholder="Opcional"
                             />
                             <InputError message={errors.barcode} />
@@ -126,7 +144,9 @@ export default function ProductsCreate({
                         <Input
                             id="description"
                             value={data.description}
-                            onChange={(e) => setData('description', e.target.value)}
+                            onChange={(e) =>
+                                setData('description', e.target.value)
+                            }
                             placeholder="Opcional"
                         />
                         <InputError message={errors.description} />
@@ -141,7 +161,9 @@ export default function ProductsCreate({
                                 step="0.01"
                                 min="0"
                                 value={data.price}
-                                onChange={(e) => setData('price', e.target.value)}
+                                onChange={(e) =>
+                                    setData('price', e.target.value)
+                                }
                                 placeholder="0.00"
                                 required
                             />
@@ -156,7 +178,9 @@ export default function ProductsCreate({
                                 step="0.01"
                                 min="0"
                                 value={data.cost}
-                                onChange={(e) => setData('cost', e.target.value)}
+                                onChange={(e) =>
+                                    setData('cost', e.target.value)
+                                }
                                 placeholder="0.00"
                             />
                             <InputError message={errors.cost} />
@@ -174,7 +198,10 @@ export default function ProductsCreate({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {units.map((u) => (
-                                        <SelectItem key={u.value} value={u.value}>
+                                        <SelectItem
+                                            key={u.value}
+                                            value={u.value}
+                                        >
                                             {u.label}
                                         </SelectItem>
                                     ))}
@@ -197,7 +224,10 @@ export default function ProductsCreate({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {categories.map((cat) => (
-                                        <SelectItem key={cat.id} value={String(cat.id)}>
+                                        <SelectItem
+                                            key={cat.id}
+                                            value={String(cat.id)}
+                                        >
                                             {cat.name}
                                         </SelectItem>
                                     ))}
@@ -217,7 +247,10 @@ export default function ProductsCreate({
                                 </SelectTrigger>
                                 <SelectContent>
                                     {suppliers.map((sup) => (
-                                        <SelectItem key={sup.id} value={String(sup.id)}>
+                                        <SelectItem
+                                            key={sup.id}
+                                            value={String(sup.id)}
+                                        >
                                             {sup.name}
                                         </SelectItem>
                                     ))}
@@ -231,7 +264,9 @@ export default function ProductsCreate({
                         <Checkbox
                             id="is_active"
                             checked={data.is_active}
-                            onCheckedChange={(checked) => setData('is_active', Boolean(checked))}
+                            onCheckedChange={(checked) =>
+                                setData('is_active', Boolean(checked))
+                            }
                         />
                         <Label htmlFor="is_active">Producto activo</Label>
                     </div>

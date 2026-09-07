@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import SupplierController, { index as suppliersIndex } from '@/actions/App/Http/Controllers/SupplierController';
+import SupplierController, {
+    index as suppliersIndex,
+} from '@/actions/App/Http/Controllers/SupplierController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -14,7 +16,10 @@ export default function SuppliersCreate() {
             <Head title="Nuevo proveedor" />
 
             <div className="space-y-6 p-6">
-                <Heading title="Nuevo proveedor" description="Registra un nuevo proveedor" />
+                <Heading
+                    title="Nuevo proveedor"
+                    description="Registra un nuevo proveedor"
+                />
 
                 <Form
                     {...SupplierController.store.form()}
@@ -35,7 +40,9 @@ export default function SuppliersCreate() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="contact_name">Nombre de contacto</Label>
+                                <Label htmlFor="contact_name">
+                                    Nombre de contacto
+                                </Label>
                                 <Input
                                     id="contact_name"
                                     name="contact_name"
@@ -79,16 +86,27 @@ export default function SuppliersCreate() {
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Checkbox id="is_active" name="is_active" defaultChecked value="1" />
-                                <Label htmlFor="is_active">Proveedor activo</Label>
+                                <Checkbox
+                                    id="is_active"
+                                    name="is_active"
+                                    defaultChecked
+                                    value="1"
+                                />
+                                <Label htmlFor="is_active">
+                                    Proveedor activo
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Registrar proveedor'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Registrar proveedor'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={suppliersIndex.url()}>Cancelar</Link>
+                                    <Link href={suppliersIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

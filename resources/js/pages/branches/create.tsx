@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import BranchController, { index as branchesIndex } from '@/actions/App/Http/Controllers/BranchController';
+import BranchController, {
+    index as branchesIndex,
+} from '@/actions/App/Http/Controllers/BranchController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -14,7 +16,10 @@ export default function BranchesCreate() {
             <Head title="Nueva sucursal" />
 
             <div className="space-y-6 p-6">
-                <Heading title="Nueva sucursal" description="Registra una nueva sucursal de la ferretería" />
+                <Heading
+                    title="Nueva sucursal"
+                    description="Registra una nueva sucursal de la ferretería"
+                />
 
                 <Form
                     {...BranchController.store.form()}
@@ -57,16 +62,27 @@ export default function BranchesCreate() {
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Checkbox id="is_active" name="is_active" defaultChecked value="1" />
-                                <Label htmlFor="is_active">Sucursal activa</Label>
+                                <Checkbox
+                                    id="is_active"
+                                    name="is_active"
+                                    defaultChecked
+                                    value="1"
+                                />
+                                <Label htmlFor="is_active">
+                                    Sucursal activa
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Registrar sucursal'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Registrar sucursal'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={branchesIndex.url()}>Cancelar</Link>
+                                    <Link href={branchesIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

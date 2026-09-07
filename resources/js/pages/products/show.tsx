@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeftIcon, PencilIcon, TrashIcon } from 'lucide-react';
-import ProductController, { index as productsIndex } from '@/actions/App/Http/Controllers/ProductController';
+import ProductController, {
+    index as productsIndex,
+} from '@/actions/App/Http/Controllers/ProductController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -41,12 +43,22 @@ export default function ProductsShow({ product }: { product: Product }) {
                         </Button>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h1 className="text-xl font-semibold tracking-tight">{product.name}</h1>
-                                <Badge variant={product.is_active ? 'default' : 'secondary'}>
+                                <h1 className="text-xl font-semibold tracking-tight">
+                                    {product.name}
+                                </h1>
+                                <Badge
+                                    variant={
+                                        product.is_active
+                                            ? 'default'
+                                            : 'secondary'
+                                    }
+                                >
                                     {product.is_active ? 'Activo' : 'Inactivo'}
                                 </Badge>
                             </div>
-                            <p className="font-mono text-xs text-muted-foreground">{product.sku}</p>
+                            <p className="font-mono text-xs text-muted-foreground">
+                                {product.sku}
+                            </p>
                         </div>
                     </div>
 
@@ -65,18 +77,30 @@ export default function ProductsShow({ product }: { product: Product }) {
                 </div>
 
                 <div className="grid max-w-2xl gap-6 md:grid-cols-2">
-                    <div className="rounded-md border divide-y">
+                    <div className="divide-y rounded-md border">
                         <SectionTitle>Información general</SectionTitle>
                         <Row label="SKU" value={product.sku} />
-                        <Row label="Código de barras" value={product.barcode ?? '—'} />
+                        <Row
+                            label="Código de barras"
+                            value={product.barcode ?? '—'}
+                        />
                         <Row label="Nombre" value={product.name} />
-                        <Row label="Descripción" value={product.description ?? '—'} />
+                        <Row
+                            label="Descripción"
+                            value={product.description ?? '—'}
+                        />
                         <Row label="Unidad" value={product.unit} />
-                        <Row label="Categoría" value={product.category?.name ?? '—'} />
-                        <Row label="Proveedor" value={product.supplier?.name ?? '—'} />
+                        <Row
+                            label="Categoría"
+                            value={product.category?.name ?? '—'}
+                        />
+                        <Row
+                            label="Proveedor"
+                            value={product.supplier?.name ?? '—'}
+                        />
                     </div>
 
-                    <div className="rounded-md border divide-y">
+                    <div className="divide-y rounded-md border">
                         <SectionTitle>Precios</SectionTitle>
                         <Row
                             label="Precio de venta"
@@ -84,7 +108,11 @@ export default function ProductsShow({ product }: { product: Product }) {
                         />
                         <Row
                             label="Costo"
-                            value={product.cost ? `$${Number(product.cost).toFixed(2)}` : '—'}
+                            value={
+                                product.cost
+                                    ? `$${Number(product.cost).toFixed(2)}`
+                                    : '—'
+                            }
                         />
                         {product.cost && (
                             <Row
@@ -94,7 +122,9 @@ export default function ProductsShow({ product }: { product: Product }) {
                         )}
                         <Row
                             label="Registrado el"
-                            value={new Date(product.created_at).toLocaleDateString('es', {
+                            value={new Date(
+                                product.created_at,
+                            ).toLocaleDateString('es', {
                                 day: 'numeric',
                                 month: 'long',
                                 year: 'numeric',
@@ -109,7 +139,7 @@ export default function ProductsShow({ product }: { product: Product }) {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
     return (
-        <div className="bg-muted/50 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="bg-muted/50 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {children}
         </div>
     );
@@ -118,7 +148,9 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 function Row({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex items-baseline gap-4 px-4 py-3">
-            <span className="w-36 shrink-0 text-sm text-muted-foreground">{label}</span>
+            <span className="w-36 shrink-0 text-sm text-muted-foreground">
+                {label}
+            </span>
             <span className="text-sm font-medium">{value}</span>
         </div>
     );

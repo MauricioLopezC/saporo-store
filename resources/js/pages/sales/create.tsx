@@ -1,6 +1,8 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { PlusIcon, TrashIcon } from 'lucide-react';
-import SaleController, { index as salesIndex } from '@/actions/App/Http/Controllers/SaleController';
+import SaleController, {
+    index as salesIndex,
+} from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import ProductSearchSelect from '@/components/product-search-select';
@@ -34,7 +36,12 @@ interface SaleItemForm {
     discount: number;
 }
 
-const emptyItem = (): SaleItemForm => ({ product_id: '', quantity: 1, unit_price: 0, discount: 0 });
+const emptyItem = (): SaleItemForm => ({
+    product_id: '',
+    quantity: 1,
+    unit_price: 0,
+    discount: 0,
+});
 
 export default function SalesCreate({
     branches,
@@ -71,14 +78,21 @@ export default function SalesCreate({
     }
 
     function removeItem(index: number) {
-        setData('items', data.items.filter((_, i) => i !== index));
+        setData(
+            'items',
+            data.items.filter((_, i) => i !== index),
+        );
     }
 
-    function updateItem(index: number, field: keyof SaleItemForm, value: number | string) {
+    function updateItem(
+        index: number,
+        field: keyof SaleItemForm,
+        value: number | string,
+    ) {
         const updated = data.items.map((item, i) => {
             if (i !== index) {
- return item; 
-}
+                return item;
+            }
 
             const next = { ...item, [field]: value };
 
@@ -95,7 +109,10 @@ export default function SalesCreate({
         return Math.max(0, (item.unit_price - item.discount) * item.quantity);
     }
 
-    const itemsSubtotal = data.items.reduce((sum, item) => sum + itemSubtotal(item), 0);
+    const itemsSubtotal = data.items.reduce(
+        (sum, item) => sum + itemSubtotal(item),
+        0,
+    );
     const total = itemsSubtotal - data.discount + data.tax;
 
     function submit(e: React.FormEvent) {
@@ -103,14 +120,18 @@ export default function SalesCreate({
         post(SaleController.store.url());
     }
 
-    const selectClass = 'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
+    const selectClass =
+        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
 
     return (
         <>
             <Head title="Nueva venta" />
 
             <div className="space-y-6 p-6">
-                <Heading title="Nueva venta" description="Registra una venta con sus ítems" />
+                <Heading
+                    title="Nueva venta"
+                    description="Registra una venta con sus ítems"
+                />
 
                 <form onSubmit={submit} className="max-w-3xl space-y-6">
                     {/* Cabecera */}
@@ -120,13 +141,19 @@ export default function SalesCreate({
                             <select
                                 id="branch_id"
                                 value={data.branch_id}
-                                onChange={(e) => setData('branch_id', Number(e.target.value))}
+                                onChange={(e) =>
+                                    setData('branch_id', Number(e.target.value))
+                                }
                                 required
                                 className={selectClass}
                             >
-                                <option value="">Selecciona una sucursal</option>
+                                <option value="">
+                                    Selecciona una sucursal
+                                </option>
                                 {branches.map((b) => (
-                                    <option key={b.id} value={b.id}>{b.name}</option>
+                                    <option key={b.id} value={b.id}>
+                                        {b.name}
+                                    </option>
                                 ))}
                             </select>
                             <InputError message={errors.branch_id} />
@@ -137,12 +164,21 @@ export default function SalesCreate({
                             <select
                                 id="customer_id"
                                 value={data.customer_id}
-                                onChange={(e) => setData('customer_id', e.target.value ? Number(e.target.value) : '')}
+                                onChange={(e) =>
+                                    setData(
+                                        'customer_id',
+                                        e.target.value
+                                            ? Number(e.target.value)
+                                            : '',
+                                    )
+                                }
                                 className={selectClass}
                             >
                                 <option value="">Consumidor final</option>
                                 {customers.map((c) => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
                                 ))}
                             </select>
                             <InputError message={errors.customer_id} />
@@ -153,7 +189,9 @@ export default function SalesCreate({
                             <select
                                 id="status"
                                 value={data.status}
-                                onChange={(e) => setData('status', e.target.value)}
+                                onChange={(e) =>
+                                    setData('status', e.target.value)
+                                }
                                 className={selectClass}
                             >
                                 <option value="PENDING">Pendiente</option>
@@ -167,7 +205,9 @@ export default function SalesCreate({
                             <Input
                                 id="notes"
                                 value={data.notes}
-                                onChange={(e) => setData('notes', e.target.value)}
+                                onChange={(e) =>
+                                    setData('notes', e.target.value)
+                                }
                                 placeholder="Opcional"
                             />
                             <InputError message={errors.notes} />
@@ -178,26 +218,43 @@ export default function SalesCreate({
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
                             <Label>Ítems *</Label>
-                            <Button type="button" variant="outline" size="sm" onClick={addItem}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={addItem}
+                            >
                                 <PlusIcon />
                                 Agregar ítem
                             </Button>
                         </div>
 
                         {(errors as any).items && (
-                            <p className="text-sm text-destructive">{(errors as any).items}</p>
+                            <p className="text-sm text-destructive">
+                                {(errors as any).items}
+                            </p>
                         )}
 
                         <div className="rounded-md border">
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b bg-muted/50">
-                                        <th className="px-3 py-2 text-left font-medium text-muted-foreground">Producto</th>
-                                        <th className="px-3 py-2 text-right font-medium text-muted-foreground w-24">Cantidad</th>
-                                        <th className="px-3 py-2 text-right font-medium text-muted-foreground w-28">Precio unit.</th>
-                                        <th className="px-3 py-2 text-right font-medium text-muted-foreground w-24">Desc. unit.</th>
-                                        <th className="px-3 py-2 text-right font-medium text-muted-foreground w-24">Subtotal</th>
-                                        <th className="px-3 py-2 w-10"></th>
+                                        <th className="px-3 py-2 text-left font-medium text-muted-foreground">
+                                            Producto
+                                        </th>
+                                        <th className="w-24 px-3 py-2 text-right font-medium text-muted-foreground">
+                                            Cantidad
+                                        </th>
+                                        <th className="w-28 px-3 py-2 text-right font-medium text-muted-foreground">
+                                            Precio unit.
+                                        </th>
+                                        <th className="w-24 px-3 py-2 text-right font-medium text-muted-foreground">
+                                            Desc. unit.
+                                        </th>
+                                        <th className="w-24 px-3 py-2 text-right font-medium text-muted-foreground">
+                                            Subtotal
+                                        </th>
+                                        <th className="w-10 px-3 py-2"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
@@ -207,22 +264,64 @@ export default function SalesCreate({
                                                 <ProductSearchSelect
                                                     products={products}
                                                     value={item.product_id}
-                                                    onChange={(id) => updateItem(index, 'product_id', id)}
+                                                    onChange={(id) =>
+                                                        updateItem(
+                                                            index,
+                                                            'product_id',
+                                                            id,
+                                                        )
+                                                    }
                                                     required
                                                 />
-                                                <InputError message={(errors as any)[`items.${index}.product_id`]} />
+                                                <InputError
+                                                    message={
+                                                        (errors as any)[
+                                                            `items.${index}.product_id`
+                                                        ]
+                                                    }
+                                                />
                                             </td>
                                             <td className="px-3 py-2">
                                                 <Input
                                                     type="number"
-                                                    min={integerUnits.includes(productMap[item.product_id as number]?.unit ?? '') ? '1' : '0.001'}
-                                                    step={integerUnits.includes(productMap[item.product_id as number]?.unit ?? '') ? '1' : '0.001'}
+                                                    min={
+                                                        integerUnits.includes(
+                                                            productMap[
+                                                                item.product_id as number
+                                                            ]?.unit ?? '',
+                                                        )
+                                                            ? '1'
+                                                            : '0.001'
+                                                    }
+                                                    step={
+                                                        integerUnits.includes(
+                                                            productMap[
+                                                                item.product_id as number
+                                                            ]?.unit ?? '',
+                                                        )
+                                                            ? '1'
+                                                            : '0.001'
+                                                    }
                                                     value={item.quantity}
-                                                    onChange={(e) => updateItem(index, 'quantity', parseFloat(e.target.value) || 0)}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            index,
+                                                            'quantity',
+                                                            parseFloat(
+                                                                e.target.value,
+                                                            ) || 0,
+                                                        )
+                                                    }
                                                     required
                                                     className="text-right"
                                                 />
-                                                <InputError message={(errors as any)[`items.${index}.quantity`]} />
+                                                <InputError
+                                                    message={
+                                                        (errors as any)[
+                                                            `items.${index}.quantity`
+                                                        ]
+                                                    }
+                                                />
                                             </td>
                                             <td className="px-3 py-2">
                                                 <Input
@@ -230,11 +329,25 @@ export default function SalesCreate({
                                                     min="0"
                                                     step="0.01"
                                                     value={item.unit_price}
-                                                    onChange={(e) => updateItem(index, 'unit_price', parseFloat(e.target.value) || 0)}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            index,
+                                                            'unit_price',
+                                                            parseFloat(
+                                                                e.target.value,
+                                                            ) || 0,
+                                                        )
+                                                    }
                                                     required
                                                     className="text-right"
                                                 />
-                                                <InputError message={(errors as any)[`items.${index}.unit_price`]} />
+                                                <InputError
+                                                    message={
+                                                        (errors as any)[
+                                                            `items.${index}.unit_price`
+                                                        ]
+                                                    }
+                                                />
                                             </td>
                                             <td className="px-3 py-2">
                                                 <Input
@@ -242,11 +355,19 @@ export default function SalesCreate({
                                                     min="0"
                                                     step="0.01"
                                                     value={item.discount}
-                                                    onChange={(e) => updateItem(index, 'discount', parseFloat(e.target.value) || 0)}
+                                                    onChange={(e) =>
+                                                        updateItem(
+                                                            index,
+                                                            'discount',
+                                                            parseFloat(
+                                                                e.target.value,
+                                                            ) || 0,
+                                                        )
+                                                    }
                                                     className="text-right"
                                                 />
                                             </td>
-                                            <td className="px-3 py-2 text-right tabular-nums font-medium">
+                                            <td className="px-3 py-2 text-right font-medium tabular-nums">
                                                 ${itemSubtotal(item).toFixed(2)}
                                             </td>
                                             <td className="px-3 py-2">
@@ -255,8 +376,12 @@ export default function SalesCreate({
                                                     variant="ghost"
                                                     size="icon"
                                                     className="text-destructive hover:text-destructive"
-                                                    onClick={() => removeItem(index)}
-                                                    disabled={data.items.length === 1}
+                                                    onClick={() =>
+                                                        removeItem(index)
+                                                    }
+                                                    disabled={
+                                                        data.items.length === 1
+                                                    }
                                                 >
                                                     <TrashIcon className="h-4 w-4" />
                                                 </Button>
@@ -271,34 +396,54 @@ export default function SalesCreate({
                     {/* Totales */}
                     <div className="ml-auto max-w-xs space-y-2 rounded-md border p-4">
                         <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">Subtotal</span>
-                            <span className="tabular-nums">${itemsSubtotal.toFixed(2)}</span>
+                            <span className="text-muted-foreground">
+                                Subtotal
+                            </span>
+                            <span className="tabular-nums">
+                                ${itemsSubtotal.toFixed(2)}
+                            </span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <span className="w-24 shrink-0 text-sm text-muted-foreground">Descuento</span>
+                            <span className="w-24 shrink-0 text-sm text-muted-foreground">
+                                Descuento
+                            </span>
                             <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={data.discount}
-                                onChange={(e) => setData('discount', parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                    setData(
+                                        'discount',
+                                        parseFloat(e.target.value) || 0,
+                                    )
+                                }
                                 className="h-7 text-right text-sm"
                             />
                         </div>
                         <div className="flex items-center gap-3">
-                            <span className="w-24 shrink-0 text-sm text-muted-foreground">Impuesto</span>
+                            <span className="w-24 shrink-0 text-sm text-muted-foreground">
+                                Impuesto
+                            </span>
                             <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={data.tax}
-                                onChange={(e) => setData('tax', parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                    setData(
+                                        'tax',
+                                        parseFloat(e.target.value) || 0,
+                                    )
+                                }
                                 className="h-7 text-right text-sm"
                             />
                         </div>
                         <div className="flex justify-between border-t pt-2 text-sm font-semibold">
                             <span>Total</span>
-                            <span className="tabular-nums">${total.toFixed(2)}</span>
+                            <span className="tabular-nums">
+                                ${total.toFixed(2)}
+                            </span>
                         </div>
                     </div>
 

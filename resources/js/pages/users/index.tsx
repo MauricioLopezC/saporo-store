@@ -1,6 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon, PencilIcon, TrashIcon } from 'lucide-react';
-import UserController, { index as usersIndex } from '@/actions/App/Http/Controllers/UserController';
+import UserController, {
+    index as usersIndex,
+} from '@/actions/App/Http/Controllers/UserController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -33,7 +35,8 @@ export default function UsersIndex({
 }) {
     const { flash, auth } = usePage().props;
 
-    const roleLabel = (value: string) => roles.find((r) => r.value === value)?.label ?? value;
+    const roleLabel = (value: string) =>
+        roles.find((r) => r.value === value)?.label ?? value;
 
     const isAdmin = auth.user.role === 'admin';
 
@@ -50,7 +53,9 @@ export default function UsersIndex({
             <div className="space-y-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Usuarios</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Usuarios
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             {users.total} usuario{users.total !== 1 ? 's' : ''}
                         </p>
@@ -73,16 +78,27 @@ export default function UsersIndex({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Nombre</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Correo</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Rol</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Acciones</th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Nombre
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Correo
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Rol
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {users.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">
+                                    <td
+                                        colSpan={4}
+                                        className="px-4 py-10 text-center text-muted-foreground"
+                                    >
                                         No hay usuarios registrados.
                                     </td>
                                 </tr>
@@ -92,34 +108,59 @@ export default function UsersIndex({
                                     <td className="px-4 py-3 font-medium">
                                         {user.name}
                                         {user.id === auth.user.id && (
-                                            <span className="ml-2 text-xs text-muted-foreground">(tú)</span>
+                                            <span className="ml-2 text-xs text-muted-foreground">
+                                                (tú)
+                                            </span>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3 text-muted-foreground">{user.email}</td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {user.email}
+                                    </td>
                                     <td className="px-4 py-3">
-                                        <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                                        <Badge
+                                            variant={
+                                                user.role === 'admin'
+                                                    ? 'default'
+                                                    : 'secondary'
+                                            }
+                                        >
                                             {roleLabel(user.role)}
                                         </Badge>
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={UserController.edit.url(user)}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={UserController.edit.url(
+                                                        user,
+                                                    )}
+                                                >
                                                     <PencilIcon />
-                                                    <span className="sr-only">Editar</span>
+                                                    <span className="sr-only">
+                                                        Editar
+                                                    </span>
                                                 </Link>
                                             </Button>
-                                            {isAdmin && user.id !== auth.user.id && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-destructive hover:text-destructive"
-                                                    onClick={() => handleDelete(user)}
-                                                >
-                                                    <TrashIcon />
-                                                    <span className="sr-only">Eliminar</span>
-                                                </Button>
-                                            )}
+                                            {isAdmin &&
+                                                user.id !== auth.user.id && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            handleDelete(user)
+                                                        }
+                                                    >
+                                                        <TrashIcon />
+                                                        <span className="sr-only">
+                                                            Eliminar
+                                                        </span>
+                                                    </Button>
+                                                )}
                                         </div>
                                     </td>
                                 </tr>
@@ -139,9 +180,18 @@ export default function UsersIndex({
                                 asChild={!!link.url && !link.active}
                             >
                                 {link.url && !link.active ? (
-                                    <Link href={link.url} dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <Link
+                                        href={link.url}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 ) : (
-                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <span
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 )}
                             </Button>
                         ))}

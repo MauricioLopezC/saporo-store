@@ -1,5 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import SaleController, { index as salesIndex } from '@/actions/App/Http/Controllers/SaleController';
+import SaleController, {
+    index as salesIndex,
+} from '@/actions/App/Http/Controllers/SaleController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -32,7 +34,13 @@ interface StatusOption {
     label: string;
 }
 
-export default function SalesEdit({ sale, statuses }: { sale: Sale; statuses: StatusOption[] }) {
+export default function SalesEdit({
+    sale,
+    statuses,
+}: {
+    sale: Sale;
+    statuses: StatusOption[];
+}) {
     const { data, setData, put, processing, errors } = useForm({
         status: sale.status,
         discount: parseFloat(sale.discount),
@@ -47,7 +55,8 @@ export default function SalesEdit({ sale, statuses }: { sale: Sale; statuses: St
         put(SaleController.update.url(sale));
     }
 
-    const selectClass = 'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
+    const selectClass =
+        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
 
     return (
         <>
@@ -66,11 +75,15 @@ export default function SalesEdit({ sale, statuses }: { sale: Sale; statuses: St
                             <select
                                 id="status"
                                 value={data.status}
-                                onChange={(e) => setData('status', e.target.value)}
+                                onChange={(e) =>
+                                    setData('status', e.target.value)
+                                }
                                 className={selectClass}
                             >
                                 {statuses.map((s) => (
-                                    <option key={s.value} value={s.value}>{s.label}</option>
+                                    <option key={s.value} value={s.value}>
+                                        {s.label}
+                                    </option>
                                 ))}
                             </select>
                             <InputError message={errors.status} />
@@ -81,7 +94,9 @@ export default function SalesEdit({ sale, statuses }: { sale: Sale; statuses: St
                             <Input
                                 id="notes"
                                 value={data.notes}
-                                onChange={(e) => setData('notes', e.target.value)}
+                                onChange={(e) =>
+                                    setData('notes', e.target.value)
+                                }
                                 placeholder="Opcional"
                             />
                             <InputError message={errors.notes} />
@@ -95,21 +110,49 @@ export default function SalesEdit({ sale, statuses }: { sale: Sale; statuses: St
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b bg-muted/50">
-                                        <th className="px-4 py-2 text-left font-medium text-muted-foreground">SKU</th>
-                                        <th className="px-4 py-2 text-left font-medium text-muted-foreground">Producto</th>
-                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">Cantidad</th>
-                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">Precio unit.</th>
-                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">Subtotal</th>
+                                        <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                            SKU
+                                        </th>
+                                        <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                            Producto
+                                        </th>
+                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                            Cantidad
+                                        </th>
+                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                            Precio unit.
+                                        </th>
+                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                            Subtotal
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
                                     {sale.items.map((item) => (
                                         <tr key={item.id}>
-                                            <td className="px-4 py-2 font-mono text-xs text-muted-foreground">{item.product.sku}</td>
-                                            <td className="px-4 py-2">{item.product.name}</td>
-                                            <td className="px-4 py-2 text-right tabular-nums">{Number(item.quantity).toLocaleString('es')}</td>
-                                            <td className="px-4 py-2 text-right tabular-nums">${Number(item.unit_price).toFixed(2)}</td>
-                                            <td className="px-4 py-2 text-right tabular-nums font-medium">${Number(item.subtotal).toFixed(2)}</td>
+                                            <td className="px-4 py-2 font-mono text-xs text-muted-foreground">
+                                                {item.product.sku}
+                                            </td>
+                                            <td className="px-4 py-2">
+                                                {item.product.name}
+                                            </td>
+                                            <td className="px-4 py-2 text-right tabular-nums">
+                                                {Number(
+                                                    item.quantity,
+                                                ).toLocaleString('es')}
+                                            </td>
+                                            <td className="px-4 py-2 text-right tabular-nums">
+                                                $
+                                                {Number(
+                                                    item.unit_price,
+                                                ).toFixed(2)}
+                                            </td>
+                                            <td className="px-4 py-2 text-right font-medium tabular-nums">
+                                                $
+                                                {Number(item.subtotal).toFixed(
+                                                    2,
+                                                )}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -120,36 +163,56 @@ export default function SalesEdit({ sale, statuses }: { sale: Sale; statuses: St
                     {/* Totales editables */}
                     <div className="ml-auto max-w-xs space-y-2 rounded-md border p-4">
                         <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">Subtotal</span>
-                            <span className="tabular-nums">${Number(sale.subtotal).toFixed(2)}</span>
+                            <span className="text-muted-foreground">
+                                Subtotal
+                            </span>
+                            <span className="tabular-nums">
+                                ${Number(sale.subtotal).toFixed(2)}
+                            </span>
                         </div>
                         <div className="flex items-center gap-3">
-                            <span className="w-24 shrink-0 text-sm text-muted-foreground">Descuento</span>
+                            <span className="w-24 shrink-0 text-sm text-muted-foreground">
+                                Descuento
+                            </span>
                             <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={data.discount}
-                                onChange={(e) => setData('discount', parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                    setData(
+                                        'discount',
+                                        parseFloat(e.target.value) || 0,
+                                    )
+                                }
                                 className="h-7 text-right text-sm"
                             />
                         </div>
                         <InputError message={errors.discount} />
                         <div className="flex items-center gap-3">
-                            <span className="w-24 shrink-0 text-sm text-muted-foreground">Impuesto</span>
+                            <span className="w-24 shrink-0 text-sm text-muted-foreground">
+                                Impuesto
+                            </span>
                             <Input
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={data.tax}
-                                onChange={(e) => setData('tax', parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                    setData(
+                                        'tax',
+                                        parseFloat(e.target.value) || 0,
+                                    )
+                                }
                                 className="h-7 text-right text-sm"
                             />
                         </div>
                         <InputError message={errors.tax} />
                         <div className="flex justify-between border-t pt-2 text-sm font-semibold">
                             <span>Total</span>
-                            <span className="tabular-nums">${total.toFixed(2)}</span>
+                            <span className="tabular-nums">
+                                ${total.toFixed(2)}
+                            </span>
                         </div>
                     </div>
 

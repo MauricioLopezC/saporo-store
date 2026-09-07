@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import CustomerController, { index as customersIndex } from '@/actions/App/Http/Controllers/CustomerController';
+import CustomerController, {
+    index as customersIndex,
+} from '@/actions/App/Http/Controllers/CustomerController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -46,7 +48,9 @@ export default function CustomersEdit({ customer }: { customer: Customer }) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Correo electrónico</Label>
+                                <Label htmlFor="email">
+                                    Correo electrónico
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -86,15 +90,21 @@ export default function CustomersEdit({ customer }: { customer: Customer }) {
                                     defaultChecked={customer.is_active}
                                     value="1"
                                 />
-                                <Label htmlFor="is_active">Cliente activo</Label>
+                                <Label htmlFor="is_active">
+                                    Cliente activo
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Guardar cambios'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Guardar cambios'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={customersIndex.url()}>Cancelar</Link>
+                                    <Link href={customersIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

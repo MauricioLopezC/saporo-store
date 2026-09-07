@@ -1,5 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import CategoryController, { index as categoriesIndex } from '@/actions/App/Http/Controllers/CategoryController';
+import CategoryController, {
+    index as categoriesIndex,
+} from '@/actions/App/Http/Controllers/CategoryController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -13,9 +15,15 @@ export default function CategoriesCreate() {
             <Head title="Nueva categoría" />
 
             <div className="space-y-6 p-6">
-                <Heading title="Nueva categoría" description="Agrega una categoría para organizar los productos" />
+                <Heading
+                    title="Nueva categoría"
+                    description="Agrega una categoría para organizar los productos"
+                />
 
-                <Form {...CategoryController.store.form()} className="max-w-lg space-y-5">
+                <Form
+                    {...CategoryController.store.form()}
+                    className="max-w-lg space-y-5"
+                >
                     {({ errors, processing }) => (
                         <>
                             <div className="grid gap-2">
@@ -41,16 +49,27 @@ export default function CategoriesCreate() {
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Checkbox id="is_active" name="is_active" defaultChecked value="1" />
-                                <Label htmlFor="is_active">Categoría activa</Label>
+                                <Checkbox
+                                    id="is_active"
+                                    name="is_active"
+                                    defaultChecked
+                                    value="1"
+                                />
+                                <Label htmlFor="is_active">
+                                    Categoría activa
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Crear categoría'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Crear categoría'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={categoriesIndex.url()}>Cancelar</Link>
+                                    <Link href={categoriesIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

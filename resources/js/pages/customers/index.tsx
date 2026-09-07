@@ -24,7 +24,11 @@ interface PaginatedCustomers {
     links: { url: string | null; label: string; active: boolean }[];
 }
 
-export default function CustomersIndex({ customers }: { customers: PaginatedCustomers }) {
+export default function CustomersIndex({
+    customers,
+}: {
+    customers: PaginatedCustomers;
+}) {
     const { flash } = usePage().props;
 
     function handleDelete(customer: Customer) {
@@ -40,9 +44,13 @@ export default function CustomersIndex({ customers }: { customers: PaginatedCust
             <div className="space-y-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Clientes</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Clientes
+                        </h1>
                         <p className="text-sm text-muted-foreground">
-                            {customers.total} cliente{customers.total !== 1 ? 's' : ''} registrado{customers.total !== 1 ? 's' : ''}
+                            {customers.total} cliente
+                            {customers.total !== 1 ? 's' : ''} registrado
+                            {customers.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -63,53 +71,107 @@ export default function CustomersIndex({ customers }: { customers: PaginatedCust
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Nombre</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Email</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Teléfono</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Estado</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Acciones</th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Nombre
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Email
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Teléfono
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Estado
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {customers.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                                    <td
+                                        colSpan={5}
+                                        className="px-4 py-10 text-center text-muted-foreground"
+                                    >
                                         No hay clientes registrados.
                                     </td>
                                 </tr>
                             )}
                             {customers.data.map((customer) => (
-                                <tr key={customer.id} className="hover:bg-muted/30">
-                                    <td className="px-4 py-3 font-medium">{customer.name}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{customer.email}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{customer.phone}</td>
+                                <tr
+                                    key={customer.id}
+                                    className="hover:bg-muted/30"
+                                >
+                                    <td className="px-4 py-3 font-medium">
+                                        {customer.name}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {customer.email}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {customer.phone}
+                                    </td>
                                     <td className="px-4 py-3">
-                                        <Badge variant={customer.is_active ? 'default' : 'secondary'}>
-                                            {customer.is_active ? 'Activo' : 'Inactivo'}
+                                        <Badge
+                                            variant={
+                                                customer.is_active
+                                                    ? 'default'
+                                                    : 'secondary'
+                                            }
+                                        >
+                                            {customer.is_active
+                                                ? 'Activo'
+                                                : 'Inactivo'}
                                         </Badge>
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={CustomerController.show.url(customer)}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={CustomerController.show.url(
+                                                        customer,
+                                                    )}
+                                                >
                                                     <EyeIcon />
-                                                    <span className="sr-only">Ver</span>
+                                                    <span className="sr-only">
+                                                        Ver
+                                                    </span>
                                                 </Link>
                                             </Button>
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={CustomerController.edit.url(customer)}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={CustomerController.edit.url(
+                                                        customer,
+                                                    )}
+                                                >
                                                     <PencilIcon />
-                                                    <span className="sr-only">Editar</span>
+                                                    <span className="sr-only">
+                                                        Editar
+                                                    </span>
                                                 </Link>
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 className="text-destructive hover:text-destructive"
-                                                onClick={() => handleDelete(customer)}
+                                                onClick={() =>
+                                                    handleDelete(customer)
+                                                }
                                             >
                                                 <TrashIcon />
-                                                <span className="sr-only">Eliminar</span>
+                                                <span className="sr-only">
+                                                    Eliminar
+                                                </span>
                                             </Button>
                                         </div>
                                     </td>
@@ -128,15 +190,25 @@ export default function CustomersIndex({ customers }: { customers: PaginatedCust
                                 size="sm"
                                 disabled={!link.url}
                                 asChild={!!link.url && !link.active}
-                                onClick={link.url && !link.active ? undefined : undefined}
+                                onClick={
+                                    link.url && !link.active
+                                        ? undefined
+                                        : undefined
+                                }
                             >
                                 {link.url && !link.active ? (
                                     <Link
                                         href={link.url}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
                                     />
                                 ) : (
-                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <span
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 )}
                             </Button>
                         ))}
@@ -148,7 +220,5 @@ export default function CustomersIndex({ customers }: { customers: PaginatedCust
 }
 
 CustomersIndex.layout = {
-    breadcrumbs: [
-        { title: 'Clientes', href: customersIndex.url() },
-    ],
+    breadcrumbs: [{ title: 'Clientes', href: customersIndex.url() }],
 };

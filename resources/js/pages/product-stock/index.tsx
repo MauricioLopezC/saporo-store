@@ -43,14 +43,22 @@ export default function ProductStockIndex({
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            router.get(stockIndex.url(), { ...filters, search: search || undefined }, { preserveState: true, replace: true });
+            router.get(
+                stockIndex.url(),
+                { ...filters, search: search || undefined },
+                { preserveState: true, replace: true },
+            );
         }, 300);
 
         return () => clearTimeout(timeout);
     }, [search]);
 
     function handleFilter(key: string, value: string) {
-        router.get(stockIndex.url(), { ...filters, [key]: value || undefined }, { preserveState: true, replace: true });
+        router.get(
+            stockIndex.url(),
+            { ...filters, [key]: value || undefined },
+            { preserveState: true, replace: true },
+        );
     }
 
     return (
@@ -60,14 +68,17 @@ export default function ProductStockIndex({
             <div className="space-y-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Inventario</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Inventario
+                        </h1>
                         <p className="text-sm text-muted-foreground">
-                            {stocks.total} registro{stocks.total !== 1 ? 's' : ''} de stock
+                            {stocks.total} registro
+                            {stocks.total !== 1 ? 's' : ''} de stock
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="relative w-64">
-                            <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 placeholder="Buscar por nombre o SKU..."
                                 value={search}
@@ -77,8 +88,10 @@ export default function ProductStockIndex({
                         </div>
                         <select
                             value={filters.branch_id ?? ''}
-                            onChange={(e) => handleFilter('branch_id', e.target.value)}
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                            onChange={(e) =>
+                                handleFilter('branch_id', e.target.value)
+                            }
+                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
                             <option value="">Todas las sucursales</option>
                             {branches.map((branch) => (
@@ -88,9 +101,16 @@ export default function ProductStockIndex({
                             ))}
                         </select>
                         <Button
-                            variant={filters.low_stock ? 'destructive' : 'outline'}
+                            variant={
+                                filters.low_stock ? 'destructive' : 'outline'
+                            }
                             size="sm"
-                            onClick={() => handleFilter('low_stock', filters.low_stock ? '' : '1')}
+                            onClick={() =>
+                                handleFilter(
+                                    'low_stock',
+                                    filters.low_stock ? '' : '1',
+                                )
+                            }
                         >
                             Stock bajo
                         </Button>
@@ -113,41 +133,82 @@ export default function ProductStockIndex({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">SKU</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Producto</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Sucursal</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Stock</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Stock mínimo</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Alerta</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Acciones</th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    SKU
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Producto
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Sucursal
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Stock
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Stock mínimo
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Alerta
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {stocks.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
-                                        {search ? 'No se encontraron registros.' : 'No hay registros de stock.'}
+                                    <td
+                                        colSpan={7}
+                                        className="px-4 py-10 text-center text-muted-foreground"
+                                    >
+                                        {search
+                                            ? 'No se encontraron registros.'
+                                            : 'No hay registros de stock.'}
                                     </td>
                                 </tr>
                             )}
                             {stocks.data.map((item) => (
                                 <tr key={item.id} className="hover:bg-muted/30">
-                                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{item.product.sku}</td>
-                                    <td className="px-4 py-3 font-medium">{item.product.name}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{item.branch.name}</td>
-                                    <td className="px-4 py-3 text-right tabular-nums">{item.stock}</td>
-                                    <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">{item.min_stock}</td>
+                                    <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                                        {item.product.sku}
+                                    </td>
+                                    <td className="px-4 py-3 font-medium">
+                                        {item.product.name}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {item.branch.name}
+                                    </td>
+                                    <td className="px-4 py-3 text-right tabular-nums">
+                                        {item.stock}
+                                    </td>
+                                    <td className="px-4 py-3 text-right text-muted-foreground tabular-nums">
+                                        {item.min_stock}
+                                    </td>
                                     <td className="px-4 py-3">
                                         {item.stock <= item.min_stock && (
-                                            <Badge variant="destructive">Stock bajo</Badge>
+                                            <Badge variant="destructive">
+                                                Stock bajo
+                                            </Badge>
                                         )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={ProductStockController.edit.url(item.id)}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={ProductStockController.edit.url(
+                                                        item.id,
+                                                    )}
+                                                >
                                                     <PencilIcon />
-                                                    <span className="sr-only">Editar</span>
+                                                    <span className="sr-only">
+                                                        Editar
+                                                    </span>
                                                 </Link>
                                             </Button>
                                         </div>
@@ -169,9 +230,18 @@ export default function ProductStockIndex({
                                 asChild={!!link.url && !link.active}
                             >
                                 {link.url && !link.active ? (
-                                    <Link href={link.url} dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <Link
+                                        href={link.url}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 ) : (
-                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <span
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 )}
                             </Button>
                         ))}
@@ -183,7 +253,5 @@ export default function ProductStockIndex({
 }
 
 ProductStockIndex.layout = {
-    breadcrumbs: [
-        { title: 'Inventario', href: stockIndex.url() },
-    ],
+    breadcrumbs: [{ title: 'Inventario', href: stockIndex.url() }],
 };

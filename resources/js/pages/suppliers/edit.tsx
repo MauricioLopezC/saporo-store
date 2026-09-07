@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import SupplierController, { index as suppliersIndex } from '@/actions/App/Http/Controllers/SupplierController';
+import SupplierController, {
+    index as suppliersIndex,
+} from '@/actions/App/Http/Controllers/SupplierController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -47,7 +49,9 @@ export default function SuppliersEdit({ supplier }: { supplier: Supplier }) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="contact_name">Nombre de contacto</Label>
+                                <Label htmlFor="contact_name">
+                                    Nombre de contacto
+                                </Label>
                                 <Input
                                     id="contact_name"
                                     name="contact_name"
@@ -98,15 +102,21 @@ export default function SuppliersEdit({ supplier }: { supplier: Supplier }) {
                                     defaultChecked={supplier.is_active}
                                     value="1"
                                 />
-                                <Label htmlFor="is_active">Proveedor activo</Label>
+                                <Label htmlFor="is_active">
+                                    Proveedor activo
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Guardar cambios'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Guardar cambios'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={suppliersIndex.url()}>Cancelar</Link>
+                                    <Link href={suppliersIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

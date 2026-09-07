@@ -37,7 +37,9 @@ export default function Welcome() {
                     <div className="rounded-lg border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
                         <p className="font-semibold">Aviso</p>
                         <p className="mt-1">
-                            Este sitio es una aplicación de demostración. No representa una tienda real ni procesa transacciones reales.
+                            Este sitio es una aplicación de demostración. No
+                            representa una tienda real ni procesa transacciones
+                            reales.
                         </p>
                     </div>
                 </div>

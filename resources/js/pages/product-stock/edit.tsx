@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import ProductStockController, { index as stockIndex } from '@/actions/App/Http/Controllers/ProductStockController';
+import ProductStockController, {
+    index as stockIndex,
+} from '@/actions/App/Http/Controllers/ProductStockController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -74,10 +76,14 @@ export default function ProductStockEdit({ stock }: { stock: ProductStock }) {
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Guardar cambios'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Guardar cambios'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={stockIndex.url()}>Cancelar</Link>
+                                    <Link href={stockIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

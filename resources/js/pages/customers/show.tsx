@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { PencilIcon, TrashIcon, ArrowLeftIcon } from 'lucide-react';
-import CustomerController, { index as customersIndex } from '@/actions/App/Http/Controllers/CustomerController';
+import CustomerController, {
+    index as customersIndex,
+} from '@/actions/App/Http/Controllers/CustomerController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -36,9 +38,13 @@ export default function CustomersShow({ customer }: { customer: Customer }) {
                             </Link>
                         </Button>
                         <div>
-                            <h1 className="text-xl font-semibold tracking-tight">{customer.name}</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">
+                                {customer.name}
+                            </h1>
                             <Badge
-                                variant={customer.is_active ? 'default' : 'secondary'}
+                                variant={
+                                    customer.is_active ? 'default' : 'secondary'
+                                }
                                 className="mt-1"
                             >
                                 {customer.is_active ? 'Activo' : 'Inactivo'}
@@ -60,18 +66,21 @@ export default function CustomersShow({ customer }: { customer: Customer }) {
                     </div>
                 </div>
 
-                <div className="max-w-lg rounded-md border divide-y">
+                <div className="max-w-lg divide-y rounded-md border">
                     <Row label="Nombre" value={customer.name} />
                     <Row label="Correo electrónico" value={customer.email} />
                     <Row label="Teléfono" value={customer.phone} />
                     <Row label="Dirección" value={customer.address ?? '—'} />
                     <Row
                         label="Registrado el"
-                        value={new Date(customer.created_at).toLocaleDateString('es', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                        })}
+                        value={new Date(customer.created_at).toLocaleDateString(
+                            'es',
+                            {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                            },
+                        )}
                     />
                 </div>
             </div>
@@ -82,7 +91,9 @@ export default function CustomersShow({ customer }: { customer: Customer }) {
 function Row({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex items-baseline gap-4 px-4 py-3">
-            <span className="w-40 shrink-0 text-sm text-muted-foreground">{label}</span>
+            <span className="w-40 shrink-0 text-sm text-muted-foreground">
+                {label}
+            </span>
             <span className="text-sm font-medium">{value}</span>
         </div>
     );

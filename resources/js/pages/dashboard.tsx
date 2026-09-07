@@ -1,13 +1,29 @@
 import { Head, Link } from '@inertiajs/react';
-import { AlertTriangle, Package, Receipt, ShoppingCart, TrendingUp } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+    AlertTriangle,
+    Package,
+    Receipt,
+    ShoppingCart,
+    TrendingUp,
+} from 'lucide-react';
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/ProductStockController';
 import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/StockMovementController';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltipContent  } from '@/components/ui/chart';
-import type {ChartConfig} from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
 import { dashboard } from '@/routes';
 
 const CATEGORY_COLORS = [
@@ -63,7 +79,10 @@ interface AlertaStock {
     min_stock: number;
 }
 
-const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+const statusVariants: Record<
+    string,
+    'default' | 'secondary' | 'destructive' | 'outline'
+> = {
     COMPLETED: 'default',
     PENDING: 'secondary',
     CANCELLED: 'destructive',
@@ -92,7 +111,10 @@ export default function Dashboard({
     ultimas_ventas: UltimaVenta[];
     alertas_stock: AlertaStock[];
 }) {
-    const totalCategoria = ventas_por_categoria.reduce((sum, c) => sum + c.total, 0);
+    const totalCategoria = ventas_por_categoria.reduce(
+        (sum, c) => sum + c.total,
+        0,
+    );
 
     return (
         <>
@@ -100,58 +122,88 @@ export default function Dashboard({
 
             <div className="space-y-6 p-6">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Dashboard</h1>
-                    <p className="text-sm text-muted-foreground">Resumen del negocio</p>
+                    <h1 className="text-xl font-semibold tracking-tight">
+                        Dashboard
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Resumen del negocio
+                    </p>
                 </div>
 
                 {/* KPI Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Ventas hoy</CardTitle>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Ventas hoy
+                            </CardTitle>
                             <TrendingUp className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold tabular-nums">{formatPeso(kpis.ventas_hoy)}</div>
-                            <p className="mt-1 text-xs text-muted-foreground">Ventas completadas hoy</p>
+                            <div className="text-2xl font-bold tabular-nums">
+                                {formatPeso(kpis.ventas_hoy)}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                Ventas completadas hoy
+                            </p>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Ventas del mes</CardTitle>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Ventas del mes
+                            </CardTitle>
                             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold tabular-nums">{formatPeso(kpis.ventas_mes)}</div>
-                            <p className="mt-1 text-xs text-muted-foreground">Mes corriente</p>
+                            <div className="text-2xl font-bold tabular-nums">
+                                {formatPeso(kpis.ventas_mes)}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                Mes corriente
+                            </p>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Ticket promedio</CardTitle>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Ticket promedio
+                            </CardTitle>
                             <Receipt className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold tabular-nums">{formatPeso(kpis.ticket_promedio)}</div>
-                            <p className="mt-1 text-xs text-muted-foreground">Por venta este mes</p>
+                            <div className="text-2xl font-bold tabular-nums">
+                                {formatPeso(kpis.ticket_promedio)}
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                Por venta este mes
+                            </p>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Stock bajo</CardTitle>
-                            <AlertTriangle className={`h-4 w-4 ${kpis.stock_bajo_count > 0 ? 'text-destructive' : 'text-muted-foreground'}`} />
+                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                                Stock bajo
+                            </CardTitle>
+                            <AlertTriangle
+                                className={`h-4 w-4 ${kpis.stock_bajo_count > 0 ? 'text-destructive' : 'text-muted-foreground'}`}
+                            />
                         </CardHeader>
                         <CardContent>
-                            <div className={`text-2xl font-bold tabular-nums ${kpis.stock_bajo_count > 0 ? 'text-destructive' : ''}`}>
+                            <div
+                                className={`text-2xl font-bold tabular-nums ${kpis.stock_bajo_count > 0 ? 'text-destructive' : ''}`}
+                            >
                                 {kpis.stock_bajo_count}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
                                 {kpis.stock_bajo_count > 0 ? (
                                     <Link
-                                        href={productStockIndex.url({ query: { low_stock: '1' } })}
+                                        href={productStockIndex.url({
+                                            query: { low_stock: '1' },
+                                        })}
                                         className="underline underline-offset-2"
                                     >
                                         Ver productos afectados
@@ -168,7 +220,9 @@ export default function Dashboard({
                 <div className="grid gap-4 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium">Ventas últimos 30 días</CardTitle>
+                            <CardTitle className="text-sm font-medium">
+                                Ventas últimos 30 días
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             {ventas_por_dia.length === 0 ? (
@@ -176,9 +230,23 @@ export default function Dashboard({
                                     Sin ventas en los últimos 30 días
                                 </div>
                             ) : (
-                                <ChartContainer config={ventasDiaConfig} className="h-52 w-full">
-                                    <BarChart data={ventas_por_dia} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                                        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                                <ChartContainer
+                                    config={ventasDiaConfig}
+                                    className="h-52 w-full"
+                                >
+                                    <BarChart
+                                        data={ventas_por_dia}
+                                        margin={{
+                                            top: 4,
+                                            right: 4,
+                                            left: 0,
+                                            bottom: 0,
+                                        }}
+                                    >
+                                        <CartesianGrid
+                                            vertical={false}
+                                            strokeDasharray="3 3"
+                                        />
                                         <XAxis
                                             dataKey="fecha"
                                             tickLine={false}
@@ -194,23 +262,36 @@ export default function Dashboard({
                                         <YAxis
                                             tickLine={false}
                                             axisLine={false}
-                                            tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
+                                            tickFormatter={(v: number) =>
+                                                `$${(v / 1000).toFixed(0)}k`
+                                            }
                                             tick={{ fontSize: 11 }}
                                             width={42}
                                         />
                                         <Tooltip
                                             content={
                                                 <ChartTooltipContent
-                                                    formatter={(value) => [formatPeso(value as number), 'Ventas']}
+                                                    formatter={(value) => [
+                                                        formatPeso(
+                                                            value as number,
+                                                        ),
+                                                        'Ventas',
+                                                    ]}
                                                     labelFormatter={(label) => {
-                                                        const [y, m, d] = (label as string).split('-');
+                                                        const [y, m, d] = (
+                                                            label as string
+                                                        ).split('-');
 
                                                         return `${d}/${m}/${y}`;
                                                     }}
                                                 />
                                             }
                                         />
-                                        <Bar dataKey="total" fill="var(--color-total)" radius={[3, 3, 0, 0]} />
+                                        <Bar
+                                            dataKey="total"
+                                            fill="var(--color-total)"
+                                            radius={[3, 3, 0, 0]}
+                                        />
                                     </BarChart>
                                 </ChartContainer>
                             )}
@@ -219,7 +300,9 @@ export default function Dashboard({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium">Ventas por categoría — mes actual</CardTitle>
+                            <CardTitle className="text-sm font-medium">
+                                Ventas por categoría — mes actual
+                            </CardTitle>
                         </CardHeader>
                         <CardContent>
                             {ventas_por_categoria.length === 0 ? (
@@ -228,7 +311,10 @@ export default function Dashboard({
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-6">
-                                    <ChartContainer config={{}} className="h-48 w-48 shrink-0">
+                                    <ChartContainer
+                                        config={{}}
+                                        className="h-48 w-48 shrink-0"
+                                    >
                                         <PieChart>
                                             <Pie
                                                 data={ventas_por_categoria}
@@ -238,25 +324,58 @@ export default function Dashboard({
                                                 outerRadius={80}
                                                 paddingAngle={2}
                                             >
-                                                {ventas_por_categoria.map((_, i) => (
-                                                    <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
-                                                ))}
+                                                {ventas_por_categoria.map(
+                                                    (_, i) => (
+                                                        <Cell
+                                                            key={i}
+                                                            fill={
+                                                                CATEGORY_COLORS[
+                                                                    i %
+                                                                        CATEGORY_COLORS.length
+                                                                ]
+                                                            }
+                                                        />
+                                                    ),
+                                                )}
                                             </Pie>
-                                            <Tooltip formatter={(value, name) => [formatPeso(value as number), name]} />
+                                            <Tooltip
+                                                formatter={(value, name) => [
+                                                    formatPeso(value as number),
+                                                    name,
+                                                ]}
+                                            />
                                         </PieChart>
                                     </ChartContainer>
                                     <ul className="flex-1 space-y-2 text-sm">
                                         {ventas_por_categoria.map((cat, i) => (
-                                            <li key={cat.name} className="flex items-center justify-between gap-2">
-                                                <div className="flex items-center gap-2 min-w-0">
+                                            <li
+                                                key={cat.name}
+                                                className="flex items-center justify-between gap-2"
+                                            >
+                                                <div className="flex min-w-0 items-center gap-2">
                                                     <span
                                                         className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                                        style={{ backgroundColor: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }}
+                                                        style={{
+                                                            backgroundColor:
+                                                                CATEGORY_COLORS[
+                                                                    i %
+                                                                        CATEGORY_COLORS.length
+                                                                ],
+                                                        }}
                                                     />
-                                                    <span className="truncate text-muted-foreground">{cat.name}</span>
+                                                    <span className="truncate text-muted-foreground">
+                                                        {cat.name}
+                                                    </span>
                                                 </div>
-                                                <span className="tabular-nums font-medium shrink-0">
-                                                    {totalCategoria > 0 ? Math.round((cat.total / totalCategoria) * 100) : 0}%
+                                                <span className="shrink-0 font-medium tabular-nums">
+                                                    {totalCategoria > 0
+                                                        ? Math.round(
+                                                              (cat.total /
+                                                                  totalCategoria) *
+                                                                  100,
+                                                          )
+                                                        : 0}
+                                                    %
                                                 </span>
                                             </li>
                                         ))}
@@ -270,7 +389,9 @@ export default function Dashboard({
                 {/* Top 5 productos */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm font-medium">Top 5 productos más vendidos — mes actual</CardTitle>
+                        <CardTitle className="text-sm font-medium">
+                            Top 5 productos más vendidos — mes actual
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         {top_productos.length === 0 ? (
@@ -278,10 +399,30 @@ export default function Dashboard({
                                 Sin ventas este mes
                             </div>
                         ) : (
-                            <ChartContainer config={topProductosConfig} className="h-48 w-full">
-                                <BarChart data={top_productos} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }}>
-                                    <CartesianGrid horizontal={false} strokeDasharray="3 3" />
-                                    <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                            <ChartContainer
+                                config={topProductosConfig}
+                                className="h-48 w-full"
+                            >
+                                <BarChart
+                                    data={top_productos}
+                                    layout="vertical"
+                                    margin={{
+                                        top: 0,
+                                        right: 16,
+                                        left: 8,
+                                        bottom: 0,
+                                    }}
+                                >
+                                    <CartesianGrid
+                                        horizontal={false}
+                                        strokeDasharray="3 3"
+                                    />
+                                    <XAxis
+                                        type="number"
+                                        tickLine={false}
+                                        axisLine={false}
+                                        tick={{ fontSize: 11 }}
+                                    />
                                     <YAxis
                                         type="category"
                                         dataKey="name"
@@ -289,14 +430,27 @@ export default function Dashboard({
                                         axisLine={false}
                                         width={160}
                                         tick={{ fontSize: 11 }}
-                                        tickFormatter={(v: string) => (v.length > 22 ? v.slice(0, 22) + '…' : v)}
+                                        tickFormatter={(v: string) =>
+                                            v.length > 22
+                                                ? v.slice(0, 22) + '…'
+                                                : v
+                                        }
                                     />
                                     <Tooltip
                                         content={
-                                            <ChartTooltipContent formatter={(value) => [`${value} uds.`, 'Cantidad']} />
+                                            <ChartTooltipContent
+                                                formatter={(value) => [
+                                                    `${value} uds.`,
+                                                    'Cantidad',
+                                                ]}
+                                            />
                                         }
                                     />
-                                    <Bar dataKey="total_vendido" fill="var(--color-total_vendido)" radius={[0, 3, 3, 0]} />
+                                    <Bar
+                                        dataKey="total_vendido"
+                                        fill="var(--color-total_vendido)"
+                                        radius={[0, 3, 3, 0]}
+                                    />
                                 </BarChart>
                             </ChartContainer>
                         )}
@@ -307,39 +461,70 @@ export default function Dashboard({
                 <div className="grid gap-4 lg:grid-cols-2">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-medium">Últimas ventas</CardTitle>
-                            <Link href={SaleController.index.url()} className="text-xs text-muted-foreground underline underline-offset-2">
+                            <CardTitle className="text-sm font-medium">
+                                Últimas ventas
+                            </CardTitle>
+                            <Link
+                                href={SaleController.index.url()}
+                                className="text-xs text-muted-foreground underline underline-offset-2"
+                            >
                                 Ver todas
                             </Link>
                         </CardHeader>
                         <CardContent className="p-0">
                             {ultimas_ventas.length === 0 ? (
-                                <div className="px-6 py-8 text-center text-sm text-muted-foreground">Sin ventas registradas</div>
+                                <div className="px-6 py-8 text-center text-sm text-muted-foreground">
+                                    Sin ventas registradas
+                                </div>
                             ) : (
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b bg-muted/50">
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">N° venta</th>
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">Cliente</th>
-                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">Total</th>
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">Estado</th>
+                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                                N° venta
+                                            </th>
+                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                                Cliente
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                                Total
+                                            </th>
+                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                                Estado
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
                                         {ultimas_ventas.map((venta) => (
-                                            <tr key={venta.id} className="hover:bg-muted/30">
+                                            <tr
+                                                key={venta.id}
+                                                className="hover:bg-muted/30"
+                                            >
                                                 <td className="px-4 py-2">
                                                     <Link
-                                                        href={SaleController.show.url(venta.id)}
+                                                        href={SaleController.show.url(
+                                                            venta.id,
+                                                        )}
                                                         className="font-mono text-xs font-medium hover:underline"
                                                     >
                                                         {venta.sale_number}
                                                     </Link>
                                                 </td>
-                                                <td className="px-4 py-2 text-muted-foreground">{venta.customer}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums font-medium">{formatPeso(venta.total)}</td>
+                                                <td className="px-4 py-2 text-muted-foreground">
+                                                    {venta.customer}
+                                                </td>
+                                                <td className="px-4 py-2 text-right font-medium tabular-nums">
+                                                    {formatPeso(venta.total)}
+                                                </td>
                                                 <td className="px-4 py-2">
-                                                    <Badge variant={statusVariants[venta.status] ?? 'outline'} className="text-xs">
+                                                    <Badge
+                                                        variant={
+                                                            statusVariants[
+                                                                venta.status
+                                                            ] ?? 'outline'
+                                                        }
+                                                        className="text-xs"
+                                                    >
                                                         {venta.status_label}
                                                     </Badge>
                                                 </td>
@@ -353,8 +538,13 @@ export default function Dashboard({
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-medium">Alertas de stock bajo</CardTitle>
-                            <Link href={stockMovementsIndex.url()} className="text-xs text-muted-foreground underline underline-offset-2">
+                            <CardTitle className="text-sm font-medium">
+                                Alertas de stock bajo
+                            </CardTitle>
+                            <Link
+                                href={stockMovementsIndex.url()}
+                                className="text-xs text-muted-foreground underline underline-offset-2"
+                            >
                                 Registrar movimiento
                             </Link>
                         </CardHeader>
@@ -368,26 +558,44 @@ export default function Dashboard({
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b bg-muted/50">
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">Producto</th>
-                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">Stock</th>
-                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">Mínimo</th>
+                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                                Producto
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                                Stock
+                                            </th>
+                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                                Mínimo
+                                            </th>
                                             <th className="px-4 py-2"></th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
                                         {alertas_stock.map((alerta) => (
-                                            <tr key={alerta.sku} className="hover:bg-muted/30">
+                                            <tr
+                                                key={alerta.sku}
+                                                className="hover:bg-muted/30"
+                                            >
                                                 <td className="px-4 py-2">
-                                                    <div className="font-medium">{alerta.name}</div>
-                                                    <div className="font-mono text-xs text-muted-foreground">{alerta.sku}</div>
+                                                    <div className="font-medium">
+                                                        {alerta.name}
+                                                    </div>
+                                                    <div className="font-mono text-xs text-muted-foreground">
+                                                        {alerta.sku}
+                                                    </div>
                                                 </td>
-                                                <td className="px-4 py-2 text-right tabular-nums font-medium text-destructive">
+                                                <td className="px-4 py-2 text-right font-medium text-destructive tabular-nums">
                                                     {alerta.stock}
                                                 </td>
-                                                <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">{alerta.min_stock}</td>
+                                                <td className="px-4 py-2 text-right text-muted-foreground tabular-nums">
+                                                    {alerta.min_stock}
+                                                </td>
                                                 <td className="px-4 py-2">
                                                     {alerta.stock === 0 && (
-                                                        <Badge variant="destructive" className="text-xs">
+                                                        <Badge
+                                                            variant="destructive"
+                                                            className="text-xs"
+                                                        >
                                                             Crítico
                                                         </Badge>
                                                     )}

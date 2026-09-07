@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
-import BranchController, { index as branchesIndex } from '@/actions/App/Http/Controllers/BranchController';
+import BranchController, {
+    index as branchesIndex,
+} from '@/actions/App/Http/Controllers/BranchController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -73,15 +75,21 @@ export default function BranchesEdit({ branch }: { branch: Branch }) {
                                     defaultChecked={branch.is_active}
                                     value="1"
                                 />
-                                <Label htmlFor="is_active">Sucursal activa</Label>
+                                <Label htmlFor="is_active">
+                                    Sucursal activa
+                                </Label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
-                                    {processing ? 'Guardando...' : 'Guardar cambios'}
+                                    {processing
+                                        ? 'Guardando...'
+                                        : 'Guardar cambios'}
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={branchesIndex.url()}>Cancelar</Link>
+                                    <Link href={branchesIndex.url()}>
+                                        Cancelar
+                                    </Link>
                                 </Button>
                             </div>
                         </>

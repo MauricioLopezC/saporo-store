@@ -1,11 +1,19 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import UserController, { index as usersIndex } from '@/actions/App/Http/Controllers/UserController';
+import UserController, {
+    index as usersIndex,
+} from '@/actions/App/Http/Controllers/UserController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 interface Role {
     value: string;
@@ -31,7 +39,10 @@ export default function UsersCreate({ roles }: { roles: Role[] }) {
             <Head title="Nuevo usuario" />
 
             <div className="space-y-6 p-6">
-                <Heading title="Nuevo usuario" description="Crea una cuenta para un empleado" />
+                <Heading
+                    title="Nuevo usuario"
+                    description="Crea una cuenta para un empleado"
+                />
 
                 <form onSubmit={submit} className="max-w-lg space-y-5">
                     <div className="grid gap-2">
@@ -61,13 +72,19 @@ export default function UsersCreate({ roles }: { roles: Role[] }) {
 
                     <div className="grid gap-2">
                         <Label>Rol</Label>
-                        <Select value={data.role} onValueChange={(v) => setData('role', v)}>
+                        <Select
+                            value={data.role}
+                            onValueChange={(v) => setData('role', v)}
+                        >
                             <SelectTrigger className="w-full">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 {roles.map((role) => (
-                                    <SelectItem key={role.value} value={role.value}>
+                                    <SelectItem
+                                        key={role.value}
+                                        value={role.value}
+                                    >
                                         {role.label}
                                     </SelectItem>
                                 ))}
@@ -82,19 +99,25 @@ export default function UsersCreate({ roles }: { roles: Role[] }) {
                             id="password"
                             type="password"
                             value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
+                            onChange={(e) =>
+                                setData('password', e.target.value)
+                            }
                             required
                         />
                         <InputError message={errors.password} />
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="password_confirmation">Confirmar contraseña</Label>
+                        <Label htmlFor="password_confirmation">
+                            Confirmar contraseña
+                        </Label>
                         <Input
                             id="password_confirmation"
                             type="password"
                             value={data.password_confirmation}
-                            onChange={(e) => setData('password_confirmation', e.target.value)}
+                            onChange={(e) =>
+                                setData('password_confirmation', e.target.value)
+                            }
                             required
                         />
                     </div>

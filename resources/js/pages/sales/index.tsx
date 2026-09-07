@@ -58,7 +58,11 @@ export default function SalesIndex({
     const { flash } = usePage().props;
 
     function handleFilter(key: string, value: string) {
-        router.get(salesIndex.url(), { ...filters, [key]: value || undefined }, { preserveState: true, replace: true });
+        router.get(
+            salesIndex.url(),
+            { ...filters, [key]: value || undefined },
+            { preserveState: true, replace: true },
+        );
     }
 
     function handleDelete(sale: Sale) {
@@ -74,30 +78,41 @@ export default function SalesIndex({
             <div className="space-y-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Ventas</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Ventas
+                        </h1>
                         <p className="text-sm text-muted-foreground">
-                            {sales.total} venta{sales.total !== 1 ? 's' : ''} registrada{sales.total !== 1 ? 's' : ''}
+                            {sales.total} venta{sales.total !== 1 ? 's' : ''}{' '}
+                            registrada{sales.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
                         <select
                             value={filters.status ?? ''}
-                            onChange={(e) => handleFilter('status', e.target.value)}
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                            onChange={(e) =>
+                                handleFilter('status', e.target.value)
+                            }
+                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
                             <option value="">Todos los estados</option>
                             {statuses.map((s) => (
-                                <option key={s.value} value={s.value}>{s.label}</option>
+                                <option key={s.value} value={s.value}>
+                                    {s.label}
+                                </option>
                             ))}
                         </select>
                         <select
                             value={filters.branch_id ?? ''}
-                            onChange={(e) => handleFilter('branch_id', e.target.value)}
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                            onChange={(e) =>
+                                handleFilter('branch_id', e.target.value)
+                            }
+                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
                             <option value="">Todas las sucursales</option>
                             {branches.map((b) => (
-                                <option key={b.id} value={b.id}>{b.name}</option>
+                                <option key={b.id} value={b.id}>
+                                    {b.name}
+                                </option>
                             ))}
                         </select>
                         <Button asChild>
@@ -119,57 +134,112 @@ export default function SalesIndex({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">N° Venta</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Sucursal</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Cliente</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Usuario</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Total</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Estado</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Fecha</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Acciones</th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    N° Venta
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Sucursal
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Cliente
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Usuario
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Total
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Estado
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Fecha
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {sales.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">
+                                    <td
+                                        colSpan={8}
+                                        className="px-4 py-10 text-center text-muted-foreground"
+                                    >
                                         No hay ventas registradas.
                                     </td>
                                 </tr>
                             )}
                             {sales.data.map((sale) => (
                                 <tr key={sale.id} className="hover:bg-muted/30">
-                                    <td className="px-4 py-3 font-mono text-xs font-medium">{sale.sale_number}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{sale.branch?.name ?? '—'}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{sale.customer?.name ?? 'Consumidor final'}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{sale.user?.name ?? '—'}</td>
-                                    <td className="px-4 py-3 text-right tabular-nums font-medium">
+                                    <td className="px-4 py-3 font-mono text-xs font-medium">
+                                        {sale.sale_number}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {sale.branch?.name ?? '—'}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {sale.customer?.name ??
+                                            'Consumidor final'}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {sale.user?.name ?? '—'}
+                                    </td>
+                                    <td className="px-4 py-3 text-right font-medium tabular-nums">
                                         ${Number(sale.total).toFixed(2)}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <Badge variant={statusVariant[sale.status] ?? 'secondary'}>
-                                            {statuses.find((s) => s.value === sale.status)?.label ?? sale.status}
+                                        <Badge
+                                            variant={
+                                                statusVariant[sale.status] ??
+                                                'secondary'
+                                            }
+                                        >
+                                            {statuses.find(
+                                                (s) => s.value === sale.status,
+                                            )?.label ?? sale.status}
                                         </Badge>
                                     </td>
-                                    <td className="px-4 py-3 text-muted-foreground text-xs">
-                                        {new Date(sale.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                                        {new Date(
+                                            sale.created_at,
+                                        ).toLocaleDateString('es', {
+                                            day: 'numeric',
+                                            month: 'short',
+                                            year: 'numeric',
+                                        })}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={SaleController.show.url(sale)}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={SaleController.show.url(
+                                                        sale,
+                                                    )}
+                                                >
                                                     <EyeIcon />
-                                                    <span className="sr-only">Ver</span>
+                                                    <span className="sr-only">
+                                                        Ver
+                                                    </span>
                                                 </Link>
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 className="text-destructive hover:text-destructive"
-                                                onClick={() => handleDelete(sale)}
+                                                onClick={() =>
+                                                    handleDelete(sale)
+                                                }
                                             >
                                                 <TrashIcon />
-                                                <span className="sr-only">Eliminar</span>
+                                                <span className="sr-only">
+                                                    Eliminar
+                                                </span>
                                             </Button>
                                         </div>
                                     </td>
@@ -190,9 +260,18 @@ export default function SalesIndex({
                                 asChild={!!link.url && !link.active}
                             >
                                 {link.url && !link.active ? (
-                                    <Link href={link.url} dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <Link
+                                        href={link.url}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 ) : (
-                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <span
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 )}
                             </Button>
                         ))}
@@ -204,7 +283,5 @@ export default function SalesIndex({
 }
 
 SalesIndex.layout = {
-    breadcrumbs: [
-        { title: 'Ventas', href: salesIndex.url() },
-    ],
+    breadcrumbs: [{ title: 'Ventas', href: salesIndex.url() }],
 };

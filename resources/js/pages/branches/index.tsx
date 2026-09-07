@@ -23,7 +23,11 @@ interface PaginatedBranches {
     links: { url: string | null; label: string; active: boolean }[];
 }
 
-export default function BranchesIndex({ branches }: { branches: PaginatedBranches }) {
+export default function BranchesIndex({
+    branches,
+}: {
+    branches: PaginatedBranches;
+}) {
     const { flash } = usePage().props;
 
     function handleDelete(branch: Branch) {
@@ -39,9 +43,13 @@ export default function BranchesIndex({ branches }: { branches: PaginatedBranche
             <div className="space-y-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Sucursales</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Sucursales
+                        </h1>
                         <p className="text-sm text-muted-foreground">
-                            {branches.total} sucursal{branches.total !== 1 ? 'es' : ''} registrada{branches.total !== 1 ? 's' : ''}
+                            {branches.total} sucursal
+                            {branches.total !== 1 ? 'es' : ''} registrada
+                            {branches.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -62,47 +70,91 @@ export default function BranchesIndex({ branches }: { branches: PaginatedBranche
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Nombre</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Dirección</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Teléfono</th>
-                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">Estado</th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">Acciones</th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Nombre
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Dirección
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Teléfono
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Estado
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {branches.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                                    <td
+                                        colSpan={5}
+                                        className="px-4 py-10 text-center text-muted-foreground"
+                                    >
                                         No hay sucursales registradas.
                                     </td>
                                 </tr>
                             )}
                             {branches.data.map((branch) => (
-                                <tr key={branch.id} className="hover:bg-muted/30">
-                                    <td className="px-4 py-3 font-medium">{branch.name}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{branch.address}</td>
-                                    <td className="px-4 py-3 text-muted-foreground">{branch.phone ?? '—'}</td>
+                                <tr
+                                    key={branch.id}
+                                    className="hover:bg-muted/30"
+                                >
+                                    <td className="px-4 py-3 font-medium">
+                                        {branch.name}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {branch.address}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {branch.phone ?? '—'}
+                                    </td>
                                     <td className="px-4 py-3">
-                                        <Badge variant={branch.is_active ? 'default' : 'secondary'}>
-                                            {branch.is_active ? 'Activa' : 'Inactiva'}
+                                        <Badge
+                                            variant={
+                                                branch.is_active
+                                                    ? 'default'
+                                                    : 'secondary'
+                                            }
+                                        >
+                                            {branch.is_active
+                                                ? 'Activa'
+                                                : 'Inactiva'}
                                         </Badge>
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">
-                                            <Button variant="ghost" size="icon" asChild>
-                                                <Link href={BranchController.edit.url(branch)}>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link
+                                                    href={BranchController.edit.url(
+                                                        branch,
+                                                    )}
+                                                >
                                                     <PencilIcon />
-                                                    <span className="sr-only">Editar</span>
+                                                    <span className="sr-only">
+                                                        Editar
+                                                    </span>
                                                 </Link>
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 className="text-destructive hover:text-destructive"
-                                                onClick={() => handleDelete(branch)}
+                                                onClick={() =>
+                                                    handleDelete(branch)
+                                                }
                                             >
                                                 <TrashIcon />
-                                                <span className="sr-only">Eliminar</span>
+                                                <span className="sr-only">
+                                                    Eliminar
+                                                </span>
                                             </Button>
                                         </div>
                                     </td>
@@ -123,9 +175,18 @@ export default function BranchesIndex({ branches }: { branches: PaginatedBranche
                                 asChild={!!link.url && !link.active}
                             >
                                 {link.url && !link.active ? (
-                                    <Link href={link.url} dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <Link
+                                        href={link.url}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 ) : (
-                                    <span dangerouslySetInnerHTML={{ __html: link.label }} />
+                                    <span
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
                                 )}
                             </Button>
                         ))}
@@ -137,7 +198,5 @@ export default function BranchesIndex({ branches }: { branches: PaginatedBranche
 }
 
 BranchesIndex.layout = {
-    breadcrumbs: [
-        { title: 'Sucursales', href: branchesIndex.url() },
-    ],
+    breadcrumbs: [{ title: 'Sucursales', href: branchesIndex.url() }],
 };
