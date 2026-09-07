@@ -27,7 +27,7 @@ class ProductController extends Controller
                     fn ($q) => $q->where('name', 'like', "%{$request->search}%")
                         ->orWhere('barcode', 'like', "%{$request->search}%")
                 ))
-                ->orderBy('name')
+                ->orderBy('name', 'asc')
                 ->paginate(20)
                 ->withQueryString(),
             'filters' => $request->only('search'),
@@ -37,8 +37,8 @@ class ProductController extends Controller
     public function create(): Response
     {
         return Inertia::render('products/create', [
-            'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()->where('is_active', true)->orderBy('name', 'asc')->get(['id', 'name']),
+            'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name', 'asc')->get(['id', 'name']),
             'units' => collect(ProductUnit::cases())->map(fn ($u) => ['value' => $u->value, 'label' => $u->label()]),
             'nextProductCount' => Product::withTrashed()->count() + 1,
         ]);
@@ -69,8 +69,8 @@ class ProductController extends Controller
     {
         return Inertia::render('products/edit', [
             'product' => $product,
-            'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::query()->where('is_active', true)->orderBy('name', 'asc')->get(['id', 'name']),
+            'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name', 'asc')->get(['id', 'name']),
             'units' => collect(ProductUnit::cases())->map(fn ($u) => ['value' => $u->value, 'label' => $u->label()]),
         ]);
     }
