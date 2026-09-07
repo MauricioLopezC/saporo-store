@@ -6,7 +6,8 @@ import SaleController from '@/actions/App/Http/Controllers/SaleController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/StockMovementController';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent  } from '@/components/ui/chart';
+import type {ChartConfig} from '@/components/ui/chart';
 import { dashboard } from '@/routes';
 
 const CATEGORY_COLORS = [
@@ -184,6 +185,7 @@ export default function Dashboard({
                                             axisLine={false}
                                             tickFormatter={(v: string) => {
                                                 const [, m, d] = v.split('-');
+
                                                 return `${d}/${m}`;
                                             }}
                                             interval="preserveStartEnd"
@@ -202,6 +204,7 @@ export default function Dashboard({
                                                     formatter={(value) => [formatPeso(value as number), 'Ventas']}
                                                     labelFormatter={(label) => {
                                                         const [y, m, d] = (label as string).split('-');
+
                                                         return `${d}/${m}/${y}`;
                                                     }}
                                                 />

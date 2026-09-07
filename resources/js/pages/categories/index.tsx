@@ -26,8 +26,10 @@ export default function CategoriesIndex({ categories }: { categories: PaginatedC
     function handleDelete(category: Category) {
         if (category.products_count > 0) {
             alert(`No se puede eliminar "${category.name}" porque tiene ${category.products_count} producto(s) asociado(s).`);
+
             return;
         }
+
         if (confirm(`¿Eliminar la categoría "${category.name}"?`)) {
             router.delete(CategoryController.destroy.url(category));
         }

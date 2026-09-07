@@ -1,5 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Building2, FolderGit2, LayoutGrid, Package, ShieldCheck, ShoppingCart, Tag, Truck, TrendingUp, Users, Warehouse } from 'lucide-react';
+import {
+    Building2,
+    LayoutGrid,
+    Package,
+    ShieldCheck,
+    ShoppingCart,
+    Tag,
+    Truck,
+    TrendingUp,
+    Users,
+    Warehouse,
+} from 'lucide-react';
 import { index as branchesIndex } from '@/actions/App/Http/Controllers/BranchController';
 import { index as categoriesIndex } from '@/actions/App/Http/Controllers/CategoryController';
 import { index as customersIndex } from '@/actions/App/Http/Controllers/CustomerController';
@@ -25,9 +36,7 @@ import {
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-
-const footerNavItems: NavItem[] = [
-];
+const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
     const { lowStockCount } = usePage().props;

@@ -76,11 +76,16 @@ export default function SalesCreate({
 
     function updateItem(index: number, field: keyof SaleItemForm, value: number | string) {
         const updated = data.items.map((item, i) => {
-            if (i !== index) { return item; }
+            if (i !== index) {
+ return item; 
+}
+
             const next = { ...item, [field]: value };
+
             if (field === 'product_id' && typeof value === 'number') {
                 next.unit_price = parseFloat(productMap[value]?.price ?? '0');
             }
+
             return next;
         });
         setData('items', updated);

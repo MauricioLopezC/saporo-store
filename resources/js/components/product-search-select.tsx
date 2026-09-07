@@ -30,6 +30,7 @@ export default function ProductSearchSelect({ products, value, onChange, require
             ? products
             : products.filter((p) => {
                   const q = query.toLowerCase();
+
                   return (
                       p.name.toLowerCase().includes(q) ||
                       p.sku.toLowerCase().includes(q) ||
@@ -38,17 +39,22 @@ export default function ProductSearchSelect({ products, value, onChange, require
               });
 
     function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-        if (e.key !== 'Enter') { return; }
+        if (e.key !== 'Enter') {
+ return; 
+}
+
         e.preventDefault();
 
         // Exact barcode match (barcode scanner sends Enter at the end)
         const barcodeMatch = products.find(
             (p) => p.barcode !== null && p.barcode.toLowerCase() === query.trim().toLowerCase(),
         );
+
         if (barcodeMatch) {
             onChange(barcodeMatch.id);
             setQuery('');
             setOpen(false);
+
             return;
         }
 
@@ -69,6 +75,7 @@ export default function ProductSearchSelect({ products, value, onChange, require
             }
         }
         document.addEventListener('mousedown', handleOutside);
+
         return () => document.removeEventListener('mousedown', handleOutside);
     }, []);
 

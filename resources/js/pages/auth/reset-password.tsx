@@ -1,11 +1,11 @@
 import { Form, Head } from '@inertiajs/react';
+import { store as update } from '@/actions/Laravel/Fortify/Http/Controllers/NewPasswordController';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { store as update } from '@/actions/Laravel/Fortify/Http/Controllers/NewPasswordController';
 
 type Props = {
     token: string;

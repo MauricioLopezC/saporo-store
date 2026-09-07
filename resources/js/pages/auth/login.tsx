@@ -1,4 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
+import { store } from '@/actions/Laravel/Fortify/Http/Controllers/AuthenticatedSessionController';
+import { create as request } from '@/actions/Laravel/Fortify/Http/Controllers/PasswordResetLinkController';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -7,8 +9,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/actions/Laravel/Fortify/Http/Controllers/AuthenticatedSessionController';
-import { create as request } from '@/actions/Laravel/Fortify/Http/Controllers/PasswordResetLinkController';
 
 type Props = {
     status?: string;
