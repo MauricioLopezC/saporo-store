@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon, PencilIcon, SearchIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ProductStockController from '@/actions/App/Http/Controllers/ProductStockController';
 import { index as stockIndex } from '@/actions/App/Http/Controllers/ProductStockController';
 import { Badge } from '@/components/ui/badge';
@@ -40,8 +40,25 @@ export default function ProductStockIndex({
 }) {
     const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
+    const [prevFilterSearch, setPrevFilterSearch] = useState(filters.search);
+    const isFirstRender = useRef(true);
+
+    if (prevFilterSearch !== filters.search) {
+        setPrevFilterSearch(filters.search);
+        setSearch(filters.search ?? '');
+    }
 
     useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+
+            return;
+        }
+
+        if (search === (filters.search ?? '')) {
+            return;
+        }
+
         const timeout = setTimeout(() => {
             router.get(
                 stockIndex.url(),
@@ -51,7 +68,7 @@ export default function ProductStockIndex({
         }, 300);
 
         return () => clearTimeout(timeout);
-    }, [search]);
+    }, [search, filters]);
 
     function handleFilter(key: string, value: string) {
         router.get(
@@ -232,6 +249,7 @@ export default function ProductStockIndex({
                                 {link.url && !link.active ? (
                                     <Link
                                         href={link.url}
+                                        preserveScroll
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,
                                         }}

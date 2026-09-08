@@ -6,7 +6,7 @@ import {
     EyeIcon,
     SearchIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ProductController, {
     index as productsIndex,
 } from '@/actions/App/Http/Controllers/ProductController';
@@ -42,8 +42,25 @@ export default function ProductsIndex({
 }) {
     const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
+    const [prevFilterSearch, setPrevFilterSearch] = useState(filters.search);
+    const isFirstRender = useRef(true);
+
+    if (prevFilterSearch !== filters.search) {
+        setPrevFilterSearch(filters.search);
+        setSearch(filters.search ?? '');
+    }
 
     useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+
+            return;
+        }
+
+        if (search === (filters.search ?? '')) {
+            return;
+        }
+
         const timeout = setTimeout(() => {
             router.get(
                 productsIndex.url(),
@@ -53,7 +70,7 @@ export default function ProductsIndex({
         }, 300);
 
         return () => clearTimeout(timeout);
-    }, [search]);
+    }, [search, filters]);
 
     function handleDelete(product: Product) {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
@@ -243,6 +260,7 @@ export default function ProductsIndex({
                                 {link.url && !link.active ? (
                                     <Link
                                         href={link.url}
+                                        preserveScroll
                                         dangerouslySetInnerHTML={{
                                             __html: link.label,
                                         }}
