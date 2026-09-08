@@ -17,9 +17,9 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import { index as productStockIndex } from '@/actions/App/Http/Controllers/ProductStockController';
-import SaleController from '@/actions/App/Http/Controllers/SaleController';
-import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/StockMovementController';
+import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
+import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
+import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';

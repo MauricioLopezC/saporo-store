@@ -2,7 +2,7 @@
 
 namespace App\Concerns;
 
-use App\Models\User;
+use App\Models\Users\User;
 use Illuminate\Validation\Rule;
 
 trait ProfileValidationRules

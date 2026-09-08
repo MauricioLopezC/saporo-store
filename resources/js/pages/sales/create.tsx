@@ -2,7 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { PlusIcon, TrashIcon } from 'lucide-react';
 import SaleController, {
     index as salesIndex,
-} from '@/actions/App/Http/Controllers/SaleController';
+} from '@/actions/App/Http/Controllers/Sales/SaleController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import ProductSearchSelect from '@/components/product-search-select';

@@ -4,13 +4,13 @@ namespace Database\Seeders;
 
 use App\Enums\ProductUnit;
 use App\Enums\UserRole;
-use App\Models\Branch;
-use App\Models\Category;
-use App\Models\Customer;
-use App\Models\Product;
-use App\Models\ProductStock;
-use App\Models\Supplier;
-use App\Models\User;
+use App\Models\Branches\Branch;
+use App\Models\Catalog\Category;
+use App\Models\Catalog\Product;
+use App\Models\Customers\Customer;
+use App\Models\Inventory\ProductStock;
+use App\Models\Suppliers\Supplier;
+use App\Models\Users\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 

@@ -1,15 +1,15 @@
 <?php
 
-use App\Http\Controllers\BranchController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ProductStockController;
-use App\Http\Controllers\SaleController;
-use App\Http\Controllers\StockMovementController;
-use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\Branches\BranchController;
+use App\Http\Controllers\Catalog\CategoryController;
+use App\Http\Controllers\Catalog\ProductController;
+use App\Http\Controllers\Customers\CustomerController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Inventory\ProductStockController;
+use App\Http\Controllers\Inventory\StockMovementController;
+use App\Http\Controllers\Sales\SaleController;
+use App\Http\Controllers\Suppliers\SupplierController;
+use App\Http\Controllers\Users\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');

@@ -11,15 +11,15 @@ import {
     Users,
     Warehouse,
 } from 'lucide-react';
-import { index as branchesIndex } from '@/actions/App/Http/Controllers/BranchController';
-import { index as categoriesIndex } from '@/actions/App/Http/Controllers/CategoryController';
-import { index as customersIndex } from '@/actions/App/Http/Controllers/CustomerController';
-import { index as productsIndex } from '@/actions/App/Http/Controllers/ProductController';
-import { index as productStockIndex } from '@/actions/App/Http/Controllers/ProductStockController';
-import { index as salesIndex } from '@/actions/App/Http/Controllers/SaleController';
-import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/StockMovementController';
-import { index as suppliersIndex } from '@/actions/App/Http/Controllers/SupplierController';
-import { index as usersIndex } from '@/actions/App/Http/Controllers/UserController';
+import { index as branchesIndex } from '@/actions/App/Http/Controllers/Branches/BranchController';
+import { index as categoriesIndex } from '@/actions/App/Http/Controllers/Catalog/CategoryController';
+import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
+import { index as productsIndex } from '@/actions/App/Http/Controllers/Catalog/ProductController';
+import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
+import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
+import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import { index as suppliersIndex } from '@/actions/App/Http/Controllers/Suppliers/SupplierController';
+import { index as usersIndex } from '@/actions/App/Http/Controllers/Users/UserController';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';

@@ -3,7 +3,7 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import StockMovementController, {
     index as movementsIndex,
-} from '@/actions/App/Http/Controllers/StockMovementController';
+} from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';

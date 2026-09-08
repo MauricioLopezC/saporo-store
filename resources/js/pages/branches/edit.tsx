@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
 import BranchController, {
     index as branchesIndex,
-} from '@/actions/App/Http/Controllers/BranchController';
+} from '@/actions/App/Http/Controllers/Branches/BranchController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';

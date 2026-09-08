@@ -1,7 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import UserController, {
     index as usersIndex,
-} from '@/actions/App/Http/Controllers/UserController';
+} from '@/actions/App/Http/Controllers/Users/UserController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';

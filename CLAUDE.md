@@ -55,6 +55,31 @@ This project has domain-specific skills available. You MUST activate the relevan
 - Stick to existing directory structure; don't create new base folders without approval.
 - Do not change the application's dependencies without approval.
 
+## Domain-Driven Organization & Actions Convention
+
+This application organizes code by **business domains** rather than keeping all files flat under infrastructure directories.
+
+### Domains Defined
+- `Catalog`: Products and Categories (`App\Models\Catalog`, `App\Actions\Catalog`, `App\Http\Controllers\Catalog`, `App\Http\Requests\Catalog`, `Database\Factories\Catalog`, `Tests\Feature\Catalog`).
+- `Suppliers`: Suppliers management (`App\Models\Suppliers`, `App\Actions\Suppliers`, `App\Http\Controllers\Suppliers`, `App\Http\Requests\Suppliers`, `Database\Factories\Suppliers`, `Tests\Feature\Suppliers`).
+- `Branches`: Physical branch locations (`App\Models\Branches`, `App\Actions\Branches`, `App\Http\Controllers\Branches`, `App\Http\Requests\Branches`, `Database\Factories\Branches`, `Tests\Feature\Branches`).
+- `Customers`: Customer records (`App\Models\Customers`, `App\Actions\Customers`, `App\Http\Controllers\Customers`, `App\Http\Requests\Customers`, `Database\Factories\Customers`, `Tests\Feature\Customers`).
+- `Inventory`: Product stock and stock movements (`App\Models\Inventory`, `App\Actions\Inventory`, `App\Http\Controllers\Inventory`, `App\Http\Requests\Inventory`, `Database\Factories\Inventory`, `Tests\Feature\Inventory`).
+- `Sales`: Sales orders and line items (`App\Models\Sales`, `App\Actions\Sales`, `App\Http\Controllers\Sales`, `App\Http\Requests\Sales`, `Database\Factories\Sales`, `Tests\Feature\Sales`).
+- `Users`: User administration (`App\Models\Users`, `App\Actions\Users`, `App\Http\Controllers\Users`, `App\Http\Requests\Users`, `Database\Factories\Users`, `Tests\Feature\Users`).
+- `Dashboard`: Business metrics and dashboard aggregations (`App\Actions\Dashboard`, `App\Http\Controllers\Dashboard`, `Tests\Feature\Dashboard`).
+- `Settings`: User profile, password, security settings (`App\Http\Controllers\Settings`, `App\Http\Requests\Settings`, `Tests\Feature\Settings`).
+- `Fortify`: Authentication actions (`App\Actions\Fortify`, `Tests\Feature\Auth`).
+
+### Conventions for Business Logic (Actions Pattern)
+- **All business logic belongs in `app/Actions/{Domain}/{ActionName}Action.php`**.
+- Do **NOT** create a generic `app/Services/` directory. All multi-step or non-trivial business logic is encapsulated in single-responsibility Action classes.
+- Each Action class defines a public `handle(...)` method (and optionally `__invoke(...)` for convenience) with explicit types and PHPDoc parameter shapes.
+- Controllers remain lean HTTP orchestration layers: they validate using Form Requests (`App\Http\Requests\{Domain}\...`), invoke the appropriate Action class (`App\Actions\{Domain}\...`), and return an Inertia response or redirect.
+- Database transactions (`DB::transaction(...)`) are encapsulated inside Action classes responsible for multi-model mutations (e.g. `CreateSaleAction`, `ProcessSaleStockOutAction`).
+- **Wayfinder Route Generation**: Wayfinder maps controller TypeScript functions to `@/actions/App/Http/Controllers/{Domain}/{Controller}`. Always run `php artisan wayfinder:generate` when controllers or routes change.
+- **Testing**: Feature tests are organized in domain subdirectories under `tests/Feature/{Domain}/`.
+
 ## Frontend Bundling
 
 - If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`, `npm run dev`, or `composer run dev`. Ask them.

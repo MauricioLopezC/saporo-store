@@ -2,7 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { PencilIcon, TrashIcon, ArrowLeftIcon } from 'lucide-react';
 import CustomerController, {
     index as customersIndex,
-} from '@/actions/App/Http/Controllers/CustomerController';
+} from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 

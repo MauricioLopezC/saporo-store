@@ -1,7 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import CategoryController, {
     index as categoriesIndex,
-} from '@/actions/App/Http/Controllers/CategoryController';
+} from '@/actions/App/Http/Controllers/Catalog/CategoryController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';

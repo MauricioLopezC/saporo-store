@@ -1,8 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon, PencilIcon, SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import ProductStockController from '@/actions/App/Http/Controllers/ProductStockController';
-import { index as stockIndex } from '@/actions/App/Http/Controllers/ProductStockController';
+import ProductStockController from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
+import { index as stockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

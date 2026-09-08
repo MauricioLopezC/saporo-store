@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import UserController, {
     index as usersIndex,
-} from '@/actions/App/Http/Controllers/UserController';
+} from '@/actions/App/Http/Controllers/Users/UserController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 

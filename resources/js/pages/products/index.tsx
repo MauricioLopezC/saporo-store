@@ -9,7 +9,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import ProductController, {
     index as productsIndex,
-} from '@/actions/App/Http/Controllers/ProductController';
+} from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

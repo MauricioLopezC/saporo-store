@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Customer;
-use App\Models\Product;
-use App\Models\User;
+use App\Models\Catalog\Product;
+use App\Models\Customers\Customer;
+use App\Models\Users\User;
 use Illuminate\Support\Facades\DB;
 
 test('demo:reset seeds the demo data', function () {

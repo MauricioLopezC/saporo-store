@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ProductStock;
+use App\Models\Inventory\ProductStock;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 

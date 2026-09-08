@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models\Branches;
+
+use App\Models\Inventory\ProductStock;
+use App\Models\Inventory\StockMovement;
+use App\Models\Sales\Sale;
+use Database\Factories\Branches\BranchFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['name', 'address', 'phone', 'is_active'])]
+class Branch extends Model
+{
+    /** @use HasFactory<BranchFactory> */
+    use HasFactory;
+
+    public function productStock(): HasMany
+    {
+        return $this->hasMany(ProductStock::class);
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+}

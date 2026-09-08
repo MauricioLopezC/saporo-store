@@ -1,7 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon, EyeIcon, TrashIcon } from 'lucide-react';
-import SaleController from '@/actions/App/Http/Controllers/SaleController';
-import { index as salesIndex } from '@/actions/App/Http/Controllers/SaleController';
+import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
+import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 

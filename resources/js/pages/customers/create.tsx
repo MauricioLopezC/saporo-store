@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Form } from '@inertiajs/react';
 import CustomerController, {
     index as customersIndex,
-} from '@/actions/App/Http/Controllers/CustomerController';
+} from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';

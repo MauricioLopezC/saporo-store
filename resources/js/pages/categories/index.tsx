@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import CategoryController, {
     index as categoriesIndex,
-} from '@/actions/App/Http/Controllers/CategoryController';
+} from '@/actions/App/Http/Controllers/Catalog/CategoryController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 

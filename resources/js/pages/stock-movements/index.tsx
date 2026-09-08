@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { PlusIcon } from 'lucide-react';
 import StockMovementController, {
     index as movementsIndex,
-} from '@/actions/App/Http/Controllers/StockMovementController';
+} from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
