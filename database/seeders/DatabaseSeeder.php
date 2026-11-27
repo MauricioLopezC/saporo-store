@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
         $branch = Branch::firstOrCreate(
             ['name' => 'Sucursal Floresta'],
             [
+                'sale_prefix' => 'SUC1',
                 'address' => 'Mariano Saravia 2020',
                 'phone' => '011-4567-8900',
                 'is_active' => true,

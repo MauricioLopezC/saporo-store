@@ -31,13 +31,27 @@ class UpdateSaleRequest extends FormRequest
                     if ($sale->status->value !== 'PENDING') {
                         return;
                     }
-                    $sale->loadMissing('items');
-                    foreach ($sale->items as $item) {
-                        $available = ProductStock::where('product_id', $item->product_id)
-                            ->where('branch_id', $sale->branch_id)
-                            ->value('stock') ?? 0;
-                        if ($item->quantity > $available) {
-                            $productName = $item->product?->name ?? "Producto #{$item->product_id}";
+                    $sale->loadMissing('items.product');
+
+                    $quantitiesByProduct = $sale->items
+                        ->groupBy('product_id')
+                        ->map(fn ($items) => (float) $items->sum('quantity'));
+
+                    if ($quantitiesByProduct->isEmpty()) {
+                        return;
+                    }
+
+                    $stocks = ProductStock::query()
+                        ->where('branch_id', $sale->branch_id)
+                        ->whereIn('product_id', $quantitiesByProduct->keys())
+                        ->pluck('stock', 'product_id');
+
+                    foreach ($quantitiesByProduct as $productId => $totalQuantity) {
+                        $available = (float) ($stocks->get($productId) ?? 0);
+
+                        if ($totalQuantity > $available) {
+                            $item = $sale->items->firstWhere('product_id', $productId);
+                            $productName = $item?->product?->name ?? "Producto #{$productId}";
                             $fail("Stock insuficiente para '{$productName}'. Disponible: {$available}");
 
                             return;

@@ -59,6 +59,9 @@ export default function BranchesIndex({
                                     Nombre
                                 </th>
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Prefijo
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Dirección
                                 </th>
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
@@ -76,7 +79,7 @@ export default function BranchesIndex({
                             {branches.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={6}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         No hay sucursales registradas.
@@ -90,6 +93,17 @@ export default function BranchesIndex({
                                 >
                                     <td className="px-4 py-3 font-medium">
                                         {branch.name}
+                                    </td>
+                                    <td className="px-4 py-3 font-mono text-xs">
+                                        {branch.sale_prefix ? (
+                                            <Badge variant="outline">
+                                                {branch.sale_prefix}
+                                            </Badge>
+                                        ) : (
+                                            <span className="text-muted-foreground">
+                                                VTA
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {branch.address}

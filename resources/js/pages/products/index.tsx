@@ -16,13 +16,22 @@ import { Input } from '@/components/ui/input';
 
 export default function ProductsIndex({
     products,
+    categories,
+    suppliers,
     filters,
 }: {
     products: Spatie.LaravelData.PaginatedDataCollection<
         number,
         App.Data.Catalog.ProductData
     >;
-    filters: { search?: string };
+    categories: App.Data.Shared.OptionData[];
+    suppliers: App.Data.Shared.OptionData[];
+    filters: {
+        search?: string;
+        category_id?: string;
+        supplier_id?: string;
+        is_active?: string;
+    };
 }) {
     const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
@@ -56,6 +65,33 @@ export default function ProductsIndex({
         return () => clearTimeout(timeout);
     }, [search, filters]);
 
+    function handleFilter(key: string, value: string) {
+        router.get(
+            productsIndex.url(),
+            { ...filters, [key]: value || undefined },
+            { preserveState: true, replace: true },
+        );
+    }
+
+    function clearFilters() {
+        setSearch('');
+        router.get(
+            productsIndex.url(),
+            {},
+            { preserveState: true, replace: true },
+        );
+    }
+
+    const hasActiveFilters = Boolean(
+        filters.search ||
+        filters.category_id ||
+        filters.supplier_id ||
+        (filters.is_active !== undefined && filters.is_active !== ''),
+    );
+
+    const selectClass =
+        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
+
     function handleDelete(product: App.Data.Catalog.ProductData) {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
             router.delete(ProductController.destroy.url(product));
@@ -85,14 +121,72 @@ export default function ProductsIndex({
                     </Button>
                 </div>
 
-                <div className="relative w-72">
-                    <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        placeholder="Buscar por nombre o barcode..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="pl-9"
-                    />
+                <div className="flex flex-wrap items-center gap-3">
+                    <div className="relative w-72">
+                        <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            placeholder="Buscar por nombre, SKU o código de barras..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+
+                    <select
+                        aria-label="Categoría"
+                        value={filters.category_id ?? ''}
+                        onChange={(e) =>
+                            handleFilter('category_id', e.target.value)
+                        }
+                        className={selectClass}
+                    >
+                        <option value="">Todas las categorías</option>
+                        {categories.map((category) => (
+                            <option key={category.id} value={category.id}>
+                                {category.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        aria-label="Proveedor"
+                        value={filters.supplier_id ?? ''}
+                        onChange={(e) =>
+                            handleFilter('supplier_id', e.target.value)
+                        }
+                        className={selectClass}
+                    >
+                        <option value="">Todos los proveedores</option>
+                        {suppliers.map((supplier) => (
+                            <option key={supplier.id} value={supplier.id}>
+                                {supplier.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        aria-label="Estado"
+                        value={filters.is_active ?? ''}
+                        onChange={(e) =>
+                            handleFilter('is_active', e.target.value)
+                        }
+                        className={selectClass}
+                    >
+                        <option value="">Todos los estados</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+
+                    {hasActiveFilters && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={clearFilters}
+                        >
+                            Limpiar filtros
+                        </Button>
+                    )}
                 </div>
 
                 {flash.success && (
@@ -135,7 +229,7 @@ export default function ProductsIndex({
                                         colSpan={7}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
-                                        {search
+                                        {hasActiveFilters
                                             ? 'No se encontraron productos.'
                                             : 'No hay productos registrados.'}
                                     </td>

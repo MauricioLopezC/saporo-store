@@ -4,6 +4,7 @@ namespace App\Http\Requests\Branches;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UpdateBranchRequest extends FormRequest
@@ -13,6 +14,16 @@ class UpdateBranchRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('sale_prefix')) {
+            $prefix = Str::upper(trim((string) $this->input('sale_prefix')));
+            $this->merge([
+                'sale_prefix' => $prefix !== '' ? $prefix : null,
+            ]);
+        }
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -20,9 +31,20 @@ class UpdateBranchRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100', Rule::unique('branches', 'name')->ignore($this->branch)],
+            'sale_prefix' => ['nullable', 'string', 'max:10', 'regex:/^[A-Z0-9]+$/', Rule::unique('branches', 'sale_prefix')->ignore($this->branch)],
             'address' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:20'],
             'is_active' => ['boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'sale_prefix.regex' => 'El prefijo de venta solo puede contener letras mayúsculas y números.',
         ];
     }
 }

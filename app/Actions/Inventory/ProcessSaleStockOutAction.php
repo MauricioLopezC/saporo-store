@@ -7,22 +7,48 @@ use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use App\Models\Sales\Sale;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class ProcessSaleStockOutAction
 {
-    public function handle(Sale $sale): void
+    public function handle(Sale $sale, ?string $errorKey = null): void
     {
-        foreach ($sale->items as $item) {
-            $stock = ProductStock::where('product_id', $item->product_id)
-                ->where('branch_id', $sale->branch_id)
-                ->first();
+        $sale->loadMissing('items.product');
 
+        $productIds = $sale->items
+            ->pluck('product_id')
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($productIds->isEmpty()) {
+            return;
+        }
+
+        $stocks = ProductStock::query()
+            ->where('branch_id', $sale->branch_id)
+            ->whereIn('product_id', $productIds)
+            ->orderBy('product_id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('product_id');
+
+        foreach ($sale->items as $index => $item) {
+            $stock = $stocks->get($item->product_id);
             $previousStock = $stock?->stock ?? 0;
-            $currentStock = max(0, $previousStock - $item->quantity);
 
-            if ($stock) {
-                $stock->decrement('stock', $item->quantity);
+            if (! $stock || $previousStock < (float) $item->quantity) {
+                $key = $errorKey ?? "items.{$index}.quantity";
+                $productName = $item->product?->name ?? "Producto #{$item->product_id}";
+
+                throw ValidationException::withMessages([
+                    $key => "Stock insuficiente para '{$productName}'. Disponible: {$previousStock}",
+                ]);
             }
+
+            $stock->decrement('stock', $item->quantity);
+            $stock->refresh();
+            $currentStock = $stock->stock;
 
             StockMovement::create([
                 'product_id' => $item->product_id,
@@ -38,8 +64,8 @@ class ProcessSaleStockOutAction
         }
     }
 
-    public function __invoke(Sale $sale): void
+    public function __invoke(Sale $sale, ?string $errorKey = null): void
     {
-        $this->handle($sale);
+        $this->handle($sale, $errorKey);
     }
 }

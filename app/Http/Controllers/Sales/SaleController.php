@@ -6,7 +6,6 @@ use App\Actions\Sales\CreateSaleAction;
 use App\Actions\Sales\DeleteSaleAction;
 use App\Actions\Sales\UpdateSaleAction;
 use App\Data\Sales\SaleData;
-use App\Data\Sales\SaleProductOptionData;
 use App\Data\Shared\EnumOptionData;
 use App\Data\Shared\OptionData;
 use App\Enums\SaleStatus;
@@ -14,8 +13,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Sales\StoreSaleRequest;
 use App\Http\Requests\Sales\UpdateSaleRequest;
 use App\Models\Branches\Branch;
-use App\Models\Catalog\Product;
-use App\Models\Customers\Customer;
 use App\Models\Sales\Sale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,12 +47,6 @@ class SaleController extends Controller
         return Inertia::render('sales/create', [
             'branches' => OptionData::collect(
                 Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
-            ),
-            'customers' => OptionData::collect(
-                Customer::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
-            ),
-            'products' => SaleProductOptionData::collect(
-                Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'barcode', 'price', 'unit'])
             ),
         ]);
     }

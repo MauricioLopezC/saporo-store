@@ -13,14 +13,14 @@ Hoja de ruta de funcionalidades y mejoras técnicas planificadas para hacer de *
 
 Correcciones y ajustes sobre el código existente antes o en paralelo con nuevas features.
 
-- [ ] **Corregir inconsistencia entre `product_stock` y `stock_movements`** *(P1)*
+- [x] **Corregir inconsistencia entre `product_stock` y `stock_movements`** *(P1)*
   - En `app/Actions/Inventory/ProcessSaleStockOutAction.php`, cuando `stock < quantity`, el ledger registra `current_stock = max(0, ...)` pero `$stock->decrement(...)` deja el stock negativo.
   - Definir política clara (impedir venta sin stock o permitir stock negativo de forma explícita y consistente con el ledger) y usar `lockForUpdate()` dentro de la transacción.
-- [ ] **Generación segura de `sale_number` en concurrencia + prefijo por sucursal** *(P1)*
+- [x] **Generación segura de `sale_number` en concurrencia + prefijo por sucursal** *(P1)*
   - Reemplazar `Sale::withTrashed()->count() + 1` en `app/Actions/Sales/CreateSaleAction.php` por una secuencia segura ante concurrencia y con prefijo configurable por sucursal (ej. `SUC1-000001`), según lo previsto en `SCHEMA.md`.
-- [ ] **Búsqueda asíncrona en servidor para productos y clientes en ventas** *(P2)*
+- [x] **Búsqueda asíncrona en servidor para productos y clientes en ventas** *(P2)*
   - En `app/Http/Controllers/Sales/SaleController.php` (`create`), evitar enviar el catálogo completo y todos los clientes en el render inicial; migrar `ProductSearchSelect` a búsqueda remota (p. ej. `useHttp` de Inertia v3) para soportar miles de SKUs.
-- [ ] **Mejorar búsqueda y filtros en catálogo de productos** *(P2)*
+- [x] **Mejorar búsqueda y filtros en catálogo de productos** *(P2)*
   - En `app/Http/Controllers/Catalog/ProductController.php`, incluir búsqueda por `sku` (además de `name` y `barcode`) y agregar filtros por categoría, proveedor y estado (`is_active`).
 
 ---

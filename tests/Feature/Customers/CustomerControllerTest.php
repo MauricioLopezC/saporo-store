@@ -96,3 +96,39 @@ test('destroy soft deletes a customer', function () {
 
     $this->assertSoftDeleted($customer);
 });
+
+test('search returns active matching customers by name, email, or phone with limit 20', function () {
+    Customer::factory()->create([
+        'name' => 'Juan Pérez',
+        'email' => 'juan.perez@example.com',
+        'phone' => '1144556677',
+        'is_active' => true,
+    ]);
+    Customer::factory()->create([
+        'name' => 'Juan Inactivo',
+        'email' => 'juan.inactivo@example.com',
+        'phone' => '1199887766',
+        'is_active' => false,
+    ]);
+    Customer::factory()
+        ->count(25)
+        ->sequence(fn ($sequence) => ['name' => "Cliente Frecuente {$sequence->index}"])
+        ->create(['is_active' => true]);
+
+    $this->getJson(route('customers.search', ['q' => 'juan.perez']))
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.name', 'Juan Pérez');
+
+    $this->getJson(route('customers.search', ['q' => '1144556677']))
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.name', 'Juan Pérez');
+
+    $this->getJson(route('customers.search', ['q' => 'Cliente Frecuente']))
+        ->assertOk()
+        ->assertJsonCount(20);
+
+    Auth::logout();
+    $this->getJson(route('customers.search'))->assertUnauthorized();
+});

@@ -4,6 +4,7 @@ namespace Branches {
 export type BranchData = {
 id: number,
 name: string,
+sale_prefix: string | null,
 address: string,
 phone: string | null,
 is_active: boolean,

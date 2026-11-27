@@ -21,10 +21,18 @@ class BranchFactory extends Factory
     {
         return [
             'name' => fake()->unique()->company(),
+            'sale_prefix' => null,
             'address' => fake()->address(),
             'phone' => fake()->phoneNumber(),
             'is_active' => true,
         ];
+    }
+
+    public function withSalePrefix(string $prefix): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'sale_prefix' => strtoupper($prefix),
+        ]);
     }
 
     public function inactive(): static

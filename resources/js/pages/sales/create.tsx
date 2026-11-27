@@ -1,8 +1,10 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { PlusIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
+import CustomerSearchSelect from '@/components/customer-search-select';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import ProductSearchSelect from '@/components/product-search-select';
@@ -26,13 +28,15 @@ const emptyItem = (): SaleItemForm => ({
 
 export default function SalesCreate({
     branches,
-    customers,
-    products,
 }: {
     branches: App.Data.Shared.OptionData[];
-    customers: App.Data.Shared.OptionData[];
-    products: App.Data.Sales.SaleProductOptionData[];
 }) {
+    const [selectedCustomer, setSelectedCustomer] =
+        useState<App.Data.Shared.OptionData | null>(null);
+    const [selectedProducts, setSelectedProducts] = useState<
+        Record<number, App.Data.Sales.SaleProductOptionData>
+    >({});
+
     const { data, setData, post, processing, errors } = useForm<{
         branch_id: number | '';
         customer_id: number | '';
@@ -51,7 +55,6 @@ export default function SalesCreate({
         items: [emptyItem()],
     });
 
-    const productMap = Object.fromEntries(products.map((p) => [p.id, p]));
     const integerUnits = ['unidad', 'caja', 'docena', 'par'];
 
     function addItem() {
@@ -65,6 +68,27 @@ export default function SalesCreate({
         );
     }
 
+    function selectProduct(
+        index: number,
+        product: App.Data.Sales.SaleProductOptionData,
+    ) {
+        setSelectedProducts((prev) => ({ ...prev, [product.id]: product }));
+
+        const updated = data.items.map((item, i) => {
+            if (i !== index) {
+                return item;
+            }
+
+            return {
+                ...item,
+                product_id: product.id,
+                unit_price: parseFloat(product.price ?? '0'),
+            };
+        });
+
+        setData('items', updated);
+    }
+
     function updateItem(
         index: number,
         field: keyof SaleItemForm,
@@ -75,14 +99,9 @@ export default function SalesCreate({
                 return item;
             }
 
-            const next = { ...item, [field]: value };
-
-            if (field === 'product_id' && typeof value === 'number') {
-                next.unit_price = parseFloat(productMap[value]?.price ?? '0');
-            }
-
-            return next;
+            return { ...item, [field]: value };
         });
+
         setData('items', updated);
     }
 
@@ -142,26 +161,16 @@ export default function SalesCreate({
 
                         <div className="grid gap-2">
                             <Label htmlFor="customer_id">Cliente</Label>
-                            <select
-                                id="customer_id"
-                                value={data.customer_id}
-                                onChange={(e) =>
+                            <CustomerSearchSelect
+                                selectedCustomer={selectedCustomer}
+                                onSelect={(customer) => {
+                                    setSelectedCustomer(customer);
                                     setData(
                                         'customer_id',
-                                        e.target.value
-                                            ? Number(e.target.value)
-                                            : '',
-                                    )
-                                }
-                                className={selectClass}
-                            >
-                                <option value="">Consumidor final</option>
-                                {customers.map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                        {c.name}
-                                    </option>
-                                ))}
-                            </select>
+                                        customer ? customer.id : '',
+                                    );
+                                }}
+                            />
                             <InputError message={errors.customer_id} />
                         </div>
 
@@ -243,13 +252,18 @@ export default function SalesCreate({
                                         <tr key={index}>
                                             <td className="px-3 py-2">
                                                 <ProductSearchSelect
-                                                    products={products}
-                                                    value={item.product_id}
-                                                    onChange={(id) =>
-                                                        updateItem(
+                                                    selectedProduct={
+                                                        item.product_id !== ''
+                                                            ? (selectedProducts[
+                                                                  item
+                                                                      .product_id
+                                                              ] ?? null)
+                                                            : null
+                                                    }
+                                                    onSelect={(product) =>
+                                                        selectProduct(
                                                             index,
-                                                            'product_id',
-                                                            id,
+                                                            product,
                                                         )
                                                     }
                                                     required
@@ -267,7 +281,7 @@ export default function SalesCreate({
                                                     type="number"
                                                     min={
                                                         integerUnits.includes(
-                                                            productMap[
+                                                            selectedProducts[
                                                                 item.product_id as number
                                                             ]?.unit ?? '',
                                                         )
@@ -276,7 +290,7 @@ export default function SalesCreate({
                                                     }
                                                     step={
                                                         integerUnits.includes(
-                                                            productMap[
+                                                            selectedProducts[
                                                                 item.product_id as number
                                                             ]?.unit ?? '',
                                                         )

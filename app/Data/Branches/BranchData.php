@@ -11,6 +11,7 @@ class BranchData extends Data
     public function __construct(
         public int $id,
         public string $name,
+        public ?string $sale_prefix,
         public string $address,
         public ?string $phone,
         public bool $is_active,
@@ -22,6 +23,7 @@ class BranchData extends Data
         return new self(
             id: $branch->id,
             name: $branch->name,
+            sale_prefix: $branch->sale_prefix,
             address: $branch->address,
             phone: $branch->phone,
             is_active: (bool) $branch->is_active,

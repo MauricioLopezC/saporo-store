@@ -40,6 +40,24 @@ export default function BranchesCreate() {
                             </div>
 
                             <div className="grid gap-2">
+                                <Label htmlFor="sale_prefix">
+                                    Prefijo de venta
+                                </Label>
+                                <Input
+                                    id="sale_prefix"
+                                    name="sale_prefix"
+                                    autoComplete="off"
+                                    maxLength={10}
+                                    placeholder="Ej: SUC1"
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                    Opcional. Solo letras y números. Si se
+                                    omite, se usa VTA.
+                                </p>
+                                <InputError message={errors.sale_prefix} />
+                            </div>
+
+                            <div className="grid gap-2">
                                 <Label htmlFor="address">Dirección</Label>
                                 <Input
                                     id="address"

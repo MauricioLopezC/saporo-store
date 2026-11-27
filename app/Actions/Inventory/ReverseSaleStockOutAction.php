@@ -12,11 +12,28 @@ class ReverseSaleStockOutAction
 {
     public function handle(Sale $sale): void
     {
+        $sale->loadMissing('items');
+
+        $productIds = $sale->items
+            ->pluck('product_id')
+            ->unique()
+            ->sort()
+            ->values();
+
+        if ($productIds->isEmpty()) {
+            return;
+        }
+
+        $stocks = ProductStock::query()
+            ->where('branch_id', $sale->branch_id)
+            ->whereIn('product_id', $productIds)
+            ->orderBy('product_id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('product_id');
+
         foreach ($sale->items as $item) {
-            $stock = ProductStock::where('product_id', $item->product_id)
-                ->where('branch_id', $sale->branch_id)
-                ->lockForUpdate()
-                ->first();
+            $stock = $stocks->get($item->product_id);
 
             if (! $stock) {
                 continue;
@@ -24,6 +41,7 @@ class ReverseSaleStockOutAction
 
             $previous = $stock->stock;
             $stock->increment('stock', $item->quantity);
+            $stock->refresh();
 
             StockMovement::create([
                 'product_id' => $item->product_id,
@@ -32,7 +50,7 @@ class ReverseSaleStockOutAction
                 'type' => StockMovementType::In,
                 'quantity' => $item->quantity,
                 'previous_stock' => $previous,
-                'current_stock' => $previous + $item->quantity,
+                'current_stock' => $stock->stock,
                 'reason' => "Reversión venta {$sale->sale_number}",
                 'reference_id' => $sale->id,
             ]);

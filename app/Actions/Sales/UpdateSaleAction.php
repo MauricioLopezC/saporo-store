@@ -39,7 +39,7 @@ class UpdateSaleAction
             ]);
 
             if ($previousStatus === SaleStatus::Pending && $sale->fresh()->status === SaleStatus::Completed) {
-                $this->processStockOut->handle($sale->load('items'));
+                $this->processStockOut->handle($sale->load('items.product'), 'status');
             }
 
             return $sale;

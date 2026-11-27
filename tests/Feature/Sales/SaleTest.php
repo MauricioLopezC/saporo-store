@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Inventory\ProcessSaleStockOutAction;
+use App\Actions\Sales\CreateSaleAction;
 use App\Enums\SaleStatus;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Product;
@@ -8,6 +10,7 @@ use App\Models\Inventory\StockMovement;
 use App\Models\Sales\Sale;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
@@ -42,14 +45,14 @@ test('index filters by status', function () {
         ->assertInertia(fn ($page) => $page->has('sales.data', 2));
 });
 
-test('create page renders with products, branches and customers', function () {
+test('create page renders with branches without full products and customers lists', function () {
     $this->get(route('sales.create'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('sales/create')
-            ->has('products')
             ->has('branches')
-            ->has('customers')
+            ->missing('products')
+            ->missing('customers')
         );
 });
 
@@ -297,4 +300,140 @@ test('update to completed rejects when stock is insufficient', function () {
 
     expect($sale->fresh()->status->value)->toBe('PENDING');
     expect(StockMovement::count())->toBe(0);
+});
+
+test('process sale stock out throws validation exception and rolls back when stock is insufficient or missing', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 50]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 2]);
+
+    expect(fn () => app(CreateSaleAction::class)->handle([
+        'branch_id' => $branch->id,
+        'customer_id' => null,
+        'status' => 'COMPLETED',
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 5, 'unit_price' => 50],
+        ],
+    ]))->toThrow(ValidationException::class);
+
+    expect(Sale::count())->toBe(0);
+    expect(ProductStock::first()->stock)->toBe(2);
+    expect(StockMovement::count())->toBe(0);
+
+    $otherProduct = Product::factory()->create(['price' => 20]);
+    $pendingSale = Sale::factory()->pending()->create(['branch_id' => $branch->id]);
+    $pendingSale->items()->create([
+        'product_id' => $otherProduct->id,
+        'quantity' => 1,
+        'unit_price' => 20,
+        'discount' => 0,
+        'subtotal' => 20,
+    ]);
+
+    expect(fn () => app(ProcessSaleStockOutAction::class)->handle($pendingSale))
+        ->toThrow(ValidationException::class);
+    expect(StockMovement::count())->toBe(0);
+});
+
+test('store rejects completed sale when duplicate product lines exceed stock', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 50]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
+
+    $this->post(route('sales.store'), [
+        'branch_id' => $branch->id,
+        'customer_id' => null,
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'notes' => null,
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 3, 'unit_price' => 50, 'discount' => 0],
+            ['product_id' => $product->id, 'quantity' => 3, 'unit_price' => 50, 'discount' => 0],
+        ],
+    ])->assertSessionHasErrors('items.1.quantity');
+
+    expect(Sale::count())->toBe(0);
+    expect(ProductStock::first()->stock)->toBe(5);
+});
+
+test('update to completed rejects when duplicate product lines exceed stock', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create();
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
+
+    $sale = Sale::factory()->pending()->create(['branch_id' => $branch->id]);
+    $sale->items()->create([
+        'product_id' => $product->id,
+        'quantity' => 3,
+        'unit_price' => 10,
+        'discount' => 0,
+        'subtotal' => 30,
+    ]);
+    $sale->items()->create([
+        'product_id' => $product->id,
+        'quantity' => 3,
+        'unit_price' => 10,
+        'discount' => 0,
+        'subtotal' => 30,
+    ]);
+
+    $this->put(route('sales.update', $sale), [
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'notes' => null,
+    ])->assertSessionHasErrors('status');
+
+    expect($sale->fresh()->status)->toBe(SaleStatus::Pending);
+    expect(StockMovement::count())->toBe(0);
+});
+
+test('sale number uses branch prefix and independent sequences without collisions on soft delete', function () {
+    $branchOne = Branch::factory()->withSalePrefix('SUC1')->create();
+    $branchTwo = Branch::factory()->withSalePrefix('SUC2')->create();
+    $defaultBranchA = Branch::factory()->create();
+    $defaultBranchB = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 10]);
+
+    $createAction = app(CreateSaleAction::class);
+
+    $saleOne = $createAction->handle([
+        'branch_id' => $branchOne->id,
+        'customer_id' => null,
+        'status' => 'PENDING',
+        'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10]],
+    ]);
+    $saleTwo = $createAction->handle([
+        'branch_id' => $branchTwo->id,
+        'customer_id' => null,
+        'status' => 'PENDING',
+        'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10]],
+    ]);
+    $saleOne->delete();
+
+    $saleOneNext = $createAction->handle([
+        'branch_id' => $branchOne->id,
+        'customer_id' => null,
+        'status' => 'PENDING',
+        'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10]],
+    ]);
+    $defaultSaleA = $createAction->handle([
+        'branch_id' => $defaultBranchA->id,
+        'customer_id' => null,
+        'status' => 'PENDING',
+        'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10]],
+    ]);
+    $defaultSaleB = $createAction->handle([
+        'branch_id' => $defaultBranchB->id,
+        'customer_id' => null,
+        'status' => 'PENDING',
+        'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10]],
+    ]);
+
+    expect($saleOne->sale_number)->toBe('SUC1-000001')
+        ->and($saleTwo->sale_number)->toBe('SUC2-000001')
+        ->and($saleOneNext->sale_number)->toBe('SUC1-000002')
+        ->and($defaultSaleA->sale_number)->toBe('VTA-000001')
+        ->and($defaultSaleB->sale_number)->toBe('VTA-000002');
 });

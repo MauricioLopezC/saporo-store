@@ -12,6 +12,7 @@ class CreateSaleAction
 {
     public function __construct(
         private readonly ProcessSaleStockOutAction $processStockOut,
+        private readonly GenerateSaleNumberAction $generateSaleNumber,
     ) {}
 
     /**
@@ -29,7 +30,7 @@ class CreateSaleAction
     public function handle(array $data): Sale
     {
         return DB::transaction(function () use ($data) {
-            $saleNumber = 'VTA-'.str_pad((string) (Sale::withTrashed()->count() + 1), 6, '0', STR_PAD_LEFT);
+            $saleNumber = $this->generateSaleNumber->handle($data['branch_id']);
 
             $itemSubtotals = collect($data['items'])->map(function ($item) {
                 $discount = $item['discount'] ?? 0;

@@ -9,6 +9,7 @@ class UpdateBranchAction
     /**
      * @param array{
      *     name: string,
+     *     sale_prefix?: string|null,
      *     address: string,
      *     phone?: string|null,
      *     is_active?: bool,
@@ -24,6 +25,7 @@ class UpdateBranchAction
     /**
      * @param array{
      *     name: string,
+     *     sale_prefix?: string|null,
      *     address: string,
      *     phone?: string|null,
      *     is_active?: bool,

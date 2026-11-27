@@ -6,17 +6,38 @@ use App\Actions\Customers\CreateCustomerAction;
 use App\Actions\Customers\DeleteCustomerAction;
 use App\Actions\Customers\UpdateCustomerAction;
 use App\Data\Customers\CustomerData;
+use App\Data\Shared\OptionData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customers\StoreCustomerRequest;
 use App\Http\Requests\Customers\UpdateCustomerRequest;
 use App\Models\Customers\Customer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
 
 class CustomerController extends Controller
 {
+    public function search(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->input('q', ''));
+
+        $customers = Customer::query()
+            ->where('is_active', true)
+            ->when($q !== '', fn ($query) => $query->where(
+                fn ($subQuery) => $subQuery->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('phone', 'like', "%{$q}%")
+            ))
+            ->orderBy('name')
+            ->limit(20)
+            ->get(['id', 'name']);
+
+        return response()->json(OptionData::collect($customers));
+    }
+
     public function index(): Response
     {
         $paginator = Customer::query()

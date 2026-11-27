@@ -1,76 +1,131 @@
+import { useHttp } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { search as searchProducts } from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import { Input } from '@/components/ui/input';
 
 interface ProductSearchSelectProps {
-    products: App.Data.Sales.SaleProductOptionData[];
-    value: number | '';
-    onChange: (productId: number) => void;
+    selectedProduct: App.Data.Sales.SaleProductOptionData | null;
+    onSelect: (product: App.Data.Sales.SaleProductOptionData) => void;
     required?: boolean;
 }
 
 export default function ProductSearchSelect({
-    products,
-    value,
-    onChange,
+    selectedProduct,
+    onSelect,
     required,
 }: ProductSearchSelectProps) {
     const [query, setQuery] = useState('');
     const [open, setOpen] = useState(false);
+    const [results, setResults] = useState<
+        App.Data.Sales.SaleProductOptionData[]
+    >([]);
     const containerRef = useRef<HTMLDivElement>(null);
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const searchHttp = useHttp<
+        Record<string, never>,
+        App.Data.Sales.SaleProductOptionData[]
+    >({});
+    const cancelRef = useRef(searchHttp.cancel);
 
-    const selected =
-        value !== '' ? (products.find((p) => p.id === value) ?? null) : null;
+    useEffect(() => {
+        cancelRef.current = searchHttp.cancel;
+    });
+
     const displayValue = open
         ? query
-        : selected
-          ? `[${selected.sku}] ${selected.name}`
+        : selectedProduct
+          ? `[${selectedProduct.sku}] ${selectedProduct.name}`
           : '';
 
-    const filtered =
-        query.trim() === ''
-            ? products
-            : products.filter((p) => {
-                  const q = query.toLowerCase();
+    function cancelPendingSearch() {
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+            debounceRef.current = null;
+        }
 
-                  return (
-                      p.name.toLowerCase().includes(q) ||
-                      p.sku.toLowerCase().includes(q) ||
-                      (p.barcode !== null &&
-                          p.barcode.toLowerCase().includes(q))
-                  );
-              });
+        searchHttp.cancel();
+    }
 
-    function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    function runSearch(term: string) {
+        const trimmed = term.trim();
+        const url = searchProducts.url(
+            trimmed !== '' ? { query: { q: trimmed } } : undefined,
+        );
+
+        searchHttp.cancel();
+
+        return searchHttp
+            .get(url)
+            .then((items) => {
+                const list = items ?? [];
+                setResults(list);
+
+                return list;
+            })
+            .catch(() => [] as App.Data.Sales.SaleProductOptionData[]);
+    }
+
+    function scheduleSearch(term: string) {
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+        }
+
+        debounceRef.current = setTimeout(() => {
+            void runSearch(term);
+        }, 250);
+    }
+
+    function selectProduct(product: App.Data.Sales.SaleProductOptionData) {
+        cancelPendingSearch();
+        onSelect(product);
+        setQuery('');
+        setOpen(false);
+    }
+
+    async function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
         if (e.key !== 'Enter') {
             return;
         }
 
         e.preventDefault();
+        const trimmed = query.trim();
 
-        // Exact barcode match (barcode scanner sends Enter at the end)
-        const barcodeMatch = products.find(
-            (p) =>
-                p.barcode !== null &&
-                p.barcode.toLowerCase() === query.trim().toLowerCase(),
+        if (trimmed === '') {
+            return;
+        }
+
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current);
+            debounceRef.current = null;
+        }
+
+        const lower = trimmed.toLowerCase();
+        const currentBarcodeMatch = results.find(
+            (p) => p.barcode !== null && p.barcode.toLowerCase() === lower,
         );
 
-        if (barcodeMatch) {
-            onChange(barcodeMatch.id);
-            setQuery('');
-            setOpen(false);
+        if (currentBarcodeMatch) {
+            selectProduct(currentBarcodeMatch);
 
             return;
         }
 
-        // Auto-select first result if only one match
-        if (filtered.length === 1) {
-            onChange(filtered[0].id);
-            setQuery('');
-            setOpen(false);
+        const fetched = await runSearch(trimmed);
+        const fetchedBarcodeMatch = fetched.find(
+            (p) => p.barcode !== null && p.barcode.toLowerCase() === lower,
+        );
+
+        if (fetchedBarcodeMatch) {
+            selectProduct(fetchedBarcodeMatch);
+
+            return;
+        }
+
+        if (fetched.length === 1) {
+            selectProduct(fetched[0]);
         }
     }
 
-    // Close on outside click
     useEffect(() => {
         function handleOutside(e: MouseEvent) {
             if (
@@ -81,9 +136,18 @@ export default function ProductSearchSelect({
                 setQuery('');
             }
         }
+
         document.addEventListener('mousedown', handleOutside);
 
-        return () => document.removeEventListener('mousedown', handleOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleOutside);
+
+            if (debounceRef.current) {
+                clearTimeout(debounceRef.current);
+            }
+
+            cancelRef.current();
+        };
     }, []);
 
     return (
@@ -91,12 +155,15 @@ export default function ProductSearchSelect({
             <Input
                 value={displayValue}
                 onChange={(e) => {
-                    setQuery(e.target.value);
+                    const nextQuery = e.target.value;
+                    setQuery(nextQuery);
                     setOpen(true);
+                    scheduleSearch(nextQuery);
                 }}
                 onFocus={() => {
                     setQuery('');
                     setOpen(true);
+                    void runSearch('');
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Buscar por nombre, SKU o código de barras…"
@@ -105,7 +172,7 @@ export default function ProductSearchSelect({
             {/* Hidden input for native browser required validation */}
             <input
                 type="text"
-                value={value === '' ? '' : String(value)}
+                value={selectedProduct ? String(selectedProduct.id) : ''}
                 required={required}
                 onChange={() => {}}
                 tabIndex={-1}
@@ -115,21 +182,21 @@ export default function ProductSearchSelect({
 
             {open && (
                 <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-background shadow-md">
-                    {filtered.length === 0 ? (
+                    {searchHttp.processing ? (
+                        <div className="px-3 py-2 text-sm text-muted-foreground">
+                            Buscando...
+                        </div>
+                    ) : results.length === 0 ? (
                         <div className="px-3 py-2 text-sm text-muted-foreground">
                             Sin resultados
                         </div>
                     ) : (
-                        filtered.map((p) => (
+                        results.map((p) => (
                             <button
                                 key={p.id}
                                 type="button"
                                 className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
-                                onMouseDown={() => {
-                                    onChange(p.id);
-                                    setQuery('');
-                                    setOpen(false);
-                                }}
+                                onMouseDown={() => selectProduct(p)}
                             >
                                 <span className="shrink-0 font-mono text-xs text-muted-foreground">
                                     {p.sku}

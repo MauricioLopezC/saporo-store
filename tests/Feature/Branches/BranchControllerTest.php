@@ -73,3 +73,39 @@ test('destroy deletes a branch', function () {
 
     $this->assertModelMissing($branch);
 });
+
+test('store and update normalize sale prefix and validate uniqueness and format', function () {
+    $this->post(route('branches.store'), [
+        'name' => 'Sucursal Oeste',
+        'sale_prefix' => ' suc1 ',
+        'address' => 'Av. Oeste 100',
+        'phone' => null,
+        'is_active' => true,
+    ])->assertRedirect(route('branches.index'));
+
+    $branch = Branch::where('name', 'Sucursal Oeste')->firstOrFail();
+    expect($branch->sale_prefix)->toBe('SUC1');
+
+    $this->post(route('branches.store'), [
+        'name' => 'Sucursal Duplicada',
+        'sale_prefix' => 'SUC1',
+        'address' => 'Av. Oeste 200',
+        'is_active' => true,
+    ])->assertSessionHasErrors('sale_prefix');
+
+    $this->post(route('branches.store'), [
+        'name' => 'Sucursal Inválida',
+        'sale_prefix' => 'SUC-1',
+        'address' => 'Av. Oeste 300',
+        'is_active' => true,
+    ])->assertSessionHasErrors('sale_prefix');
+
+    $this->put(route('branches.update', $branch), [
+        'name' => 'Sucursal Oeste',
+        'sale_prefix' => 'suc9',
+        'address' => 'Av. Oeste 100',
+        'is_active' => true,
+    ])->assertRedirect(route('branches.index'));
+
+    expect($branch->fresh()->sale_prefix)->toBe('SUC9');
+});
