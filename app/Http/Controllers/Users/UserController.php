@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Users;
 use App\Actions\Users\CreateUserAction;
 use App\Actions\Users\DeleteUserAction;
 use App\Actions\Users\UpdateUserAction;
+use App\Data\Shared\EnumOptionData;
+use App\Data\Users\UserData;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\StoreUserRequest;
@@ -14,30 +16,27 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
 
 class UserController extends Controller
 {
     public function index(): Response
     {
+        $paginator = User::query()
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
         return Inertia::render('users/index', [
-            'users' => User::query()
-                ->orderBy('name')
-                ->paginate(20)
-                ->withQueryString(),
-            'roles' => collect(UserRole::cases())->map(fn ($role) => [
-                'value' => $role->value,
-                'label' => $role->label(),
-            ]),
+            'users' => UserData::collect($paginator, PaginatedDataCollection::class),
+            'roles' => EnumOptionData::fromCases(UserRole::cases()),
         ]);
     }
 
     public function create(): Response
     {
         return Inertia::render('users/create', [
-            'roles' => collect(UserRole::cases())->map(fn ($role) => [
-                'value' => $role->value,
-                'label' => $role->label(),
-            ]),
+            'roles' => EnumOptionData::fromCases(UserRole::cases()),
         ]);
     }
 
@@ -52,11 +51,8 @@ class UserController extends Controller
     public function edit(User $user): Response
     {
         return Inertia::render('users/edit', [
-            'user' => $user->only('id', 'name', 'email', 'role'),
-            'roles' => collect(UserRole::cases())->map(fn ($role) => [
-                'value' => $role->value,
-                'label' => $role->label(),
-            ]),
+            'user' => UserData::from($user),
+            'roles' => EnumOptionData::fromCases(UserRole::cases()),
         ]);
     }
 

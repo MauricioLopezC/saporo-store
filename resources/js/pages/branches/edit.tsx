@@ -10,15 +10,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Branch {
-    id: number;
-    name: string;
-    address: string;
-    phone: string | null;
-    is_active: boolean;
-}
-
-export default function BranchesEdit({ branch }: { branch: Branch }) {
+export default function BranchesEdit({
+    branch,
+}: {
+    branch: App.Data.Branches.BranchData;
+}) {
     return (
         <>
             <Head title={`Editar — ${branch.name}`} />

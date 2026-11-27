@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customers;
 use App\Actions\Customers\CreateCustomerAction;
 use App\Actions\Customers\DeleteCustomerAction;
 use App\Actions\Customers\UpdateCustomerAction;
+use App\Data\Customers\CustomerData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customers\StoreCustomerRequest;
 use App\Http\Requests\Customers\UpdateCustomerRequest;
@@ -12,16 +13,19 @@ use App\Models\Customers\Customer;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
 
 class CustomerController extends Controller
 {
     public function index(): Response
     {
+        $paginator = Customer::query()
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
         return Inertia::render('customers/index', [
-            'customers' => Customer::query()
-                ->orderBy('name')
-                ->paginate(15)
-                ->withQueryString(),
+            'customers' => CustomerData::collect($paginator, PaginatedDataCollection::class),
         ]);
     }
 
@@ -41,14 +45,14 @@ class CustomerController extends Controller
     public function show(Customer $customer): Response
     {
         return Inertia::render('customers/show', [
-            'customer' => $customer,
+            'customer' => CustomerData::from($customer),
         ]);
     }
 
     public function edit(Customer $customer): Response
     {
         return Inertia::render('customers/edit', [
-            'customer' => $customer,
+            'customer' => CustomerData::from($customer),
         ]);
     }
 

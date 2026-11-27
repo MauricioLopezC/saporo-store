@@ -6,38 +6,6 @@ import StockMovementController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface StockMovement {
-    id: number;
-    type: string;
-    quantity: string;
-    previous_stock: number;
-    current_stock: number;
-    reason: string | null;
-    created_at: string;
-    product: { id: number; name: string; sku: string };
-    branch: { id: number; name: string };
-    user: { id: number; name: string };
-}
-
-interface Branch {
-    id: number;
-    name: string;
-}
-
-interface SelectOption {
-    value: string;
-    label: string;
-}
-
-interface PaginatedMovements {
-    data: StockMovement[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 const typeVariants: Record<
     string,
     'default' | 'destructive' | 'secondary' | 'outline'
@@ -59,9 +27,12 @@ export default function StockMovementsIndex({
     types,
     filters,
 }: {
-    movements: PaginatedMovements;
-    branches: Branch[];
-    types: SelectOption[];
+    movements: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Inventory.StockMovementData
+    >;
+    branches: App.Data.Shared.OptionData[];
+    types: App.Data.Shared.EnumOptionData[];
     filters: {
         type?: string;
         branch_id?: string;
@@ -90,9 +61,9 @@ export default function StockMovementsIndex({
                             Movimientos de stock
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {movements.total} movimiento
-                            {movements.total !== 1 ? 's' : ''} registrado
-                            {movements.total !== 1 ? 's' : ''}
+                            {movements.meta.total} movimiento
+                            {movements.meta.total !== 1 ? 's' : ''} registrado
+                            {movements.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -207,15 +178,17 @@ export default function StockMovementsIndex({
                                     className="hover:bg-muted/30"
                                 >
                                     <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
-                                        {new Date(
-                                            movement.created_at,
-                                        ).toLocaleString('es-MX', {
-                                            year: 'numeric',
-                                            month: '2-digit',
-                                            day: '2-digit',
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        })}
+                                        {movement.created_at
+                                            ? new Date(
+                                                  movement.created_at,
+                                              ).toLocaleString('es-MX', {
+                                                  year: 'numeric',
+                                                  month: '2-digit',
+                                                  day: '2-digit',
+                                                  hour: '2-digit',
+                                                  minute: '2-digit',
+                                              })
+                                            : '—'}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="font-medium">
@@ -260,7 +233,7 @@ export default function StockMovementsIndex({
                     </table>
                 </div>
 
-                {movements.last_page > 1 && (
+                {movements.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {movements.links.map((link, i) => (
                             <Button

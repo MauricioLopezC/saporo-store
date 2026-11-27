@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Actions\Inventory\UpdateProductStockAction;
 use App\Actions\Inventory\UpsertProductStockAction;
+use App\Data\Inventory\ProductStockData;
+use App\Data\Shared\OptionData;
+use App\Data\Shared\ProductOptionData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreProductStockRequest;
 use App\Http\Requests\Inventory\UpdateProductStockRequest;
@@ -14,25 +17,30 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
 
 class ProductStockController extends Controller
 {
     public function index(Request $request): Response
     {
+        $paginator = ProductStock::query()
+            ->with('product:id,name,sku', 'branch:id,name')
+            ->when($request->search, fn ($q) => $q->whereHas(
+                'product',
+                fn ($q) => $q->where('name', 'like', "%{$request->search}%")
+                    ->orWhere('sku', 'like', "%{$request->search}%")
+            ))
+            ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
+            ->when($request->low_stock, fn ($q) => $q->whereColumn('stock', '<=', 'min_stock'))
+            ->orderBy('branch_id')
+            ->paginate(20)
+            ->withQueryString();
+
         return Inertia::render('product-stock/index', [
-            'stocks' => ProductStock::query()
-                ->with('product:id,name,sku', 'branch:id,name')
-                ->when($request->search, fn ($q) => $q->whereHas(
-                    'product',
-                    fn ($q) => $q->where('name', 'like', "%{$request->search}%")
-                        ->orWhere('sku', 'like', "%{$request->search}%")
-                ))
-                ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
-                ->when($request->low_stock, fn ($q) => $q->whereColumn('stock', '<=', 'min_stock'))
-                ->orderBy('branch_id')
-                ->paginate(20)
-                ->withQueryString(),
-            'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'stocks' => ProductStockData::collect($paginator, PaginatedDataCollection::class),
+            'branches' => OptionData::collect(
+                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+            ),
             'filters' => $request->only('search', 'branch_id', 'low_stock'),
         ]);
     }
@@ -40,8 +48,12 @@ class ProductStockController extends Controller
     public function create(): Response
     {
         return Inertia::render('product-stock/create', [
-            'products' => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku']),
-            'branches' => Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'products' => ProductOptionData::collect(
+                Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku'])
+            ),
+            'branches' => OptionData::collect(
+                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+            ),
         ]);
     }
 
@@ -56,7 +68,7 @@ class ProductStockController extends Controller
     public function edit(ProductStock $productStock): Response
     {
         return Inertia::render('product-stock/edit', [
-            'stock' => $productStock->load('product:id,name,sku', 'branch:id,name'),
+            'stock' => ProductStockData::from($productStock->load('product:id,name,sku', 'branch:id,name')),
         ]);
     }
 

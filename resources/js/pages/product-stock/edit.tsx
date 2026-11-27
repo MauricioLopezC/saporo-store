@@ -9,15 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface ProductStock {
-    id: number;
-    stock: number;
-    min_stock: number;
-    product: { id: number; name: string; sku: string };
-    branch: { id: number; name: string };
-}
-
-export default function ProductStockEdit({ stock }: { stock: ProductStock }) {
+export default function ProductStockEdit({
+    stock,
+}: {
+    stock: App.Data.Inventory.ProductStockData;
+}) {
     return (
         <>
             <Head title={`Editar stock — ${stock.product.name}`} />

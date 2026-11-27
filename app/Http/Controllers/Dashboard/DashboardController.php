@@ -12,6 +12,6 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request, GetDashboardMetricsAction $getDashboardMetrics): Response
     {
-        return Inertia::render('dashboard', $getDashboardMetrics->handle());
+        return Inertia::render('dashboard', $getDashboardMetrics->handle()->toArray());
     }
 }

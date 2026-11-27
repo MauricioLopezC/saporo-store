@@ -15,12 +15,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
-interface Role {
-    value: string;
-    label: string;
-}
-
-export default function UsersCreate({ roles }: { roles: Role[] }) {
+export default function UsersCreate({
+    roles,
+}: {
+    roles: App.Data.Shared.EnumOptionData[];
+}) {
     const { data, setData, post, processing, errors } = useForm({
         name: '',
         email: '',

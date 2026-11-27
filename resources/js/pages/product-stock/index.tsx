@@ -7,35 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-interface ProductStock {
-    id: number;
-    stock: number;
-    min_stock: number;
-    product: { id: number; name: string; sku: string };
-    branch: { id: number; name: string };
-}
-
-interface Branch {
-    id: number;
-    name: string;
-}
-
-interface PaginatedStocks {
-    data: ProductStock[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function ProductStockIndex({
     stocks,
     branches,
     filters,
 }: {
-    stocks: PaginatedStocks;
-    branches: Branch[];
+    stocks: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Inventory.ProductStockData
+    >;
+    branches: App.Data.Shared.OptionData[];
     filters: { search?: string; branch_id?: string; low_stock?: string };
 }) {
     const { flash } = usePage().props;
@@ -89,8 +70,8 @@ export default function ProductStockIndex({
                             Inventario
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {stocks.total} registro
-                            {stocks.total !== 1 ? 's' : ''} de stock
+                            {stocks.meta.total} registro
+                            {stocks.meta.total !== 1 ? 's' : ''} de stock
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -236,7 +217,7 @@ export default function ProductStockIndex({
                     </table>
                 </div>
 
-                {stocks.last_page > 1 && (
+                {stocks.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {stocks.links.map((link, i) => (
                             <Button

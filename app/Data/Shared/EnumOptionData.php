@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Data\Shared;
+
+use App\Enums\ProductUnit;
+use App\Enums\SaleStatus;
+use App\Enums\StockMovementType;
+use App\Enums\UserRole;
+use Spatie\LaravelData\Data;
+
+class EnumOptionData extends Data
+{
+    public function __construct(
+        public string $value,
+        public string $label,
+    ) {}
+
+    public static function fromEnum(ProductUnit|SaleStatus|StockMovementType|UserRole $enum): self
+    {
+        return new self(
+            value: $enum->value,
+            label: $enum->label(),
+        );
+    }
+
+    /**
+     * @param  array<int, ProductUnit|SaleStatus|StockMovementType|UserRole>  $cases
+     * @return array<int, self>
+     */
+    public static function fromCases(array $cases): array
+    {
+        return array_map(self::fromEnum(...), $cases);
+    }
+}

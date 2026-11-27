@@ -9,14 +9,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Category {
-    id: number;
-    name: string;
-    description: string | null;
-    is_active: boolean;
-}
-
-export default function CategoriesEdit({ category }: { category: Category }) {
+export default function CategoriesEdit({
+    category,
+}: {
+    category: App.Data.Catalog.CategoryData;
+}) {
     return (
         <>
             <Head title={`Editar — ${category.name}`} />

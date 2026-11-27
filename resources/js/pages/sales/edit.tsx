@@ -8,38 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface SaleItem {
-    id: number;
-    quantity: string;
-    unit_price: string;
-    discount: string;
-    subtotal: string;
-    product: { id: number; name: string; sku: string };
-}
-
-interface Sale {
-    id: number;
-    sale_number: string;
-    status: string;
-    subtotal: string;
-    discount: string;
-    tax: string;
-    total: string;
-    notes: string | null;
-    items: SaleItem[];
-}
-
-interface StatusOption {
-    value: string;
-    label: string;
-}
-
 export default function SalesEdit({
     sale,
     statuses,
 }: {
-    sale: Sale;
-    statuses: StatusOption[];
+    sale: App.Data.Sales.SaleData;
+    statuses: App.Data.Shared.EnumOptionData[];
 }) {
     const { data, setData, put, processing, errors } = useForm({
         status: sale.status,
@@ -76,7 +50,10 @@ export default function SalesEdit({
                                 id="status"
                                 value={data.status}
                                 onChange={(e) =>
-                                    setData('status', e.target.value)
+                                    setData(
+                                        'status',
+                                        e.target.value as App.Enums.SaleStatus,
+                                    )
                                 }
                                 className={selectClass}
                             >
@@ -128,7 +105,7 @@ export default function SalesEdit({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {sale.items.map((item) => (
+                                    {(sale.items ?? []).map((item) => (
                                         <tr key={item.id}>
                                             <td className="px-4 py-2 font-mono text-xs text-muted-foreground">
                                                 {item.product.sku}

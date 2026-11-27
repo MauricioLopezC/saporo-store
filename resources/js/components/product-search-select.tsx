@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-    barcode: string | null;
-    price: string;
-    unit: string;
-}
-
 interface ProductSearchSelectProps {
-    products: Product[];
+    products: App.Data.Sales.SaleProductOptionData[];
     value: number | '';
     onChange: (productId: number) => void;
     required?: boolean;

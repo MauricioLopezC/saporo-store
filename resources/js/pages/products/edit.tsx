@@ -16,40 +16,16 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
-interface Option {
-    id: number;
-    name: string;
-}
-
-interface UnitOption {
-    value: string;
-    label: string;
-}
-
-interface Product {
-    id: number;
-    sku: string;
-    barcode: string | null;
-    name: string;
-    description: string | null;
-    price: string;
-    cost: string | null;
-    unit: string;
-    category_id: number;
-    supplier_id: number | null;
-    is_active: boolean;
-}
-
 export default function ProductsEdit({
     product,
     categories,
     suppliers,
     units,
 }: {
-    product: Product;
-    categories: Option[];
-    suppliers: Option[];
-    units: UnitOption[];
+    product: App.Data.Catalog.ProductData;
+    categories: App.Data.Shared.OptionData[];
+    suppliers: App.Data.Shared.OptionData[];
+    units: App.Data.Shared.EnumOptionData[];
 }) {
     const { data, setData, put, processing, errors } = useForm({
         sku: product.sku,
@@ -167,7 +143,9 @@ export default function ProductsEdit({
                             <Label>Unidad *</Label>
                             <Select
                                 value={data.unit}
-                                onValueChange={(v) => setData('unit', v)}
+                                onValueChange={(v) =>
+                                    setData('unit', v as App.Enums.ProductUnit)
+                                }
                             >
                                 <SelectTrigger className="w-full">
                                     <SelectValue placeholder="Seleccionar unidad" />

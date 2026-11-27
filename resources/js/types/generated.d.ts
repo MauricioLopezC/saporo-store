@@ -1,4 +1,189 @@
 declare namespace App {
+namespace Data {
+namespace Branches {
+export type BranchData = {
+id: number,
+name: string,
+address: string,
+phone: string | null,
+is_active: boolean,
+created_at: string | null,
+};
+}
+namespace Catalog {
+export type CategoryData = {
+id: number,
+name: string,
+description: string | null,
+is_active: boolean,
+products_count?: number,
+};
+export type ProductData = {
+id: number,
+sku: string,
+barcode: string | null,
+name: string,
+description: string | null,
+price: string,
+cost: string | null,
+unit: App.Enums.ProductUnit,
+category_id: number,
+supplier_id: number | null,
+is_active: boolean,
+created_at: string | null,
+category?: App.Data.Shared.OptionData | null,
+supplier?: App.Data.Shared.OptionData | null,
+};
+}
+namespace Customers {
+export type CustomerData = {
+id: number,
+name: string,
+email: string,
+phone: string,
+address: string | null,
+is_active: boolean,
+created_at: string | null,
+updated_at: string | null,
+};
+}
+namespace Dashboard {
+export type DashboardKpisData = {
+ventas_hoy: number,
+ventas_mes: number,
+ticket_promedio: number,
+stock_bajo_count: number,
+};
+export type DashboardMetricsData = {
+kpis: App.Data.Dashboard.DashboardKpisData,
+ventas_por_dia: App.Data.Dashboard.SalesByDayData[],
+top_productos: App.Data.Dashboard.TopProductData[],
+ventas_por_categoria: App.Data.Dashboard.SalesByCategoryData[],
+ultimas_ventas: App.Data.Dashboard.RecentSaleData[],
+alertas_stock: App.Data.Dashboard.LowStockAlertData[],
+};
+export type LowStockAlertData = {
+sku: string,
+name: string,
+branch: string,
+stock: number,
+min_stock: number,
+};
+export type RecentSaleData = {
+id: number,
+sale_number: string,
+customer: string,
+status: App.Enums.SaleStatus,
+status_label: string,
+total: number,
+created_at: string,
+};
+export type SalesByCategoryData = {
+name: string,
+total: number,
+};
+export type SalesByDayData = {
+fecha: string,
+total: number,
+};
+export type TopProductData = {
+name: string,
+total_vendido: number,
+total_facturado: number,
+};
+}
+namespace Inventory {
+export type ProductStockData = {
+id: number,
+stock: number,
+min_stock: number,
+product: App.Data.Shared.ProductOptionData,
+branch: App.Data.Shared.OptionData,
+};
+export type StockMovementData = {
+id: number,
+type: App.Enums.StockMovementType,
+quantity: string,
+previous_stock: number,
+current_stock: number,
+reason: string | null,
+created_at: string | null,
+product: App.Data.Shared.ProductOptionData,
+branch: App.Data.Shared.OptionData,
+user: App.Data.Shared.OptionData,
+};
+}
+namespace Sales {
+export type SaleData = {
+id: number,
+sale_number: string,
+status: App.Enums.SaleStatus,
+subtotal: string,
+discount: string,
+tax: string,
+total: string,
+notes: string | null,
+created_at: string | null,
+branch?: App.Data.Shared.OptionData | null,
+customer?: App.Data.Shared.OptionData | null,
+user?: App.Data.Shared.OptionData | null,
+items?: App.Data.Sales.SaleItemData[],
+};
+export type SaleItemData = {
+id: number,
+quantity: string,
+unit_price: string,
+discount: string,
+subtotal: string,
+product: App.Data.Shared.ProductOptionData,
+};
+export type SaleProductOptionData = {
+id: number,
+name: string,
+sku: string,
+barcode: string | null,
+price: string,
+unit: App.Enums.ProductUnit,
+};
+}
+namespace Shared {
+export type EnumOptionData = {
+value: string,
+label: string,
+};
+export type OptionData = {
+id: number,
+name: string,
+};
+export type ProductOptionData = {
+id: number,
+name: string,
+sku: string,
+};
+}
+namespace Suppliers {
+export type SupplierData = {
+id: number,
+name: string,
+contact_name: string | null,
+email: string | null,
+phone: string | null,
+address: string | null,
+is_active: boolean,
+};
+}
+namespace Users {
+export type UserData = {
+id: number,
+name: string,
+email: string,
+role: App.Enums.UserRole,
+email_verified_at: string | null,
+created_at: string | null,
+updated_at: string | null,
+};
+}
+}
 namespace Enums {
 export type ProductUnit = 'unidad' | 'kg' | 'g' | 'm' | 'm2' | 'l' | 'ml' | 'caja' | 'docena' | 'par';
 export type SaleStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Catalog;
 use App\Actions\Catalog\CreateCategoryAction;
 use App\Actions\Catalog\DeleteCategoryAction;
 use App\Actions\Catalog\UpdateCategoryAction;
+use App\Data\Catalog\CategoryData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\StoreCategoryRequest;
 use App\Http\Requests\Catalog\UpdateCategoryRequest;
@@ -12,17 +13,20 @@ use App\Models\Catalog\Category;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
 
 class CategoryController extends Controller
 {
     public function index(): Response
     {
+        $paginator = Category::query()
+            ->withCount('products')
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
         return Inertia::render('categories/index', [
-            'categories' => Category::query()
-                ->withCount('products')
-                ->orderBy('name')
-                ->paginate(20)
-                ->withQueryString(),
+            'categories' => CategoryData::collect($paginator, PaginatedDataCollection::class),
         ]);
     }
 
@@ -42,7 +46,7 @@ class CategoryController extends Controller
     public function edit(Category $category): Response
     {
         return Inertia::render('categories/edit', [
-            'category' => $category,
+            'category' => CategoryData::from($category),
         ]);
     }
 

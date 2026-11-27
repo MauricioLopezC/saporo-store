@@ -5,39 +5,6 @@ import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleCo
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Sale {
-    id: number;
-    sale_number: string;
-    status: string;
-    subtotal: string;
-    discount: string;
-    tax: string;
-    total: string;
-    created_at: string;
-    branch: { id: number; name: string } | null;
-    customer: { id: number; name: string } | null;
-    user: { id: number; name: string } | null;
-}
-
-interface Branch {
-    id: number;
-    name: string;
-}
-
-interface StatusOption {
-    value: string;
-    label: string;
-}
-
-interface PaginatedSales {
-    data: Sale[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
     COMPLETED: 'default',
     PENDING: 'secondary',
@@ -50,10 +17,13 @@ export default function SalesIndex({
     filters,
     statuses,
 }: {
-    sales: PaginatedSales;
-    branches: Branch[];
+    sales: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Sales.SaleData
+    >;
+    branches: App.Data.Shared.OptionData[];
     filters: { status?: string; branch_id?: string };
-    statuses: StatusOption[];
+    statuses: App.Data.Shared.EnumOptionData[];
 }) {
     const { flash } = usePage().props;
 
@@ -65,7 +35,7 @@ export default function SalesIndex({
         );
     }
 
-    function handleDelete(sale: Sale) {
+    function handleDelete(sale: App.Data.Sales.SaleData) {
         if (confirm(`¿Eliminar la venta "${sale.sale_number}"?`)) {
             router.delete(SaleController.destroy.url(sale));
         }
@@ -82,8 +52,9 @@ export default function SalesIndex({
                             Ventas
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {sales.total} venta{sales.total !== 1 ? 's' : ''}{' '}
-                            registrada{sales.total !== 1 ? 's' : ''}
+                            {sales.meta.total} venta
+                            {sales.meta.total !== 1 ? 's' : ''} registrada
+                            {sales.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -202,13 +173,15 @@ export default function SalesIndex({
                                         </Badge>
                                     </td>
                                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                                        {new Date(
-                                            sale.created_at,
-                                        ).toLocaleDateString('es', {
-                                            day: 'numeric',
-                                            month: 'short',
-                                            year: 'numeric',
-                                        })}
+                                        {sale.created_at
+                                            ? new Date(
+                                                  sale.created_at,
+                                              ).toLocaleDateString('es', {
+                                                  day: 'numeric',
+                                                  month: 'short',
+                                                  year: 'numeric',
+                                              })
+                                            : '—'}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">
@@ -249,7 +222,7 @@ export default function SalesIndex({
                     </table>
                 </div>
 
-                {sales.last_page > 1 && (
+                {sales.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {sales.links.map((link, i) => (
                             <Button

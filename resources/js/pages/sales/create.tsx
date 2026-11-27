@@ -10,25 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-    barcode: string | null;
-    price: string;
-    unit: string;
-}
-
-interface Branch {
-    id: number;
-    name: string;
-}
-
-interface Customer {
-    id: number;
-    name: string;
-}
-
 interface SaleItemForm {
     product_id: number | '';
     quantity: number;
@@ -48,9 +29,9 @@ export default function SalesCreate({
     customers,
     products,
 }: {
-    branches: Branch[];
-    customers: Customer[];
-    products: Product[];
+    branches: App.Data.Shared.OptionData[];
+    customers: App.Data.Shared.OptionData[];
+    products: App.Data.Sales.SaleProductOptionData[];
 }) {
     const { data, setData, post, processing, errors } = useForm<{
         branch_id: number | '';

@@ -5,33 +5,17 @@ import { index as customersIndex } from '@/actions/App/Http/Controllers/Customer
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Customer {
-    id: number;
-    name: string;
-    email: string;
-    phone: string;
-    address: string | null;
-    is_active: boolean;
-    created_at: string;
-}
-
-interface PaginatedCustomers {
-    data: Customer[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function CustomersIndex({
     customers,
 }: {
-    customers: PaginatedCustomers;
+    customers: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Customers.CustomerData
+    >;
 }) {
     const { flash } = usePage().props;
 
-    function handleDelete(customer: Customer) {
+    function handleDelete(customer: App.Data.Customers.CustomerData) {
         if (confirm(`¿Eliminar al cliente "${customer.name}"?`)) {
             router.delete(CustomerController.destroy.url(customer));
         }
@@ -48,9 +32,9 @@ export default function CustomersIndex({
                             Clientes
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {customers.total} cliente
-                            {customers.total !== 1 ? 's' : ''} registrado
-                            {customers.total !== 1 ? 's' : ''}
+                            {customers.meta.total} cliente
+                            {customers.meta.total !== 1 ? 's' : ''} registrado
+                            {customers.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -181,7 +165,7 @@ export default function CustomersIndex({
                     </table>
                 </div>
 
-                {customers.last_page > 1 && (
+                {customers.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {customers.links.map((link, i) => (
                             <Button

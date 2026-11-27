@@ -2,55 +2,38 @@
 
 namespace App\Actions\Dashboard;
 
+use App\Data\Dashboard\DashboardKpisData;
+use App\Data\Dashboard\DashboardMetricsData;
+use App\Data\Dashboard\LowStockAlertData;
+use App\Data\Dashboard\RecentSaleData;
+use App\Data\Dashboard\SalesByCategoryData;
+use App\Data\Dashboard\SalesByDayData;
+use App\Data\Dashboard\TopProductData;
 use App\Enums\SaleStatus;
 use App\Models\Inventory\ProductStock;
 use App\Models\Sales\Sale;
 use App\Models\Sales\SaleItem;
-use Illuminate\Support\Collection;
 
 class GetDashboardMetricsAction
 {
-    /**
-     * @return array{
-     *     kpis: array{ventas_hoy: float, ventas_mes: float, ticket_promedio: float, stock_bajo_count: int},
-     *     ventas_por_dia: Collection,
-     *     top_productos: Collection,
-     *     ventas_por_categoria: Collection,
-     *     ultimas_ventas: Collection,
-     *     alertas_stock: Collection,
-     * }
-     */
-    public function handle(): array
+    public function handle(): DashboardMetricsData
     {
-        return [
-            'kpis' => $this->getKpis(),
-            'ventas_por_dia' => $this->getSalesByDay(),
-            'top_productos' => $this->getTopProducts(),
-            'ventas_por_categoria' => $this->getSalesByCategory(),
-            'ultimas_ventas' => $this->getRecentSales(),
-            'alertas_stock' => $this->getLowStockAlerts(),
-        ];
+        return new DashboardMetricsData(
+            kpis: $this->getKpis(),
+            ventas_por_dia: $this->getSalesByDay(),
+            top_productos: $this->getTopProducts(),
+            ventas_por_categoria: $this->getSalesByCategory(),
+            ultimas_ventas: $this->getRecentSales(),
+            alertas_stock: $this->getLowStockAlerts(),
+        );
     }
 
-    /**
-     * @return array{
-     *     kpis: array{ventas_hoy: float, ventas_mes: float, ticket_promedio: float, stock_bajo_count: int},
-     *     ventas_por_dia: Collection,
-     *     top_productos: Collection,
-     *     ventas_por_categoria: Collection,
-     *     ultimas_ventas: Collection,
-     *     alertas_stock: Collection,
-     * }
-     */
-    public function __invoke(): array
+    public function __invoke(): DashboardMetricsData
     {
         return $this->handle();
     }
 
-    /**
-     * @return array{ventas_hoy: float, ventas_mes: float, ticket_promedio: float, stock_bajo_count: int}
-     */
-    public function getKpis(): array
+    public function getKpis(): DashboardKpisData
     {
         $mesActual = now()->month;
         $anioActual = now()->year;
@@ -65,15 +48,18 @@ class GetDashboardMetricsAction
             ->whereYear('created_at', $anioActual)
             ->count();
 
-        return [
-            'ventas_hoy' => (float) Sale::completed()->whereDate('created_at', today())->sum('total'),
-            'ventas_mes' => (float) $ventasMes,
-            'ticket_promedio' => $cantidadVentasMes > 0 ? round($ventasMes / $cantidadVentasMes, 2) : 0,
-            'stock_bajo_count' => ProductStock::whereColumn('stock', '<=', 'min_stock')->count(),
-        ];
+        return new DashboardKpisData(
+            ventas_hoy: (float) Sale::completed()->whereDate('created_at', today())->sum('total'),
+            ventas_mes: (float) $ventasMes,
+            ticket_promedio: $cantidadVentasMes > 0 ? round($ventasMes / $cantidadVentasMes, 2) : 0,
+            stock_bajo_count: ProductStock::whereColumn('stock', '<=', 'min_stock')->count(),
+        );
     }
 
-    public function getSalesByDay(): Collection
+    /**
+     * @return array<int, SalesByDayData>
+     */
+    public function getSalesByDay(): array
     {
         return Sale::completed()
             ->where('created_at', '>=', now()->subDays(29)->startOfDay())
@@ -81,13 +67,17 @@ class GetDashboardMetricsAction
             ->groupBy('fecha')
             ->orderBy('fecha')
             ->get()
-            ->map(fn ($row) => [
-                'fecha' => $row->fecha,
-                'total' => (float) $row->total,
-            ]);
+            ->map(fn ($row): SalesByDayData => new SalesByDayData(
+                fecha: (string) $row->fecha,
+                total: (float) $row->total,
+            ))
+            ->all();
     }
 
-    public function getTopProducts(): Collection
+    /**
+     * @return array<int, TopProductData>
+     */
+    public function getTopProducts(): array
     {
         return SaleItem::query()
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
@@ -101,14 +91,18 @@ class GetDashboardMetricsAction
             ->orderByDesc('total_vendido')
             ->limit(5)
             ->get()
-            ->map(fn ($row) => [
-                'name' => $row->name,
-                'total_vendido' => (float) $row->total_vendido,
-                'total_facturado' => (float) $row->total_facturado,
-            ]);
+            ->map(fn ($row): TopProductData => new TopProductData(
+                name: (string) $row->name,
+                total_vendido: (float) $row->total_vendido,
+                total_facturado: (float) $row->total_facturado,
+            ))
+            ->all();
     }
 
-    public function getSalesByCategory(): Collection
+    /**
+     * @return array<int, SalesByCategoryData>
+     */
+    public function getSalesByCategory(): array
     {
         return SaleItem::query()
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
@@ -122,42 +116,51 @@ class GetDashboardMetricsAction
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('total')
             ->get()
-            ->map(fn ($row) => [
-                'name' => $row->name,
-                'total' => (float) $row->total,
-            ]);
+            ->map(fn ($row): SalesByCategoryData => new SalesByCategoryData(
+                name: (string) $row->name,
+                total: (float) $row->total,
+            ))
+            ->all();
     }
 
-    public function getRecentSales(): Collection
+    /**
+     * @return array<int, RecentSaleData>
+     */
+    public function getRecentSales(): array
     {
         return Sale::with('customer:id,name')
             ->latest()
             ->limit(5)
             ->get(['id', 'sale_number', 'customer_id', 'status', 'total', 'created_at'])
-            ->map(fn ($sale) => [
-                'id' => $sale->id,
-                'sale_number' => $sale->sale_number,
-                'customer' => $sale->customer?->name ?? 'Consumidor final',
-                'status' => $sale->status->value,
-                'status_label' => $sale->status->label(),
-                'total' => (float) $sale->total,
-                'created_at' => $sale->created_at->toISOString(),
-            ]);
+            ->map(fn (Sale $sale): RecentSaleData => new RecentSaleData(
+                id: $sale->id,
+                sale_number: $sale->sale_number,
+                customer: $sale->customer?->name ?? 'Consumidor final',
+                status: $sale->status,
+                status_label: $sale->status->label(),
+                total: (float) $sale->total,
+                created_at: $sale->created_at?->toISOString() ?? '',
+            ))
+            ->all();
     }
 
-    public function getLowStockAlerts(): Collection
+    /**
+     * @return array<int, LowStockAlertData>
+     */
+    public function getLowStockAlerts(): array
     {
         return ProductStock::with('product:id,name,sku', 'branch:id,name')
             ->whereColumn('stock', '<=', 'min_stock')
             ->orderByRaw('(stock - min_stock) ASC')
             ->limit(10)
             ->get()
-            ->map(fn ($s) => [
-                'sku' => $s->product->sku,
-                'name' => $s->product->name,
-                'branch' => $s->branch->name,
-                'stock' => (float) $s->stock,
-                'min_stock' => (float) $s->min_stock,
-            ]);
+            ->map(fn (ProductStock $s): LowStockAlertData => new LowStockAlertData(
+                sku: $s->product->sku,
+                name: $s->product->name,
+                branch: $s->branch->name,
+                stock: (float) $s->stock,
+                min_stock: (float) $s->min_stock,
+            ))
+            ->all();
     }
 }

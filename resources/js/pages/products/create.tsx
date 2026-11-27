@@ -16,16 +16,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
-interface Option {
-    id: number;
-    name: string;
-}
-
-interface UnitOption {
-    value: string;
-    label: string;
-}
-
 function deriveCategoryPrefix(name: string): string {
     const stripped = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const words = stripped.trim().split(/\s+/);
@@ -50,9 +40,9 @@ export default function ProductsCreate({
     units,
     nextProductCount,
 }: {
-    categories: Option[];
-    suppliers: Option[];
-    units: UnitOption[];
+    categories: App.Data.Shared.OptionData[];
+    suppliers: App.Data.Shared.OptionData[];
+    units: App.Data.Shared.EnumOptionData[];
     nextProductCount: number;
 }) {
     const { data, setData, post, processing, errors } = useForm({

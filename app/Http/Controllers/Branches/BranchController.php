@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Branches;
 use App\Actions\Branches\CreateBranchAction;
 use App\Actions\Branches\DeleteBranchAction;
 use App\Actions\Branches\UpdateBranchAction;
+use App\Data\Branches\BranchData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Branches\StoreBranchRequest;
 use App\Http\Requests\Branches\UpdateBranchRequest;
@@ -12,16 +13,19 @@ use App\Models\Branches\Branch;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
 
 class BranchController extends Controller
 {
     public function index(): Response
     {
+        $paginator = Branch::query()
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
         return Inertia::render('branches/index', [
-            'branches' => Branch::query()
-                ->orderBy('name')
-                ->paginate(15)
-                ->withQueryString(),
+            'branches' => BranchData::collect($paginator, PaginatedDataCollection::class),
         ]);
     }
 
@@ -41,7 +45,7 @@ class BranchController extends Controller
     public function edit(Branch $branch): Response
     {
         return Inertia::render('branches/edit', [
-            'branch' => $branch,
+            'branch' => BranchData::from($branch),
         ]);
     }
 

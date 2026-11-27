@@ -5,32 +5,17 @@ import { index as branchesIndex } from '@/actions/App/Http/Controllers/Branches/
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Branch {
-    id: number;
-    name: string;
-    address: string;
-    phone: string | null;
-    is_active: boolean;
-    created_at: string;
-}
-
-interface PaginatedBranches {
-    data: Branch[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function BranchesIndex({
     branches,
 }: {
-    branches: PaginatedBranches;
+    branches: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Branches.BranchData
+    >;
 }) {
     const { flash } = usePage().props;
 
-    function handleDelete(branch: Branch) {
+    function handleDelete(branch: App.Data.Branches.BranchData) {
         if (confirm(`¿Eliminar la sucursal "${branch.name}"?`)) {
             router.delete(BranchController.destroy.url(branch));
         }
@@ -47,9 +32,9 @@ export default function BranchesIndex({
                             Sucursales
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {branches.total} sucursal
-                            {branches.total !== 1 ? 'es' : ''} registrada
-                            {branches.total !== 1 ? 's' : ''}
+                            {branches.meta.total} sucursal
+                            {branches.meta.total !== 1 ? 'es' : ''} registrada
+                            {branches.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -164,7 +149,7 @@ export default function BranchesIndex({
                     </table>
                 </div>
 
-                {branches.last_page > 1 && (
+                {branches.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {branches.links.map((link, i) => (
                             <Button

@@ -6,31 +6,6 @@ import SaleController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface SaleItem {
-    id: number;
-    quantity: string;
-    unit_price: string;
-    discount: string;
-    subtotal: string;
-    product: { id: number; name: string; sku: string };
-}
-
-interface Sale {
-    id: number;
-    sale_number: string;
-    status: string;
-    subtotal: string;
-    discount: string;
-    tax: string;
-    total: string;
-    notes: string | null;
-    created_at: string;
-    branch: { id: number; name: string } | null;
-    customer: { id: number; name: string } | null;
-    user: { id: number; name: string } | null;
-    items: SaleItem[];
-}
-
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
     COMPLETED: 'default',
     PENDING: 'secondary',
@@ -43,7 +18,8 @@ const statusLabel: Record<string, string> = {
     CANCELLED: 'Cancelada',
 };
 
-export default function SalesShow({ sale }: { sale: Sale }) {
+export default function SalesShow({ sale }: { sale: App.Data.Sales.SaleData }) {
+    const items = sale.items ?? [];
     function handleDelete() {
         if (confirm(`¿Eliminar la venta "${sale.sale_number}"?`)) {
             router.delete(SaleController.destroy.url(sale));
@@ -78,14 +54,15 @@ export default function SalesShow({ sale }: { sale: Sale }) {
                                 </Badge>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                {new Date(sale.created_at).toLocaleDateString(
-                                    'es',
-                                    {
-                                        day: 'numeric',
-                                        month: 'long',
-                                        year: 'numeric',
-                                    },
-                                )}
+                                {sale.created_at
+                                    ? new Date(
+                                          sale.created_at,
+                                      ).toLocaleDateString('es', {
+                                          day: 'numeric',
+                                          month: 'long',
+                                          year: 'numeric',
+                                      })
+                                    : '—'}
                             </p>
                         </div>
                     </div>
@@ -149,7 +126,7 @@ export default function SalesShow({ sale }: { sale: Sale }) {
 
                 <div className="max-w-3xl rounded-md border">
                     <div className="bg-muted/50 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        Ítems ({sale.items.length})
+                        Ítems ({items.length})
                     </div>
                     <table className="w-full text-sm">
                         <thead>
@@ -175,7 +152,7 @@ export default function SalesShow({ sale }: { sale: Sale }) {
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {sale.items.map((item) => (
+                            {items.map((item) => (
                                 <tr key={item.id}>
                                     <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                                         {item.product.sku}

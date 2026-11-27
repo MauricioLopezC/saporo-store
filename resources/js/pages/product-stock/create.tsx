@@ -9,23 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-}
-
-interface Branch {
-    id: number;
-    name: string;
-}
-
 export default function ProductStockCreate({
     products,
     branches,
 }: {
-    products: Product[];
-    branches: Branch[];
+    products: App.Data.Shared.ProductOptionData[];
+    branches: App.Data.Shared.OptionData[];
 }) {
     return (
         <>

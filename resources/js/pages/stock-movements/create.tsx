@@ -10,30 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-}
-
-interface Branch {
-    id: number;
-    name: string;
-}
-
-interface SelectOption {
-    value: string;
-    label: string;
-}
-
 export default function StockMovementCreate({
     products,
     branches,
     types,
 }: {
-    products: Product[];
-    branches: Branch[];
-    types: SelectOption[];
+    products: App.Data.Shared.ProductOptionData[];
+    branches: App.Data.Shared.OptionData[];
+    types: App.Data.Shared.EnumOptionData[];
 }) {
     const [selectedType, setSelectedType] = useState('');
 

@@ -18,8 +18,8 @@ import {
     YAxis,
 } from 'recharts';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
-import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
@@ -36,47 +36,6 @@ const CATEGORY_COLORS = [
 
 function formatPeso(value: number): string {
     return `$${Number(value).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-interface Kpis {
-    ventas_hoy: number;
-    ventas_mes: number;
-    ticket_promedio: number;
-    stock_bajo_count: number;
-}
-
-interface VentaDia {
-    fecha: string;
-    total: number;
-}
-
-interface TopProducto {
-    name: string;
-    total_vendido: number;
-    total_facturado: number;
-}
-
-interface VentaCategoria {
-    name: string;
-    total: number;
-}
-
-interface UltimaVenta {
-    id: number;
-    sale_number: string;
-    customer: string;
-    status: string;
-    status_label: string;
-    total: number;
-    created_at: string;
-}
-
-interface AlertaStock {
-    sku: string;
-    name: string;
-    branch: string;
-    stock: number;
-    min_stock: number;
 }
 
 const statusVariants: Record<
@@ -103,14 +62,7 @@ export default function Dashboard({
     ventas_por_categoria,
     ultimas_ventas,
     alertas_stock,
-}: {
-    kpis: Kpis;
-    ventas_por_dia: VentaDia[];
-    top_productos: TopProducto[];
-    ventas_por_categoria: VentaCategoria[];
-    ultimas_ventas: UltimaVenta[];
-    alertas_stock: AlertaStock[];
-}) {
+}: App.Data.Dashboard.DashboardMetricsData) {
     const totalCategoria = ventas_por_categoria.reduce(
         (sum, c) => sum + c.total,
         0,

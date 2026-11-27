@@ -6,22 +6,11 @@ import ProductController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Product {
-    id: number;
-    sku: string;
-    barcode: string | null;
-    name: string;
-    description: string | null;
-    price: string;
-    cost: string | null;
-    unit: string;
-    is_active: boolean;
-    created_at: string;
-    category: { id: number; name: string } | null;
-    supplier: { id: number; name: string } | null;
-}
-
-export default function ProductsShow({ product }: { product: Product }) {
+export default function ProductsShow({
+    product,
+}: {
+    product: App.Data.Catalog.ProductData;
+}) {
     function handleDelete() {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
             router.delete(ProductController.destroy.url(product));
@@ -122,13 +111,17 @@ export default function ProductsShow({ product }: { product: Product }) {
                         )}
                         <Row
                             label="Registrado el"
-                            value={new Date(
-                                product.created_at,
-                            ).toLocaleDateString('es', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                            })}
+                            value={
+                                product.created_at
+                                    ? new Date(
+                                          product.created_at,
+                                      ).toLocaleDateString('es', {
+                                          day: 'numeric',
+                                          month: 'long',
+                                          year: 'numeric',
+                                      })
+                                    : '—'
+                            }
                         />
                     </div>
                 </div>

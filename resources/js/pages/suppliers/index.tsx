@@ -5,32 +5,17 @@ import { index as suppliersIndex } from '@/actions/App/Http/Controllers/Supplier
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Supplier {
-    id: number;
-    name: string;
-    contact_name: string | null;
-    email: string | null;
-    phone: string | null;
-    is_active: boolean;
-}
-
-interface PaginatedSuppliers {
-    data: Supplier[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function SuppliersIndex({
     suppliers,
 }: {
-    suppliers: PaginatedSuppliers;
+    suppliers: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Suppliers.SupplierData
+    >;
 }) {
     const { flash } = usePage().props;
 
-    function handleDelete(supplier: Supplier) {
+    function handleDelete(supplier: App.Data.Suppliers.SupplierData) {
         if (confirm(`¿Eliminar el proveedor "${supplier.name}"?`)) {
             router.delete(SupplierController.destroy.url(supplier));
         }
@@ -47,9 +32,9 @@ export default function SuppliersIndex({
                             Proveedores
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {suppliers.total} proveedor
-                            {suppliers.total !== 1 ? 'es' : ''} registrado
-                            {suppliers.total !== 1 ? 's' : ''}
+                            {suppliers.meta.total} proveedor
+                            {suppliers.meta.total !== 1 ? 'es' : ''} registrado
+                            {suppliers.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -170,7 +155,7 @@ export default function SuppliersIndex({
                     </table>
                 </div>
 
-                {suppliers.last_page > 1 && (
+                {suppliers.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {suppliers.links.map((link, i) => (
                             <Button

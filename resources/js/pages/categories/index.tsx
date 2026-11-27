@@ -6,33 +6,20 @@ import CategoryController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Category {
-    id: number;
-    name: string;
-    description: string | null;
-    is_active: boolean;
-    products_count: number;
-}
-
-interface PaginatedCategories {
-    data: Category[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function CategoriesIndex({
     categories,
 }: {
-    categories: PaginatedCategories;
+    categories: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Catalog.CategoryData
+    >;
 }) {
     const { flash } = usePage().props;
 
-    function handleDelete(category: Category) {
-        if (category.products_count > 0) {
+    function handleDelete(category: App.Data.Catalog.CategoryData) {
+        if ((category.products_count ?? 0) > 0) {
             alert(
-                `No se puede eliminar "${category.name}" porque tiene ${category.products_count} producto(s) asociado(s).`,
+                `No se puede eliminar "${category.name}" porque tiene ${category.products_count ?? 0} producto(s) asociado(s).`,
             );
 
             return;
@@ -54,8 +41,8 @@ export default function CategoriesIndex({
                             Categorías
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {categories.total} categoría
-                            {categories.total !== 1 ? 's' : ''}
+                            {categories.meta.total} categoría
+                            {categories.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -118,7 +105,7 @@ export default function CategoriesIndex({
                                         )}
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
-                                        {category.products_count}
+                                        {category.products_count ?? 0}
                                     </td>
                                     <td className="px-4 py-3">
                                         <Badge
@@ -172,7 +159,7 @@ export default function CategoriesIndex({
                     </table>
                 </div>
 
-                {categories.last_page > 1 && (
+                {categories.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {categories.links.map((link, i) => (
                             <Button

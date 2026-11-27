@@ -10,16 +10,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Customer {
-    id: number;
-    name: string;
-    email: string;
-    phone: string;
-    address: string | null;
-    is_active: boolean;
-}
-
-export default function CustomersEdit({ customer }: { customer: Customer }) {
+export default function CustomersEdit({
+    customer,
+}: {
+    customer: App.Data.Customers.CustomerData;
+}) {
     return (
         <>
             <Head title={`Editar — ${customer.name}`} />

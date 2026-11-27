@@ -10,17 +10,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-interface Supplier {
-    id: number;
-    name: string;
-    contact_name: string | null;
-    email: string | null;
-    phone: string | null;
-    address: string | null;
-    is_active: boolean;
-}
-
-export default function SuppliersEdit({ supplier }: { supplier: Supplier }) {
+export default function SuppliersEdit({
+    supplier,
+}: {
+    supplier: App.Data.Suppliers.SupplierData;
+}) {
     return (
         <>
             <Head title={`Editar — ${supplier.name}`} />

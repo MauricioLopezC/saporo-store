@@ -6,18 +6,11 @@ import CustomerController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Customer {
-    id: number;
-    name: string;
-    email: string;
-    phone: string;
-    address: string | null;
-    is_active: boolean;
-    created_at: string;
-    updated_at: string;
-}
-
-export default function CustomersShow({ customer }: { customer: Customer }) {
+export default function CustomersShow({
+    customer,
+}: {
+    customer: App.Data.Customers.CustomerData;
+}) {
     function handleDelete() {
         if (confirm(`¿Eliminar al cliente "${customer.name}"?`)) {
             router.delete(CustomerController.destroy.url(customer));
@@ -73,14 +66,17 @@ export default function CustomersShow({ customer }: { customer: Customer }) {
                     <Row label="Dirección" value={customer.address ?? '—'} />
                     <Row
                         label="Registrado el"
-                        value={new Date(customer.created_at).toLocaleDateString(
-                            'es',
-                            {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                            },
-                        )}
+                        value={
+                            customer.created_at
+                                ? new Date(
+                                      customer.created_at,
+                                  ).toLocaleDateString('es', {
+                                      day: 'numeric',
+                                      month: 'long',
+                                      year: 'numeric',
+                                  })
+                                : '—'
+                        }
                     />
                 </div>
             </div>

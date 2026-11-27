@@ -15,24 +15,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 
-interface Role {
-    value: string;
-    label: string;
-}
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-}
-
 export default function UsersEdit({
     user,
     roles,
 }: {
-    user: User;
-    roles: Role[];
+    user: App.Data.Users.UserData;
+    roles: App.Data.Shared.EnumOptionData[];
 }) {
     const { data, setData, put, processing, errors } = useForm({
         name: user.name,
@@ -85,7 +73,9 @@ export default function UsersEdit({
                         <Label>Rol</Label>
                         <Select
                             value={data.role}
-                            onValueChange={(v) => setData('role', v)}
+                            onValueChange={(v) =>
+                                setData('role', v as App.Enums.UserRole)
+                            }
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue />

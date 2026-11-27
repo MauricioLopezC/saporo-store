@@ -13,11 +13,11 @@ import {
 } from 'lucide-react';
 import { index as branchesIndex } from '@/actions/App/Http/Controllers/Branches/BranchController';
 import { index as categoriesIndex } from '@/actions/App/Http/Controllers/Catalog/CategoryController';
-import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import { index as productsIndex } from '@/actions/App/Http/Controllers/Catalog/ProductController';
+import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
-import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { index as suppliersIndex } from '@/actions/App/Http/Controllers/Suppliers/SupplierController';
 import { index as usersIndex } from '@/actions/App/Http/Controllers/Users/UserController';
 import AppLogo from '@/components/app-logo';

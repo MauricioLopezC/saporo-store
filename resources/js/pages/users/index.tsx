@@ -6,32 +6,15 @@ import UserController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-interface Role {
-    value: string;
-    label: string;
-}
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-}
-
-interface PaginatedUsers {
-    data: User[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function UsersIndex({
     users,
     roles,
 }: {
-    users: PaginatedUsers;
-    roles: Role[];
+    users: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Users.UserData
+    >;
+    roles: App.Data.Shared.EnumOptionData[];
 }) {
     const { flash, auth } = usePage().props;
 
@@ -40,7 +23,7 @@ export default function UsersIndex({
 
     const isAdmin = auth.user.role === 'admin';
 
-    function handleDelete(user: User) {
+    function handleDelete(user: App.Data.Users.UserData) {
         if (confirm(`¿Eliminar al usuario "${user.name}"?`)) {
             router.delete(UserController.destroy.url(user));
         }
@@ -57,7 +40,8 @@ export default function UsersIndex({
                             Usuarios
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {users.total} usuario{users.total !== 1 ? 's' : ''}
+                            {users.meta.total} usuario
+                            {users.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -169,7 +153,7 @@ export default function UsersIndex({
                     </table>
                 </div>
 
-                {users.last_page > 1 && (
+                {users.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {users.links.map((link, i) => (
                             <Button

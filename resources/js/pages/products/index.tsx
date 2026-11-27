@@ -14,30 +14,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-interface Product {
-    id: number;
-    sku: string;
-    name: string;
-    price: string;
-    unit: string;
-    is_active: boolean;
-    category: { id: number; name: string } | null;
-    supplier: { id: number; name: string } | null;
-}
-
-interface PaginatedProducts {
-    data: Product[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    links: { url: string | null; label: string; active: boolean }[];
-}
-
 export default function ProductsIndex({
     products,
     filters,
 }: {
-    products: PaginatedProducts;
+    products: Spatie.LaravelData.PaginatedDataCollection<
+        number,
+        App.Data.Catalog.ProductData
+    >;
     filters: { search?: string };
 }) {
     const { flash } = usePage().props;
@@ -72,7 +56,7 @@ export default function ProductsIndex({
         return () => clearTimeout(timeout);
     }, [search, filters]);
 
-    function handleDelete(product: Product) {
+    function handleDelete(product: App.Data.Catalog.ProductData) {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
             router.delete(ProductController.destroy.url(product));
         }
@@ -89,8 +73,8 @@ export default function ProductsIndex({
                             Productos
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            {products.total} producto
-                            {products.total !== 1 ? 's' : ''}
+                            {products.meta.total} producto
+                            {products.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
                     <Button asChild>
@@ -247,7 +231,7 @@ export default function ProductsIndex({
                     </table>
                 </div>
 
-                {products.last_page > 1 && (
+                {products.meta.last_page > 1 && (
                     <div className="flex items-center justify-center gap-1">
                         {products.links.map((link, i) => (
                             <Button
