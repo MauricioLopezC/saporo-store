@@ -116,6 +116,7 @@ export default [
             'resources/js/actions/**',
             'resources/js/components/ui/*',
             'resources/js/routes/**',
+            'resources/js/types/generated.d.ts',
             'resources/js/wayfinder/**',
         ],
     },
