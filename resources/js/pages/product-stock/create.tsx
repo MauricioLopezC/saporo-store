@@ -91,6 +91,7 @@ export default function ProductStockCreate({
                                     id="stock"
                                     name="stock"
                                     type="number"
+                                    step="0.001"
                                     min="0"
                                     defaultValue="0"
                                     required
@@ -104,6 +105,7 @@ export default function ProductStockCreate({
                                     id="min_stock"
                                     name="min_stock"
                                     type="number"
+                                    step="0.001"
                                     min="0"
                                     defaultValue="0"
                                     required

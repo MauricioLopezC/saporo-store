@@ -35,7 +35,7 @@ class ProcessSaleStockOutAction
 
         foreach ($sale->items as $index => $item) {
             $stock = $stocks->get($item->product_id);
-            $previousStock = $stock->stock ?? 0;
+            $previousStock = (float) ($stock->stock ?? 0);
 
             if (! $stock || $previousStock < (float) $item->quantity) {
                 $key = $errorKey ?? "items.{$index}.quantity";

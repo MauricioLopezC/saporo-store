@@ -25,6 +25,8 @@ class StockMovement extends Model
         return [
             'type' => StockMovementType::class,
             'quantity' => 'decimal:3',
+            'previous_stock' => 'decimal:3',
+            'current_stock' => 'decimal:3',
             'created_at' => 'datetime',
         ];
     }

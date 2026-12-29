@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ProductUnit;
 use App\Enums\PurchaseStatus;
 use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
@@ -69,7 +70,7 @@ test('creates a draft purchase with sequential number and items without modifyin
     $branch = Branch::factory()->create();
     $supplier = Supplier::factory()->create();
     $productA = Product::factory()->create(['supplier_id' => $supplier->id, 'cost' => 150]);
-    $productB = Product::factory()->create(['supplier_id' => $supplier->id, 'cost' => 300]);
+    $productB = Product::factory()->create(['supplier_id' => $supplier->id, 'cost' => 300, 'unit' => ProductUnit::Kilogramo]);
 
     ProductStock::factory()->create([
         'product_id' => $productA->id,

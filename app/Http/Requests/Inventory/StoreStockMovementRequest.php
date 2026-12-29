@@ -3,12 +3,14 @@
 namespace App\Http\Requests\Inventory;
 
 use App\Actions\Inventory\ApplyStockMovementAction;
+use App\Concerns\ValidatesUnitQuantities;
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /**
  * @phpstan-import-type ApplyStockMovementInput from ApplyStockMovementAction
@@ -17,6 +19,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StoreStockMovementRequest extends FormRequest
 {
+    use ValidatesUnitQuantities;
+
     public function authorize(): bool
     {
         return $this->user()?->can('create', StockMovement::class) ?? false;
@@ -60,6 +64,20 @@ class StoreStockMovementRequest extends FormRequest
                 },
             ],
             'reason' => ['required', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $this->validateUnitQuantities($validator, [
+                    'quantity' => ['product_id' => $this->input('product_id'), 'quantity' => $this->input('quantity')],
+                ]);
+            },
         ];
     }
 
