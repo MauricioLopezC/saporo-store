@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Actions\Inventory\UpdateProductStockAction;
 use App\Actions\Inventory\UpsertProductStockAction;
+use App\Actions\Purchases\GetLowStockReplenishmentGroupsAction;
 use App\Data\Inventory\ProductStockData;
 use App\Data\Shared\OptionData;
 use App\Data\Shared\ProductOptionData;
@@ -21,7 +22,7 @@ use Spatie\LaravelData\PaginatedDataCollection;
 
 class ProductStockController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, GetLowStockReplenishmentGroupsAction $getLowStockGroups): Response
     {
         $paginator = ProductStock::query()
             ->with('product:id,name,sku', 'branch:id,name')
@@ -38,12 +39,15 @@ class ProductStockController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $branchFilter = $request->filled('branch_id') ? $request->integer('branch_id') : null;
+
         return Inertia::render('product-stock/index', [
             'stocks' => ProductStockData::collect($paginator, PaginatedDataCollection::class),
             'branches' => OptionData::collect(
                 Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
             ),
             'filters' => $request->only('search', 'branch_id', 'low_stock'),
+            'lowStockGroups' => $getLowStockGroups->handle($branchFilter),
         ]);
     }
 

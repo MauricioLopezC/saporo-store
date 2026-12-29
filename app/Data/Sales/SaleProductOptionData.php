@@ -18,6 +18,7 @@ class SaleProductOptionData extends Data
         public ProductUnit $unit,
         public ?float $available_stock = null,
         public ?string $location = null,
+        public ?string $cost = null,
     ) {}
 
     public static function fromModel(Product $product): self
@@ -41,6 +42,7 @@ class SaleProductOptionData extends Data
             unit: $product->unit,
             available_stock: $availableStock,
             location: $location,
+            cost: $product->cost !== null ? (string) $product->cost : null,
         );
     }
 }

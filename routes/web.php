@@ -8,6 +8,7 @@ use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Inventory\ProductStockController;
 use App\Http\Controllers\Inventory\StockMovementController;
+use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Sales\SaleController;
 use App\Http\Controllers\Suppliers\SupplierController;
 use App\Http\Controllers\Users\UserController;
@@ -26,6 +27,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('users', UserController::class)->except('show');
     Route::resource('branches', BranchController::class)->except('show');
     Route::resource('suppliers', SupplierController::class)->except('show');
+    Route::resource('purchases', PurchaseController::class);
+    Route::post('purchases/{purchase}/order', [PurchaseController::class, 'order'])->name('purchases.order');
+    Route::post('purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->name('purchases.receive');
     Route::resource('product-stock', ProductStockController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('sales', SaleController::class);
     Route::get('cash-registers', [CashRegisterController::class, 'index'])->name('cash-registers.index');

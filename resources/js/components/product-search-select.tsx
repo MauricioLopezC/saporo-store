@@ -8,6 +8,8 @@ interface ProductSearchSelectProps {
     onSelect: (product: App.Data.Sales.SaleProductOptionData) => void;
     onNotFound?: (term: string) => void;
     branchId?: number | '';
+    supplierId?: number | '';
+    priceDisplay?: 'price' | 'cost';
     placeholder?: string;
 }
 
@@ -15,6 +17,8 @@ export default function ProductSearchSelect({
     onSelect,
     onNotFound,
     branchId,
+    supplierId,
+    priceDisplay = 'price',
     placeholder = 'Escanear código de barras o buscar por nombre / SKU...',
 }: ProductSearchSelectProps) {
     const [query, setQuery] = useState('');
@@ -58,6 +62,10 @@ export default function ProductSearchSelect({
 
         if (branchId !== undefined && branchId !== '') {
             queryParams.branch_id = Number(branchId);
+        }
+
+        if (supplierId !== undefined && supplierId !== '') {
+            queryParams.supplier_id = Number(supplierId);
         }
 
         const url = searchProducts.url(
@@ -306,7 +314,9 @@ export default function ProductSearchSelect({
                                         {p.name}
                                     </span>
                                     <span className="shrink-0 text-xs font-semibold tabular-nums">
-                                        ${Number(p.price).toFixed(2)}
+                                        {priceDisplay === 'cost'
+                                            ? `Costo $${Number(p.cost ?? 0).toFixed(2)}`
+                                            : `$${Number(p.price).toFixed(2)}`}
                                     </span>
                                 </div>
                                 {(p.available_stock !== null ||

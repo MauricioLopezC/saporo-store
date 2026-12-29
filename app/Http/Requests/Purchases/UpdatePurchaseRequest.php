@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Requests\Purchases;
+
+use App\Enums\PurchaseStatus;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdatePurchaseRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'branch_id' => ['required', 'integer', 'exists:branches,id'],
+            'supplier_id' => ['required', 'integer', 'exists:suppliers,id'],
+            'status' => [
+                'required',
+                Rule::in([
+                    PurchaseStatus::Draft->value,
+                    PurchaseStatus::Ordered->value,
+                    PurchaseStatus::Cancelled->value,
+                ]),
+            ],
+            'invoice_number' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'branch_id.required' => 'Seleccioná una sucursal.',
+            'supplier_id.required' => 'Seleccioná un proveedor.',
+            'items.required' => 'Agregá al menos un producto a la compra.',
+            'items.min' => 'Agregá al menos un producto a la compra.',
+            'items.*.quantity.gt' => 'La cantidad debe ser mayor a 0.',
+            'items.*.unit_cost.min' => 'El costo unitario no puede ser negativo.',
+        ];
+    }
+}

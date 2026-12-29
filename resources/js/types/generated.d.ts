@@ -112,6 +112,10 @@ ultimas_ventas: App.Data.Dashboard.RecentSaleData[],
 alertas_stock: App.Data.Dashboard.LowStockAlertData[],
 };
 export type LowStockAlertData = {
+product_id: number,
+branch_id: number,
+supplier_id: number | null,
+supplier_name: string | null,
 sku: string,
 name: string,
 branch: string,
@@ -163,6 +167,47 @@ branch: App.Data.Shared.OptionData,
 user: App.Data.Shared.OptionData,
 };
 }
+namespace Purchases {
+export type LowStockSupplierGroupData = {
+branch_id: number,
+branch_name: string,
+supplier_id: number,
+supplier_name: string,
+items_count: number,
+};
+export type PurchaseData = {
+id: number,
+purchase_number: string,
+status: App.Enums.PurchaseStatus,
+status_label: string,
+invoice_number: string | null,
+total: string,
+notes: string | null,
+received_at: string | null,
+created_at: string | null,
+branch?: App.Data.Shared.OptionData | null,
+supplier?: App.Data.Shared.OptionData | null,
+user?: App.Data.Shared.OptionData | null,
+items?: App.Data.Purchases.PurchaseItemData[],
+};
+export type PurchaseDraftItemData = {
+product_id: number,
+sku: string,
+name: string,
+quantity: number,
+unit_cost: string,
+current_stock: number | null,
+min_stock: number | null,
+};
+export type PurchaseItemData = {
+id: number,
+product_id: number,
+quantity: string,
+unit_cost: string,
+subtotal: string,
+product: App.Data.Shared.ProductOptionData,
+};
+}
 namespace Sales {
 export type SaleData = {
 id: number,
@@ -206,6 +251,7 @@ price: string,
 unit: App.Enums.ProductUnit,
 available_stock: number | null,
 location: string | null,
+cost: string | null,
 };
 }
 namespace Shared {
@@ -253,6 +299,7 @@ export type CashMovementType = 'SALE' | 'SALE_REFUND' | 'INCOME' | 'EXPENSE' | '
 export type CashRegisterStatus = 'OPEN' | 'CLOSED';
 export type PaymentMethod = 'CASH' | 'DEBIT_CARD' | 'CREDIT_CARD' | 'BANK_TRANSFER' | 'OTHER';
 export type ProductUnit = 'unidad' | 'kg' | 'g' | 'm' | 'm2' | 'l' | 'ml' | 'caja' | 'docena' | 'par';
+export type PurchaseStatus = 'DRAFT' | 'ORDERED' | 'RECEIVED' | 'CANCELLED';
 export type SaleStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
 export type StockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT';
 export type UserRole = 'admin' | 'employee';

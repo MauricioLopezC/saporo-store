@@ -149,12 +149,16 @@ class GetDashboardMetricsAction
      */
     public function getLowStockAlerts(): array
     {
-        return ProductStock::with('product:id,name,sku', 'branch:id,name')
+        return ProductStock::with('product:id,name,sku,supplier_id', 'product.supplier:id,name', 'branch:id,name')
             ->whereColumn('stock', '<=', 'min_stock')
             ->orderByRaw('(stock - min_stock) ASC')
             ->limit(10)
             ->get()
             ->map(fn (ProductStock $s): LowStockAlertData => new LowStockAlertData(
+                product_id: $s->product_id,
+                branch_id: $s->branch_id,
+                supplier_id: $s->product->supplier_id,
+                supplier_name: $s->product->supplier?->name,
                 sku: $s->product->sku,
                 name: $s->product->name,
                 branch: $s->branch->name,

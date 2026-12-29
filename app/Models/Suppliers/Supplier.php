@@ -3,6 +3,7 @@
 namespace App\Models\Suppliers;
 
 use App\Models\Catalog\Product;
+use App\Models\Purchases\Purchase;
 use Database\Factories\Suppliers\SupplierFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,5 +20,10 @@ class Supplier extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
     }
 }

@@ -61,6 +61,7 @@ class ProductController extends Controller
     {
         $q = trim((string) $request->input('q', ''));
         $branchId = $request->filled('branch_id') ? $request->integer('branch_id') : null;
+        $supplierId = $request->filled('supplier_id') ? $request->integer('supplier_id') : null;
         $ids = collect(explode(',', (string) $request->input('ids', '')))
             ->map(fn (string $id) => trim($id))
             ->filter(fn (string $id) => ctype_digit($id))
@@ -71,6 +72,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->where('is_active', true)
             ->when($ids->isNotEmpty(), fn ($query) => $query->whereIn('id', $ids->all()))
+            ->when($supplierId !== null && $ids->isEmpty(), fn ($query) => $query->where('supplier_id', $supplierId))
             ->when($ids->isEmpty() && $q !== '', fn ($query) => $query->where(
                 fn ($subQuery) => $subQuery->where('name', 'like', "%{$q}%")
                     ->orWhere('sku', 'like', "%{$q}%")
@@ -87,7 +89,7 @@ class ProductController extends Controller
             ))
             ->orderBy('name')
             ->limit($ids->isNotEmpty() ? $ids->count() : 20)
-            ->get(['id', 'name', 'sku', 'barcode', 'price', 'unit']);
+            ->get(['id', 'name', 'sku', 'barcode', 'price', 'cost', 'unit']);
 
         return response()->json(SaleProductOptionData::collect($products));
     }

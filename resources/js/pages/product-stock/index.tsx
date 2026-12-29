@@ -1,8 +1,14 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { PlusIcon, PencilIcon, SearchIcon } from 'lucide-react';
+import {
+    ClipboardListIcon,
+    PencilIcon,
+    PlusIcon,
+    SearchIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ProductStockController from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { index as stockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
+import PurchaseController from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +17,7 @@ export default function ProductStockIndex({
     stocks,
     branches,
     filters,
+    lowStockGroups = [],
 }: {
     stocks: Spatie.LaravelData.PaginatedDataCollection<
         number,
@@ -18,6 +25,7 @@ export default function ProductStockIndex({
     >;
     branches: App.Data.Shared.OptionData[];
     filters: { search?: string; branch_id?: string; low_stock?: string };
+    lowStockGroups?: App.Data.Purchases.LowStockSupplierGroupData[];
 }) {
     const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.search ?? '');
@@ -124,6 +132,48 @@ export default function ProductStockIndex({
                 {(flash as any).success && (
                     <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
                         {(flash as any).success}
+                    </div>
+                )}
+
+                {lowStockGroups.length > 0 && (
+                    <div className="rounded-md border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-800/40 dark:bg-amber-950/20">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-sm font-medium text-amber-900 dark:text-amber-200">
+                                <ClipboardListIcon className="size-4" />
+                                Reposición rápida por proveedor (stock bajo)
+                            </div>
+                            <span className="text-xs text-amber-800/80 dark:text-amber-300/80">
+                                Generá un borrador de compra prellenado
+                            </span>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {lowStockGroups.map((group) => (
+                                <Button
+                                    key={`${group.branch_id}-${group.supplier_id}`}
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                    className="bg-background"
+                                >
+                                    <Link
+                                        href={PurchaseController.create.url({
+                                            query: {
+                                                from_low_stock: '1',
+                                                branch_id: group.branch_id,
+                                                supplier_id: group.supplier_id,
+                                            },
+                                        })}
+                                    >
+                                        {group.supplier_name} (
+                                        {group.branch_name}) ·{' '}
+                                        {group.items_count}{' '}
+                                        {group.items_count === 1
+                                            ? 'prod.'
+                                            : 'prods.'}
+                                    </Link>
+                                </Button>
+                            ))}
+                        </div>
                     </div>
                 )}
 

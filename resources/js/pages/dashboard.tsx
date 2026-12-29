@@ -19,6 +19,7 @@ import {
 } from 'recharts';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import PurchaseController from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
 import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -493,12 +494,24 @@ export default function Dashboard({
                             <CardTitle className="text-sm font-medium">
                                 Alertas de stock bajo
                             </CardTitle>
-                            <Link
-                                href={stockMovementsIndex.url()}
-                                className="text-xs text-muted-foreground underline underline-offset-2"
-                            >
-                                Registrar movimiento
-                            </Link>
+                            <div className="flex items-center gap-3">
+                                {alertas_stock.length > 0 && (
+                                    <Link
+                                        href={PurchaseController.create.url({
+                                            query: { from_low_stock: '1' },
+                                        })}
+                                        className="text-xs font-medium text-primary underline underline-offset-2"
+                                    >
+                                        Reponer con compra
+                                    </Link>
+                                )}
+                                <Link
+                                    href={stockMovementsIndex.url()}
+                                    className="text-xs text-muted-foreground underline underline-offset-2"
+                                >
+                                    Registrar movimiento
+                                </Link>
+                            </div>
                         </CardHeader>
                         <CardContent className="p-0">
                             {alertas_stock.length === 0 ? (
@@ -525,7 +538,7 @@ export default function Dashboard({
                                     <tbody className="divide-y">
                                         {alertas_stock.map((alerta) => (
                                             <tr
-                                                key={alerta.sku}
+                                                key={`${alerta.branch_id}-${alerta.product_id}`}
                                                 className="hover:bg-muted/30"
                                             >
                                                 <td className="px-4 py-2">
@@ -533,7 +546,8 @@ export default function Dashboard({
                                                         {alerta.name}
                                                     </div>
                                                     <div className="font-mono text-xs text-muted-foreground">
-                                                        {alerta.sku}
+                                                        {alerta.sku} ·{' '}
+                                                        {alerta.branch}
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-2 text-right font-medium text-destructive tabular-nums">
@@ -542,15 +556,41 @@ export default function Dashboard({
                                                 <td className="px-4 py-2 text-right text-muted-foreground tabular-nums">
                                                     {alerta.min_stock}
                                                 </td>
-                                                <td className="px-4 py-2">
-                                                    {alerta.stock === 0 && (
-                                                        <Badge
-                                                            variant="destructive"
-                                                            className="text-xs"
+                                                <td className="px-4 py-2 text-right">
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        {alerta.stock === 0 && (
+                                                            <Badge
+                                                                variant="destructive"
+                                                                className="text-xs"
+                                                            >
+                                                                Crítico
+                                                            </Badge>
+                                                        )}
+                                                        <Link
+                                                            href={PurchaseController.create.url(
+                                                                {
+                                                                    query: {
+                                                                        from_low_stock:
+                                                                            '1',
+                                                                        branch_id:
+                                                                            alerta.branch_id,
+                                                                        ...(alerta.supplier_id
+                                                                            ? {
+                                                                                  supplier_id:
+                                                                                      alerta.supplier_id,
+                                                                              }
+                                                                            : {
+                                                                                  product_id:
+                                                                                      alerta.product_id,
+                                                                              }),
+                                                                    },
+                                                                },
+                                                            )}
+                                                            className="text-xs font-medium text-primary hover:underline"
                                                         >
-                                                            Crítico
-                                                        </Badge>
-                                                    )}
+                                                            Reponer
+                                                        </Link>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}

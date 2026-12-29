@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
+    ClipboardList,
     LayoutGrid,
     Package,
     ShieldCheck,
@@ -19,6 +20,7 @@ import { index as productsIndex } from '@/actions/App/Http/Controllers/Catalog/P
 import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import { index as purchasesIndex } from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
 import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { index as suppliersIndex } from '@/actions/App/Http/Controllers/Suppliers/SupplierController';
 import { index as usersIndex } from '@/actions/App/Http/Controllers/Users/UserController';
@@ -78,6 +80,11 @@ export function AppSidebar() {
             title: 'Proveedores',
             href: suppliersIndex.url(),
             icon: Truck,
+        },
+        {
+            title: 'Compras',
+            href: purchasesIndex.url(),
+            icon: ClipboardList,
         },
         {
             title: 'Inventario',

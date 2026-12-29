@@ -22,8 +22,8 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
   - [x] Parte 1A: Medios de pago en ventas (simples y mixtos) + fix reversa de stock al cancelar
   - [x] Parte 1B: Caja diaria (apertura, movimientos automáticos/manuales y cierre con arqueo)
 - [x] **Bloque #2 — Operación rápida de mostrador (POS)**
-- [ ] **Bloque #3 — Compras a proveedores (`Purchases`)** *(siguiente)*
-- [ ] **Bloque #4 — Actualización masiva de precios e historial**
+- [x] **Bloque #3 — Compras a proveedores (`Purchases`)**
+- [ ] **Bloque #4 — Actualización masiva de precios e historial** *(siguiente)*
 - [ ] **Bloque #5 — Permisos reales por rol (`Admin` vs `Employee`)**
 
 ---
@@ -93,11 +93,11 @@ Nuevo dominio `CashRegister` (`app/Models/CashRegister`, `app/Actions/CashRegist
 
 **Rama sugerida:** `feat/supplier-purchases`
 
-- [ ] **Nuevo dominio `Purchases`**: tablas `purchases` (`purchase_number`, `branch_id`, `supplier_id`, `user_id`, `status`, `invoice_number`, `total`, `notes`, `received_at`) y `purchase_items` (`purchase_id`, `product_id`, `quantity`, `unit_cost`, `subtotal`).
-- [ ] **Estados (`PurchaseStatus`)**: `Draft`, `Ordered`, `Received`, `Cancelled`.
-- [ ] **Recepción de mercadería (`ReceivePurchaseAction`)**: al marcar como `Received`, generar movimientos `StockMovementType::In` en `stock_movements`, actualizar `product_stock` con `lockForUpdate()`, y ofrecer opción para actualizar `products.cost` con el nuevo costo unitario.
-- [ ] **Reposición rápida desde alertas de stock bajo**: acción desde Dashboard / `product-stock` para prellenar un borrador de compra agrupado por proveedor.
-- [ ] **UI y Tests**: CRUD completo, recepción de mercadería y validación de impacto en stock y ledger.
+- [x] **Nuevo dominio `Purchases`**: tablas `purchases` (`purchase_number`, `branch_id`, `supplier_id`, `user_id`, `status`, `invoice_number`, `total`, `notes`, `received_at`) y `purchase_items` (`purchase_id`, `product_id`, `quantity`, `unit_cost`, `subtotal`).
+- [x] **Estados (`PurchaseStatus`)**: `Draft`, `Ordered`, `Received`, `Cancelled`.
+- [x] **Recepción de mercadería (`ReceivePurchaseAction`)**: al marcar como `Received`, generar movimientos `StockMovementType::In` en `stock_movements`, actualizar `product_stock` con `lockForUpdate()`, y ofrecer opción para actualizar `products.cost` con el nuevo costo unitario.
+- [x] **Reposición rápida desde alertas de stock bajo**: acción desde Dashboard / `product-stock` para prellenar un borrador de compra agrupado por proveedor.
+- [x] **UI y Tests**: CRUD completo, recepción de mercadería y validación de impacto en stock y ledger.
 
 ---
 
