@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class ProcessSaleStockOutAction
 {
-    public function handle(Sale $sale, ?string $errorKey = null): void
+    public function handle(Sale $sale, ?string $errorKey = null, ?int $userId = null): void
     {
         $sale->loadMissing('items.product');
 
@@ -53,7 +53,7 @@ class ProcessSaleStockOutAction
             StockMovement::create([
                 'product_id' => $item->product_id,
                 'branch_id' => $sale->branch_id,
-                'user_id' => Auth::id(),
+                'user_id' => $userId ?? Auth::id(),
                 'type' => StockMovementType::Out,
                 'quantity' => $item->quantity,
                 'previous_stock' => $previousStock,
@@ -64,8 +64,8 @@ class ProcessSaleStockOutAction
         }
     }
 
-    public function __invoke(Sale $sale, ?string $errorKey = null): void
+    public function __invoke(Sale $sale, ?string $errorKey = null, ?int $userId = null): void
     {
-        $this->handle($sale, $errorKey);
+        $this->handle($sale, $errorKey, $userId);
     }
 }

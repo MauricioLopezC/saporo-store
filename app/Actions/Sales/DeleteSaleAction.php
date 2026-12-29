@@ -15,20 +15,20 @@ class DeleteSaleAction
         private readonly ReverseSaleCashMovementsAction $reverseSaleCashMovements,
     ) {}
 
-    public function handle(Sale $sale): bool
+    public function handle(Sale $sale, ?int $userId = null): bool
     {
-        return DB::transaction(function () use ($sale) {
+        return DB::transaction(function () use ($sale, $userId) {
             if ($sale->status === SaleStatus::Completed) {
-                $this->reverseStockOut->handle($sale->loadMissing('items'));
-                $this->reverseSaleCashMovements->handle($sale->loadMissing('payments'));
+                $this->reverseStockOut->handle($sale->loadMissing('items'), $userId);
+                $this->reverseSaleCashMovements->handle($sale->loadMissing('payments'), $userId);
             }
 
             return (bool) $sale->delete();
         });
     }
 
-    public function __invoke(Sale $sale): bool
+    public function __invoke(Sale $sale, ?int $userId = null): bool
     {
-        return $this->handle($sale);
+        return $this->handle($sale, $userId);
     }
 }

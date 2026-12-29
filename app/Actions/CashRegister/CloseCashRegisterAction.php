@@ -20,9 +20,9 @@ class CloseCashRegisterAction
      *     notes?: string|null,
      * } $data
      */
-    public function handle(CashRegister $cashRegister, array $data): CashRegister
+    public function handle(CashRegister $cashRegister, array $data, ?int $userId = null): CashRegister
     {
-        return DB::transaction(function () use ($cashRegister, $data): CashRegister {
+        return DB::transaction(function () use ($cashRegister, $data, $userId): CashRegister {
             $lockedRegister = CashRegister::query()
                 ->whereKey($cashRegister->getKey())
                 ->lockForUpdate()
@@ -45,7 +45,7 @@ class CloseCashRegisterAction
 
             $lockedRegister->update([
                 'status' => CashRegisterStatus::Closed,
-                'closed_by_user_id' => Auth::id(),
+                'closed_by_user_id' => $userId ?? Auth::id(),
                 'expected_closing_amount' => $expected,
                 'actual_closing_amount' => $actual,
                 'difference' => $difference,
@@ -63,8 +63,8 @@ class CloseCashRegisterAction
      *     notes?: string|null,
      * } $data
      */
-    public function __invoke(CashRegister $cashRegister, array $data): CashRegister
+    public function __invoke(CashRegister $cashRegister, array $data, ?int $userId = null): CashRegister
     {
-        return $this->handle($cashRegister, $data);
+        return $this->handle($cashRegister, $data, $userId);
     }
 }

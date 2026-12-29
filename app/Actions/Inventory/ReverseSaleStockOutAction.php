@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ReverseSaleStockOutAction
 {
-    public function handle(Sale $sale): void
+    public function handle(Sale $sale, ?int $userId = null): void
     {
         $sale->loadMissing('items');
 
@@ -46,7 +46,7 @@ class ReverseSaleStockOutAction
             StockMovement::create([
                 'product_id' => $item->product_id,
                 'branch_id' => $sale->branch_id,
-                'user_id' => Auth::id(),
+                'user_id' => $userId ?? Auth::id(),
                 'type' => StockMovementType::In,
                 'quantity' => $item->quantity,
                 'previous_stock' => $previous,
@@ -57,8 +57,8 @@ class ReverseSaleStockOutAction
         }
     }
 
-    public function __invoke(Sale $sale): void
+    public function __invoke(Sale $sale, ?int $userId = null): void
     {
-        $this->handle($sale);
+        $this->handle($sale, $userId);
     }
 }

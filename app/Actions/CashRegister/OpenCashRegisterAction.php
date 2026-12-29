@@ -18,9 +18,9 @@ class OpenCashRegisterAction
      *     notes?: string|null,
      * } $data
      */
-    public function handle(array $data): CashRegister
+    public function handle(array $data, ?int $userId = null): CashRegister
     {
-        return DB::transaction(function () use ($data): CashRegister {
+        return DB::transaction(function () use ($data, $userId): CashRegister {
             Branch::query()
                 ->whereKey($data['branch_id'])
                 ->lockForUpdate()
@@ -40,7 +40,7 @@ class OpenCashRegisterAction
 
             return CashRegister::create([
                 'branch_id' => $data['branch_id'],
-                'opened_by_user_id' => Auth::id(),
+                'opened_by_user_id' => $userId ?? Auth::id(),
                 'status' => CashRegisterStatus::Open,
                 'opening_amount' => $data['opening_amount'],
                 'opened_at' => now(),
@@ -58,8 +58,8 @@ class OpenCashRegisterAction
      *     notes?: string|null,
      * } $data
      */
-    public function __invoke(array $data): CashRegister
+    public function __invoke(array $data, ?int $userId = null): CashRegister
     {
-        return $this->handle($data);
+        return $this->handle($data, $userId);
     }
 }

@@ -74,7 +74,7 @@ class SaleController extends Controller
     {
         Gate::authorize('create', Sale::class);
 
-        $sale = $createSale->handle($request->validated());
+        $sale = $createSale->handle($request->validated(), $request->user()?->id);
 
         return to_route('sales.show', $sale)
             ->with('success', "Venta {$sale->sale_number} registrada correctamente.");
@@ -111,17 +111,17 @@ class SaleController extends Controller
     {
         Gate::authorize('update', $sale);
 
-        $updateSale->handle($sale, $request->validated());
+        $updateSale->handle($sale, $request->validated(), $request->user()?->id);
 
         return to_route('sales.show', $sale)
             ->with('success', 'Venta actualizada correctamente.');
     }
 
-    public function destroy(Sale $sale, DeleteSaleAction $deleteSale): RedirectResponse
+    public function destroy(Request $request, Sale $sale, DeleteSaleAction $deleteSale): RedirectResponse
     {
         Gate::authorize('delete', $sale);
 
-        $deleteSale->handle($sale);
+        $deleteSale->handle($sale, $request->user()?->id);
 
         return to_route('sales.index')
             ->with('success', "Venta {$sale->sale_number} eliminada correctamente.");

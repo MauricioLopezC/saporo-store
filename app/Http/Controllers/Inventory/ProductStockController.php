@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Inventory;
 
+use App\Actions\Inventory\GetProductStockOverviewAction;
 use App\Actions\Inventory\UpdateProductStockAction;
 use App\Actions\Inventory\UpsertProductStockAction;
 use App\Actions\Purchases\GetLowStockReplenishmentGroupsAction;
@@ -23,26 +24,20 @@ use Spatie\LaravelData\PaginatedDataCollection;
 
 class ProductStockController extends Controller
 {
-    public function index(Request $request, GetLowStockReplenishmentGroupsAction $getLowStockGroups): Response
-    {
+    public function index(
+        Request $request,
+        GetProductStockOverviewAction $getStockOverview,
+        GetLowStockReplenishmentGroupsAction $getLowStockGroups,
+    ): Response {
         Gate::authorize('viewAny', ProductStock::class);
 
-        $paginator = ProductStock::query()
-            ->with('product:id,name,sku', 'branch:id,name')
-            ->when($request->search, fn ($q) => $q->where(
-                fn ($sub) => $sub->whereHas(
-                    'product',
-                    fn ($pq) => $pq->where('name', 'like', "%{$request->search}%")
-                        ->orWhere('sku', 'like', "%{$request->search}%")
-                )->orWhere('location', 'like', "%{$request->search}%")
-            ))
-            ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
-            ->when($request->low_stock, fn ($q) => $q->whereColumn('stock', '<=', 'min_stock'))
-            ->orderBy('branch_id')
-            ->paginate(20)
-            ->withQueryString();
-
         $branchFilter = $request->filled('branch_id') ? $request->integer('branch_id') : null;
+
+        $paginator = $getStockOverview->paginate([
+            'search' => (string) $request->input('search', ''),
+            'branch_id' => $branchFilter,
+            'low_stock' => $request->boolean('low_stock'),
+        ]);
 
         return Inertia::render('product-stock/index', [
             'stocks' => ProductStockData::collect($paginator, PaginatedDataCollection::class),

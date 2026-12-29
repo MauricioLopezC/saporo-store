@@ -73,7 +73,7 @@ class StockMovementController extends Controller
     {
         Gate::authorize('create', StockMovement::class);
 
-        $applyStockMovement->handle($request->validated());
+        $applyStockMovement->handle($request->validated(), $request->user()?->id);
 
         return to_route('stock-movements.index')
             ->with('success', 'Movimiento de stock registrado correctamente.');

@@ -88,18 +88,18 @@ App\Mcp\Servers\StoreServer  (instructions + tools + prompts)
 ## 3. Plan de Implementación por Fases
 
 ### Fase 0 — Saneamiento de Actions y Policies (Prerequisito)
-- [ ] **0.1 Estandarizar `?int $userId = null` en Actions con auditoría de usuario:**
+- [x] **0.1 Estandarizar `?int $userId = null` en Actions con auditoría de usuario:**
   - Actualizar `UpdateProductAction`, `ApplyStockMovementAction`, `ProcessSaleStockOutAction`, `ReverseSaleStockOutAction`, `CreatePurchaseAction`, `ReceivePurchaseAction`, `CreateSaleAction`, `OpenCashRegisterAction`, `CloseCashRegisterAction`, `RecordCashMovementAction`, `RecordSaleCashMovementsAction`, `ReverseSaleCashMovementsAction`.
   - Actualizar los Controllers correspondientes para pasar `$request->user()?->id`.
-- [ ] **0.2 Crear `CustomerPolicy`:**
+- [x] **0.2 Crear `CustomerPolicy`:**
   - Crear `app/Policies/CustomerPolicy.php`.
   - Aplicar `Gate::authorize(...)` en `CustomerController` y autorización en `StoreCustomerRequest` / `UpdateCustomerRequest`.
-- [ ] **0.3 Extraer Actions de lectura compartidas:**
+- [x] **0.3 Extraer Actions de lectura compartidas:**
   - `App\Actions\Catalog\SearchProductsAction` (reemplaza la query inline en `ProductController::search`).
   - `App\Actions\Catalog\GetCatalogTaxonomyAction` (categorías activas, proveedores activos, sucursales activas, unidades `ProductUnit`).
   - `App\Actions\Customers\SearchCustomersAction` (reemplaza la query inline en `CustomerController::search`).
   - `App\Actions\Inventory\GetProductStockOverviewAction` (consulta filtrable de stock por sucursal/bajo stock/búsqueda).
-- [ ] **0.4 Tests de regresión:**
+- [x] **0.4 Tests de regresión:**
   - Verificar que toda la suite existente pase sin cambios de comportamiento en la web.
 
 ---
