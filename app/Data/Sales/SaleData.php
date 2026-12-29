@@ -13,6 +13,7 @@ class SaleData extends Data
 {
     /**
      * @param  Lazy|array<int, SaleItemData>  $items
+     * @param  Lazy|array<int, SalePaymentData>  $payments
      */
     public function __construct(
         public int $id,
@@ -29,6 +30,8 @@ class SaleData extends Data
         public Lazy|OptionData|null $user,
         /** @var Lazy|array<int, SaleItemData> */
         public Lazy|array $items,
+        /** @var Lazy|array<int, SalePaymentData> */
+        public Lazy|array $payments,
     ) {}
 
     public static function fromModel(Sale $sale): self
@@ -62,6 +65,11 @@ class SaleData extends Data
                 'items',
                 $sale,
                 fn (): array => SaleItemData::collect($sale->items)->all(),
+            ),
+            payments: Lazy::whenLoaded(
+                'payments',
+                $sale,
+                fn (): array => SalePaymentData::collect($sale->payments)->all(),
             ),
         );
     }

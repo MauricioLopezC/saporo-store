@@ -2,12 +2,14 @@
 
 use App\Actions\Inventory\ProcessSaleStockOutAction;
 use App\Actions\Sales\CreateSaleAction;
+use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use App\Models\Sales\Sale;
+use App\Models\Sales\SalePayment;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -51,6 +53,7 @@ test('create page renders with branches without full products and customers list
         ->assertInertia(fn ($page) => $page
             ->component('sales/create')
             ->has('branches')
+            ->has('paymentMethods', count(PaymentMethod::cases()))
             ->missing('products')
             ->missing('customers')
         );
@@ -95,10 +98,14 @@ test('store completed sale decrements product stock', function () {
         'items' => [
             ['product_id' => $product->id, 'quantity' => 5, 'unit_price' => 50, 'discount' => 0],
         ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 250, 'amount_tendered' => 300, 'reference' => null],
+        ],
     ])->assertRedirect();
 
     expect(ProductStock::first()->stock)->toBe(15);
     expect(StockMovement::count())->toBe(1);
+    expect(SalePayment::count())->toBe(1);
 });
 
 test('store completed sale creates stock movement', function () {
@@ -115,6 +122,9 @@ test('store completed sale creates stock movement', function () {
         'notes' => null,
         'items' => [
             ['product_id' => $product->id, 'quantity' => 3, 'unit_price' => 10, 'discount' => 0],
+        ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 30],
         ],
     ]);
 
@@ -148,6 +158,7 @@ test('edit page renders', function () {
         ->assertInertia(fn ($page) => $page
             ->component('sales/edit')
             ->has('statuses')
+            ->has('paymentMethods', count(PaymentMethod::cases()))
         );
 });
 
@@ -170,7 +181,13 @@ test('update pending to completed triggers stock out', function () {
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 
-    $sale = Sale::factory()->pending()->create(['branch_id' => $branch->id]);
+    $sale = Sale::factory()->pending()->create([
+        'branch_id' => $branch->id,
+        'subtotal' => 40,
+        'discount' => 0,
+        'tax' => 0,
+        'total' => 40,
+    ]);
     $sale->items()->create([
         'product_id' => $product->id,
         'quantity' => 4,
@@ -184,10 +201,15 @@ test('update pending to completed triggers stock out', function () {
         'discount' => 0,
         'tax' => 0,
         'notes' => null,
-    ]);
+        'payments' => [
+            ['payment_method' => 'DEBIT_CARD', 'amount' => 40, 'reference' => 'CUP-123'],
+        ],
+    ])->assertRedirect(route('sales.show', $sale));
 
     expect(ProductStock::first()->stock)->toBe(6);
     expect(StockMovement::count())->toBe(1);
+    expect($sale->fresh()->payments)->toHaveCount(1);
+    expect($sale->fresh()->payments->first()->payment_method)->toBe(PaymentMethod::DebitCard);
 });
 
 test('destroy soft deletes a sale', function () {
@@ -252,6 +274,9 @@ test('store rejects completed sale when stock is insufficient', function () {
         'items' => [
             ['product_id' => $product->id, 'quantity' => 5, 'unit_price' => 50, 'discount' => 0],
         ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 250],
+        ],
     ])->assertSessionHasErrors('items.0.quantity');
 
     expect(Sale::count())->toBe(0);
@@ -296,6 +321,9 @@ test('update to completed rejects when stock is insufficient', function () {
         'discount' => 0,
         'tax' => 0,
         'notes' => null,
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => (float) $sale->subtotal],
+        ],
     ])->assertSessionHasErrors('status');
 
     expect($sale->fresh()->status->value)->toBe('PENDING');
@@ -351,6 +379,9 @@ test('store rejects completed sale when duplicate product lines exceed stock', f
             ['product_id' => $product->id, 'quantity' => 3, 'unit_price' => 50, 'discount' => 0],
             ['product_id' => $product->id, 'quantity' => 3, 'unit_price' => 50, 'discount' => 0],
         ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 300],
+        ],
     ])->assertSessionHasErrors('items.1.quantity');
 
     expect(Sale::count())->toBe(0);
@@ -383,10 +414,186 @@ test('update to completed rejects when duplicate product lines exceed stock', fu
         'discount' => 0,
         'tax' => 0,
         'notes' => null,
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => (float) $sale->subtotal],
+        ],
     ])->assertSessionHasErrors('status');
 
     expect($sale->fresh()->status)->toBe(SaleStatus::Pending);
     expect(StockMovement::count())->toBe(0);
+});
+
+test('store completed sale supports mixed payments and exposes change on show', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 100]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
+
+    $this->post(route('sales.store'), [
+        'branch_id' => $branch->id,
+        'customer_id' => null,
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'notes' => null,
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 2, 'unit_price' => 100, 'discount' => 0],
+        ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 120, 'amount_tendered' => 150, 'reference' => null],
+            ['payment_method' => 'BANK_TRANSFER', 'amount' => 80, 'amount_tendered' => null, 'reference' => 'TRF-9001'],
+        ],
+    ])->assertRedirect();
+
+    $sale = Sale::with('payments')->first();
+    expect($sale->payments)->toHaveCount(2);
+
+    $this->get(route('sales.show', $sale))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('sales/show')
+            ->has('sale.payments', 2)
+            ->where('sale.payments.0.payment_method', 'CASH')
+            ->where('sale.payments.0.change_amount', '30.00')
+            ->where('sale.payments.1.payment_method', 'BANK_TRANSFER')
+            ->where('sale.payments.1.reference', 'TRF-9001')
+        );
+});
+
+test('store rejects completed sale without payments or mismatched payment sum', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 100]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
+
+    $this->post(route('sales.store'), [
+        'branch_id' => $branch->id,
+        'customer_id' => null,
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 100, 'discount' => 0],
+        ],
+    ])->assertSessionHasErrors('payments');
+
+    $this->post(route('sales.store'), [
+        'branch_id' => $branch->id,
+        'customer_id' => null,
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 100, 'discount' => 0],
+        ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 90],
+        ],
+    ])->assertSessionHasErrors('payments');
+
+    expect(Sale::count())->toBe(0);
+    expect(ProductStock::first()->stock)->toBe(10);
+});
+
+test('store rejects cash payment when amount tendered is less than amount', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 100]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
+
+    $this->post(route('sales.store'), [
+        'branch_id' => $branch->id,
+        'customer_id' => null,
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 100, 'discount' => 0],
+        ],
+        'payments' => [
+            ['payment_method' => 'CASH', 'amount' => 100, 'amount_tendered' => 80],
+        ],
+    ])->assertSessionHasErrors('payments.0.amount_tendered');
+
+    expect(Sale::count())->toBe(0);
+});
+
+test('update pending to completed requires payments matching total', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create();
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
+
+    $sale = Sale::factory()->pending()->create([
+        'branch_id' => $branch->id,
+        'subtotal' => 40,
+        'discount' => 0,
+        'tax' => 0,
+        'total' => 40,
+    ]);
+    $sale->items()->create([
+        'product_id' => $product->id,
+        'quantity' => 4,
+        'unit_price' => 10,
+        'discount' => 0,
+        'subtotal' => 40,
+    ]);
+
+    $this->put(route('sales.update', $sale), [
+        'status' => 'COMPLETED',
+        'discount' => 0,
+        'tax' => 0,
+        'notes' => null,
+    ])->assertSessionHasErrors('payments');
+
+    expect($sale->fresh()->status)->toBe(SaleStatus::Pending);
+    expect(ProductStock::first()->stock)->toBe(10);
+});
+
+test('update completed sale to cancelled reverses stock and creates stock movement', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create();
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
+
+    $sale = Sale::factory()->create(['branch_id' => $branch->id, 'status' => SaleStatus::Completed]);
+    $sale->items()->create([
+        'product_id' => $product->id,
+        'quantity' => 3,
+        'unit_price' => 10,
+        'discount' => 0,
+        'subtotal' => 30,
+    ]);
+
+    $this->put(route('sales.update', $sale), [
+        'status' => 'CANCELLED',
+        'discount' => (float) $sale->discount,
+        'tax' => (float) $sale->tax,
+        'notes' => 'Error de carga',
+    ])->assertRedirect(route('sales.show', $sale));
+
+    expect($sale->fresh()->status)->toBe(SaleStatus::Cancelled);
+    expect(ProductStock::first()->stock)->toBe(8);
+    expect(StockMovement::count())->toBe(1);
+
+    $movement = StockMovement::first();
+    expect($movement->type->value)->toBe('IN');
+    expect($movement->previous_stock)->toBe(5);
+    expect($movement->current_stock)->toBe(8);
+});
+
+test('update rejects invalid sale status transitions', function () {
+    $completedSale = Sale::factory()->create(['status' => SaleStatus::Completed]);
+    $cancelledSale = Sale::factory()->cancelled()->create();
+
+    $this->put(route('sales.update', $completedSale), [
+        'status' => 'PENDING',
+        'discount' => (float) $completedSale->discount,
+        'tax' => (float) $completedSale->tax,
+        'notes' => null,
+    ])->assertSessionHasErrors('status');
+
+    $this->put(route('sales.update', $cancelledSale), [
+        'status' => 'COMPLETED',
+        'discount' => (float) $cancelledSale->discount,
+        'tax' => (float) $cancelledSale->tax,
+        'notes' => null,
+    ])->assertSessionHasErrors('status');
 });
 
 test('sale number uses branch prefix and independent sequences without collisions on soft delete', function () {

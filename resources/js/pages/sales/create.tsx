@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { PlusIcon, TrashIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
@@ -8,6 +8,10 @@ import CustomerSearchSelect from '@/components/customer-search-select';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import ProductSearchSelect from '@/components/product-search-select';
+import SalePaymentsSection, {
+    createEmptyPayment,
+} from '@/components/sale-payments-section';
+import type { SalePaymentForm } from '@/components/sale-payments-section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,16 +32,19 @@ const emptyItem = (): SaleItemForm => ({
 
 export default function SalesCreate({
     branches,
+    paymentMethods,
 }: {
     branches: App.Data.Shared.OptionData[];
+    paymentMethods: App.Data.Shared.EnumOptionData[];
 }) {
     const [selectedCustomer, setSelectedCustomer] =
         useState<App.Data.Shared.OptionData | null>(null);
     const [selectedProducts, setSelectedProducts] = useState<
         Record<number, App.Data.Sales.SaleProductOptionData>
     >({});
+    const [isSinglePaymentAuto, setIsSinglePaymentAuto] = useState(true);
 
-    const { data, setData, post, processing, errors } = useForm<{
+    const { data, setData, post, processing, errors, transform } = useForm<{
         branch_id: number | '';
         customer_id: number | '';
         status: string;
@@ -45,6 +52,7 @@ export default function SalesCreate({
         tax: number;
         notes: string;
         items: SaleItemForm[];
+        payments: SalePaymentForm[];
     }>({
         branch_id: '',
         customer_id: '',
@@ -53,6 +61,7 @@ export default function SalesCreate({
         tax: 0,
         notes: '',
         items: [emptyItem()],
+        payments: [createEmptyPayment(0)],
     });
 
     const integerUnits = ['unidad', 'caja', 'docena', 'par'];
@@ -114,9 +123,41 @@ export default function SalesCreate({
         0,
     );
     const total = itemsSubtotal - data.discount + data.tax;
+    const roundedTotal = Number(Math.max(0, total).toFixed(2));
+
+    useEffect(() => {
+        if (!isSinglePaymentAuto || data.payments.length !== 1) {
+            return;
+        }
+
+        if (data.payments[0].amount !== roundedTotal) {
+            setData('payments', [
+                { ...data.payments[0], amount: roundedTotal },
+            ]);
+        }
+    }, [roundedTotal, isSinglePaymentAuto, data.payments, setData]);
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
+        transform((formData) => ({
+            ...formData,
+            payments:
+                formData.status === 'COMPLETED'
+                    ? formData.payments.map((payment) => ({
+                          payment_method: payment.payment_method,
+                          amount: payment.amount,
+                          amount_tendered:
+                              payment.payment_method === 'CASH' &&
+                              payment.amount_tendered !== ''
+                                  ? parseFloat(payment.amount_tendered)
+                                  : null,
+                          reference:
+                              payment.reference.trim() !== ''
+                                  ? payment.reference.trim()
+                                  : null,
+                      }))
+                    : [],
+        }));
         post(SaleController.store.url());
     }
 
@@ -441,6 +482,30 @@ export default function SalesCreate({
                             </span>
                         </div>
                     </div>
+
+                    {/* Medios de pago */}
+                    {data.status === 'COMPLETED' ? (
+                        <SalePaymentsSection
+                            payments={data.payments}
+                            paymentMethods={paymentMethods}
+                            total={total}
+                            onChange={(payments, manualAmountEdit) => {
+                                if (manualAmountEdit || payments.length > 1) {
+                                    setIsSinglePaymentAuto(false);
+                                }
+
+                                setData('payments', payments);
+                            }}
+                            errors={
+                                errors as Record<string, string | undefined>
+                            }
+                        />
+                    ) : (
+                        <p className="rounded-md border border-dashed px-4 py-3 text-sm text-muted-foreground">
+                            Los medios de pago se registrarán cuando la venta
+                            pase a estado <strong>Completada</strong>.
+                        </p>
+                    )}
 
                     <div className="flex gap-3">
                         <Button type="submit" disabled={processing}>

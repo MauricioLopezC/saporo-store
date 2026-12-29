@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Sales;
 
+use App\Enums\PaymentMethod;
+use App\Enums\SaleStatus;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreSaleRequest extends FormRequest
@@ -32,6 +35,11 @@ class StoreSaleRequest extends FormRequest
             'items.*.quantity' => ['required', 'numeric', 'min:0.001'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.discount' => ['nullable', 'numeric', 'min:0'],
+            'payments' => ['nullable', 'array'],
+            'payments.*.payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'payments.*.amount' => ['required', 'numeric', 'gt:0'],
+            'payments.*.amount_tendered' => ['nullable', 'numeric', 'min:0'],
+            'payments.*.reference' => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -55,34 +63,95 @@ class StoreSaleRequest extends FormRequest
                     ->unique()
                     ->values();
 
-                if ($productIds->isEmpty()) {
+                if ($productIds->isNotEmpty()) {
+                    $products = Product::query()
+                        ->whereIn('id', $productIds)
+                        ->get(['id', 'name', 'unit'])
+                        ->keyBy('id');
+
+                    foreach ($items as $index => $item) {
+                        $productId = $item['product_id'] ?? null;
+                        $quantity = $item['quantity'] ?? null;
+
+                        if (! is_numeric($productId) || ! is_numeric($quantity)) {
+                            continue;
+                        }
+
+                        $product = $products->get((int) $productId);
+
+                        if ($product?->unit?->isInteger() && floor((float) $quantity) != (float) $quantity) {
+                            $validator->errors()->add(
+                                "items.{$index}.quantity",
+                                "La cantidad para '{$product->unit->label()}' debe ser un número entero."
+                            );
+                        }
+                    }
+                }
+
+                $payments = $this->input('payments', []);
+                $isCompleted = $this->input('status') === SaleStatus::Completed->value;
+
+                if (is_array($payments)) {
+                    foreach ($payments as $index => $payment) {
+                        $method = $payment['payment_method'] ?? null;
+                        $amount = $payment['amount'] ?? null;
+                        $amountTendered = $payment['amount_tendered'] ?? null;
+
+                        if (
+                            $method === PaymentMethod::Cash->value
+                            && $amountTendered !== null
+                            && $amountTendered !== ''
+                            && is_numeric($amount)
+                            && is_numeric($amountTendered)
+                            && (float) $amountTendered < (float) $amount
+                        ) {
+                            $validator->errors()->add(
+                                "payments.{$index}.amount_tendered",
+                                'El monto recibido no puede ser menor al importe a pagar.'
+                            );
+                        }
+                    }
+                }
+
+                if (! $isCompleted) {
                     return;
                 }
 
-                $products = Product::query()
-                    ->whereIn('id', $productIds)
-                    ->get(['id', 'name', 'unit'])
-                    ->keyBy('id');
+                if (! is_array($payments) || $payments === []) {
+                    $validator->errors()->add(
+                        'payments',
+                        'Debe registrar al menos un medio de pago para completar la venta.'
+                    );
+                } else {
+                    $itemsSubtotal = collect($items)->sum(function ($item): float {
+                        $unitPrice = is_numeric($item['unit_price'] ?? null) ? (float) $item['unit_price'] : 0.0;
+                        $itemDiscount = is_numeric($item['discount'] ?? null) ? (float) $item['discount'] : 0.0;
+                        $quantity = is_numeric($item['quantity'] ?? null) ? (float) $item['quantity'] : 0.0;
 
-                foreach ($items as $index => $item) {
-                    $productId = $item['product_id'] ?? null;
-                    $quantity = $item['quantity'] ?? null;
+                        return round(($unitPrice - $itemDiscount) * $quantity, 2);
+                    });
 
-                    if (! is_numeric($productId) || ! is_numeric($quantity)) {
-                        continue;
-                    }
+                    $discount = is_numeric($this->input('discount')) ? (float) $this->input('discount') : 0.0;
+                    $tax = is_numeric($this->input('tax')) ? (float) $this->input('tax') : 0.0;
+                    $expectedTotal = round($itemsSubtotal - $discount + $tax, 2);
 
-                    $product = $products->get((int) $productId);
+                    $paymentsSum = round(
+                        collect($payments)->sum(fn ($p): float => is_numeric($p['amount'] ?? null) ? (float) $p['amount'] : 0.0),
+                        2
+                    );
 
-                    if ($product?->unit?->isInteger() && floor((float) $quantity) != (float) $quantity) {
+                    if (abs($paymentsSum - $expectedTotal) > 0.009) {
+                        $formattedSum = number_format($paymentsSum, 2, '.', '');
+                        $formattedTotal = number_format($expectedTotal, 2, '.', '');
+
                         $validator->errors()->add(
-                            "items.{$index}.quantity",
-                            "La cantidad para '{$product->unit->label()}' debe ser un número entero."
+                            'payments',
+                            "La suma de los pagos (\${$formattedSum}) debe coincidir con el total de la venta (\${$formattedTotal})."
                         );
                     }
                 }
 
-                if ($this->input('status') !== 'COMPLETED' || ! is_numeric($this->input('branch_id'))) {
+                if ($productIds->isEmpty() || ! is_numeric($this->input('branch_id'))) {
                     return;
                 }
 

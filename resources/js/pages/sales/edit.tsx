@@ -1,9 +1,14 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import SalePaymentsSection, {
+    createEmptyPayment,
+} from '@/components/sale-payments-section';
+import type { SalePaymentForm } from '@/components/sale-payments-section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,21 +16,100 @@ import { Label } from '@/components/ui/label';
 export default function SalesEdit({
     sale,
     statuses,
+    paymentMethods,
 }: {
     sale: App.Data.Sales.SaleData;
     statuses: App.Data.Shared.EnumOptionData[];
+    paymentMethods: App.Data.Shared.EnumOptionData[];
 }) {
-    const { data, setData, put, processing, errors } = useForm({
+    const initialPayments: SalePaymentForm[] =
+        sale.payments && sale.payments.length > 0
+            ? sale.payments.map((p) => ({
+                  payment_method: p.payment_method,
+                  amount: parseFloat(p.amount),
+                  amount_tendered: p.amount_tendered ?? '',
+                  reference: p.reference ?? '',
+              }))
+            : [createEmptyPayment(parseFloat(sale.total))];
+
+    const [isSinglePaymentAuto, setIsSinglePaymentAuto] = useState(
+        !sale.payments || sale.payments.length === 0,
+    );
+
+    const { data, setData, put, processing, errors, transform } = useForm({
         status: sale.status,
         discount: parseFloat(sale.discount),
         tax: parseFloat(sale.tax),
         notes: sale.notes ?? '',
+        payments: initialPayments,
     });
 
     const total = parseFloat(sale.subtotal) - data.discount + data.tax;
+    const roundedTotal = Number(Math.max(0, total).toFixed(2));
+    const isCompletingPending =
+        sale.status === 'PENDING' && data.status === 'COMPLETED';
+    const isCancellingCompleted =
+        sale.status === 'COMPLETED' && data.status === 'CANCELLED';
+
+    const availableStatuses = statuses.filter((s) => {
+        if (sale.status === 'CANCELLED') {
+            return s.value === 'CANCELLED';
+        }
+
+        if (sale.status === 'COMPLETED') {
+            return s.value !== 'PENDING';
+        }
+
+        return true;
+    });
+
+    useEffect(() => {
+        if (
+            !isCompletingPending ||
+            !isSinglePaymentAuto ||
+            data.payments.length !== 1
+        ) {
+            return;
+        }
+
+        if (data.payments[0].amount !== roundedTotal) {
+            setData('payments', [
+                { ...data.payments[0], amount: roundedTotal },
+            ]);
+        }
+    }, [
+        isCompletingPending,
+        isSinglePaymentAuto,
+        roundedTotal,
+        data.payments,
+        setData,
+    ]);
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
+        transform((formData) => ({
+            status: formData.status,
+            discount: formData.discount,
+            tax: formData.tax,
+            notes: formData.notes,
+            ...(isCompletingPending
+                ? {
+                      payments: formData.payments.map((payment) => ({
+                          payment_method: payment.payment_method,
+                          amount: payment.amount,
+                          amount_tendered:
+                              payment.payment_method === 'CASH' &&
+                              payment.amount_tendered !== ''
+                                  ? parseFloat(payment.amount_tendered)
+                                  : null,
+                          reference:
+                              payment.reference.trim() !== ''
+                                  ? payment.reference.trim()
+                                  : null,
+                      })),
+                  }
+                : {}),
+        }));
         put(SaleController.update.url(sale));
     }
 
@@ -55,9 +139,10 @@ export default function SalesEdit({
                                         e.target.value as App.Enums.SaleStatus,
                                     )
                                 }
+                                disabled={sale.status === 'CANCELLED'}
                                 className={selectClass}
                             >
-                                {statuses.map((s) => (
+                                {availableStatuses.map((s) => (
                                     <option key={s.value} value={s.value}>
                                         {s.label}
                                     </option>
@@ -79,6 +164,13 @@ export default function SalesEdit({
                             <InputError message={errors.notes} />
                         </div>
                     </div>
+
+                    {isCancellingCompleted && (
+                        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
+                            Al cancelar esta venta completada se revertirá
+                            automáticamente el stock descontado en la sucursal.
+                        </div>
+                    )}
 
                     {/* Ítems (solo lectura) */}
                     <div className="space-y-2">
@@ -192,6 +284,24 @@ export default function SalesEdit({
                             </span>
                         </div>
                     </div>
+
+                    {isCompletingPending && (
+                        <SalePaymentsSection
+                            payments={data.payments}
+                            paymentMethods={paymentMethods}
+                            total={total}
+                            onChange={(payments, manualAmountEdit) => {
+                                if (manualAmountEdit || payments.length > 1) {
+                                    setIsSinglePaymentAuto(false);
+                                }
+
+                                setData('payments', payments);
+                            }}
+                            errors={
+                                errors as Record<string, string | undefined>
+                            }
+                        />
+                    )}
 
                     <div className="flex gap-3">
                         <Button type="submit" disabled={processing}>

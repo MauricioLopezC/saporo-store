@@ -20,6 +20,7 @@ const statusLabel: Record<string, string> = {
 
 export default function SalesShow({ sale }: { sale: App.Data.Sales.SaleData }) {
     const items = sale.items ?? [];
+    const payments = sale.payments ?? [];
     function handleDelete() {
         if (confirm(`¿Eliminar la venta "${sale.sale_number}"?`)) {
             router.delete(SaleController.destroy.url(sale));
@@ -181,6 +182,60 @@ export default function SalesShow({ sale }: { sale: App.Data.Sales.SaleData }) {
                         </tbody>
                     </table>
                 </div>
+
+                {payments.length > 0 && (
+                    <div className="max-w-3xl rounded-md border">
+                        <div className="bg-muted/50 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                            Medios de pago ({payments.length})
+                        </div>
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="border-b">
+                                    <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                        Medio
+                                    </th>
+                                    <th className="px-4 py-2 text-left font-medium text-muted-foreground">
+                                        Referencia / Detalle
+                                    </th>
+                                    <th className="px-4 py-2 text-right font-medium text-muted-foreground">
+                                        Importe
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                                {payments.map((payment) => (
+                                    <tr key={payment.id}>
+                                        <td className="px-4 py-3">
+                                            <Badge variant="outline">
+                                                {payment.payment_method_label}
+                                            </Badge>
+                                        </td>
+                                        <td className="px-4 py-3 text-muted-foreground">
+                                            {payment.payment_method ===
+                                                'CASH' &&
+                                            payment.amount_tendered !== null ? (
+                                                <span className="tabular-nums">
+                                                    Recibido: $
+                                                    {Number(
+                                                        payment.amount_tendered,
+                                                    ).toFixed(2)}
+                                                    {payment.change_amount !==
+                                                        null &&
+                                                        ` · Vuelto: $${Number(payment.change_amount).toFixed(2)}`}
+                                                </span>
+                                            ) : (
+                                                (payment.reference ?? '—')
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-3 text-right font-medium tabular-nums">
+                                            ${Number(payment.amount).toFixed(2)}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
         </>
     );

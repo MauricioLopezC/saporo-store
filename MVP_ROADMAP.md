@@ -18,8 +18,8 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
 
 ## Estado general del MVP (v1.0)
 
-- [ ] **Bloque #1 — Medios de pago y Caja diaria** *(siguiente)*
-  - [ ] Parte 1A: Medios de pago en ventas (simples y mixtos) + fix reversa de stock al cancelar
+- [ ] **Bloque #1 — Medios de pago y Caja diaria** *(en progreso)*
+  - [x] Parte 1A: Medios de pago en ventas (simples y mixtos) + fix reversa de stock al cancelar
   - [ ] Parte 1B: Caja diaria (apertura, movimientos automáticos/manuales y cierre con arqueo)
 - [ ] **Bloque #2 — Operación rápida de mostrador (POS)**
 - [ ] **Bloque #3 — Compras a proveedores (`Purchases`)**
@@ -34,19 +34,19 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
 
 ### Parte 1A — Medios de pago en ventas (simples y mixtos)
 
-- [ ] **Enum `App\Enums\PaymentMethod`**: `Cash` (Efectivo), `DebitCard` (Débito), `CreditCard` (Crédito), `BankTransfer` (Transferencia), `Other` (Otro).
-- [ ] **Migración y modelo `sale_payments` (`App\Models\Sales\SalePayment`)**:
+- [x] **Enum `App\Enums\PaymentMethod`**: `Cash` (Efectivo), `DebitCard` (Débito), `CreditCard` (Crédito), `BankTransfer` (Transferencia), `Other` (Otro).
+- [x] **Migración y modelo `sale_payments` (`App\Models\Sales\SalePayment`)**:
   - `id`, `sale_id` (FK a `sales`), `payment_method` (string/enum), `amount` (`decimal(10,2)`), `amount_tendered` (`decimal(10,2)`, nullable — para efectivo y cálculo de vuelto), `reference` (`string`, nullable — cupón/comprobante), `created_at` / `updated_at`.
   - Relación `payments(): HasMany` en `Sale`.
-- [ ] **DTOs**: `App\Data\Sales\SalePaymentData` e incorporación en `SaleData`.
-- [ ] **Actions y validación**:
+- [x] **DTOs**: `App\Data\Sales\SalePaymentData` e incorporación en `SaleData`.
+- [x] **Actions y validación**:
   - `StoreSaleRequest` y `CreateSaleAction`: aceptar `payments[]`. Cuando `status === COMPLETED`, validar que exista al menos un pago y que la suma de `payments[].amount` coincida con el `total` de la venta. Para `PENDING`, los pagos son opcionales.
   - `UpdateSaleAction`: permitir registrar `payments[]` al pasar `PENDING → COMPLETED`.
   - **Fix de stock**: si una venta pasa de `COMPLETED → CANCELLED`, ejecutar `ReverseSaleStockOutAction` dentro de la misma transacción. Evitar transiciones inconsistentes (ej. recompletar una venta cancelada sin control).
-- [ ] **UI**:
+- [x] **UI**:
   - `resources/js/pages/sales/create.tsx`: sección de pagos prellenada con 1 línea en Efectivo por el total, campo opcional "Con cuánto paga" con cálculo automático de vuelto, y botón `+ Agregar otro medio de pago` para pagos combinados.
   - `resources/js/pages/sales/show.tsx` y `sales/index.tsx`: mostrar los medios de pago registrados (y vuelto si aplica).
-- [ ] **Tests (Pest)**:
+- [x] **Tests (Pest)**:
   - Venta simple en efectivo/tarjeta, pago mixto, rechazo cuando la suma de pagos ≠ total, `PENDING → COMPLETED` con pago, `COMPLETED → CANCELLED` revirtiendo stock y generando movimiento de reversa.
 
 ### Parte 1B — Caja diaria (apertura, movimientos y cierre con arqueo)

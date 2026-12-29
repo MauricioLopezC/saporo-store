@@ -129,6 +129,7 @@ branch?: App.Data.Shared.OptionData | null,
 customer?: App.Data.Shared.OptionData | null,
 user?: App.Data.Shared.OptionData | null,
 items?: App.Data.Sales.SaleItemData[],
+payments?: App.Data.Sales.SalePaymentData[],
 };
 export type SaleItemData = {
 id: number,
@@ -137,6 +138,15 @@ unit_price: string,
 discount: string,
 subtotal: string,
 product: App.Data.Shared.ProductOptionData,
+};
+export type SalePaymentData = {
+id: number,
+payment_method: App.Enums.PaymentMethod,
+payment_method_label: string,
+amount: string,
+amount_tendered: string | null,
+change_amount: string | null,
+reference: string | null,
 };
 export type SaleProductOptionData = {
 id: number,
@@ -186,6 +196,7 @@ updated_at: string | null,
 }
 }
 namespace Enums {
+export type PaymentMethod = 'CASH' | 'DEBIT_CARD' | 'CREDIT_CARD' | 'BANK_TRANSFER' | 'OTHER';
 export type ProductUnit = 'unidad' | 'kg' | 'g' | 'm' | 'm2' | 'l' | 'ml' | 'caja' | 'docena' | 'par';
 export type SaleStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
 export type StockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT';

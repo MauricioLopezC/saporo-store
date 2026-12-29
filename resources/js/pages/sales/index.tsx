@@ -121,6 +121,9 @@ export default function SalesIndex({
                                     Total
                                 </th>
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Pago
+                                </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Estado
                                 </th>
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
@@ -135,7 +138,7 @@ export default function SalesIndex({
                             {sales.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={8}
+                                        colSpan={9}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         No hay ventas registradas.
@@ -159,6 +162,26 @@ export default function SalesIndex({
                                     </td>
                                     <td className="px-4 py-3 text-right font-medium tabular-nums">
                                         ${Number(sale.total).toFixed(2)}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        {sale.payments &&
+                                        sale.payments.length > 0 ? (
+                                            <div className="flex flex-wrap gap-1">
+                                                {sale.payments.map((p) => (
+                                                    <Badge
+                                                        key={p.id}
+                                                        variant="outline"
+                                                        className="text-xs font-normal"
+                                                    >
+                                                        {p.payment_method_label}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <span className="text-muted-foreground">
+                                                —
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-4 py-3">
                                         <Badge

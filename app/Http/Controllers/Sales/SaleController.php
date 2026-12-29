@@ -8,6 +8,7 @@ use App\Actions\Sales\UpdateSaleAction;
 use App\Data\Sales\SaleData;
 use App\Data\Shared\EnumOptionData;
 use App\Data\Shared\OptionData;
+use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sales\StoreSaleRequest;
@@ -25,7 +26,7 @@ class SaleController extends Controller
     public function index(Request $request): Response
     {
         $paginator = Sale::query()
-            ->with('branch:id,name', 'customer:id,name', 'user:id,name')
+            ->with('branch:id,name', 'customer:id,name', 'user:id,name', 'payments')
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
             ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
             ->orderByDesc('created_at')
@@ -48,6 +49,7 @@ class SaleController extends Controller
             'branches' => OptionData::collect(
                 Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
             ),
+            'paymentMethods' => EnumOptionData::fromCases(PaymentMethod::cases()),
         ]);
     }
 
@@ -62,15 +64,16 @@ class SaleController extends Controller
     public function show(Sale $sale): Response
     {
         return Inertia::render('sales/show', [
-            'sale' => SaleData::from($sale->load('branch:id,name', 'customer:id,name', 'user:id,name', 'items.product:id,name,sku')),
+            'sale' => SaleData::from($sale->load('branch:id,name', 'customer:id,name', 'user:id,name', 'items.product:id,name,sku', 'payments')),
         ]);
     }
 
     public function edit(Sale $sale): Response
     {
         return Inertia::render('sales/edit', [
-            'sale' => SaleData::from($sale->load('items.product:id,name,sku')),
+            'sale' => SaleData::from($sale->load('items.product:id,name,sku', 'payments')),
             'statuses' => EnumOptionData::fromCases(SaleStatus::cases()),
+            'paymentMethods' => EnumOptionData::fromCases(PaymentMethod::cases()),
         ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Actions\Sales;
 
 use App\Actions\Inventory\ProcessSaleStockOutAction;
+use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Models\Sales\Sale;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,7 @@ class CreateSaleAction
      *     tax?: float,
      *     notes?: string|null,
      *     items: array<array{product_id: int, quantity: float, unit_price: float, discount?: float}>,
+     *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
      * } $data
      */
     public function handle(array $data): Sale
@@ -67,6 +69,23 @@ class CreateSaleAction
                 ]);
             }
 
+            foreach ($data['payments'] ?? [] as $payment) {
+                $isCash = $payment['payment_method'] === PaymentMethod::Cash->value;
+                $amountTendered = $isCash && isset($payment['amount_tendered']) && $payment['amount_tendered'] !== ''
+                    ? $payment['amount_tendered']
+                    : null;
+                $reference = isset($payment['reference']) && trim((string) $payment['reference']) !== ''
+                    ? trim((string) $payment['reference'])
+                    : null;
+
+                $sale->payments()->create([
+                    'payment_method' => $payment['payment_method'],
+                    'amount' => $payment['amount'],
+                    'amount_tendered' => $amountTendered,
+                    'reference' => $reference,
+                ]);
+            }
+
             if ($sale->status === SaleStatus::Completed) {
                 $this->processStockOut->handle($sale);
             }
@@ -85,6 +104,7 @@ class CreateSaleAction
      *     tax?: float,
      *     notes?: string|null,
      *     items: array<array{product_id: int, quantity: float, unit_price: float, discount?: float}>,
+     *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
      * } $data
      */
     public function __invoke(array $data): Sale
