@@ -57,7 +57,7 @@ test('index lists purchases and filters by status, branch, supplier, and search'
         'status' => PurchaseStatus::Ordered->value,
         'branch_id' => $branchA->id,
         'supplier_id' => $supplierA->id,
-        'search' => '00009999',
+        'search' => 'fc-a-0001-00009999',
     ]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page

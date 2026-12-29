@@ -125,7 +125,7 @@ test('search returns active matching customers by name, email, or phone with lim
         ->assertJsonCount(1)
         ->assertJsonPath('0.name', 'Juan Pérez');
 
-    $this->getJson(route('customers.search', ['q' => 'Cliente Frecuente']))
+    $this->getJson(route('customers.search', ['q' => 'cliente frecuente']))
         ->assertOk()
         ->assertJsonCount(20);
 

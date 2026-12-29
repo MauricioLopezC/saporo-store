@@ -38,9 +38,9 @@ class ProductController extends Controller
         $paginator = Product::query()
             ->with('category:id,name', 'supplier:id,name')
             ->when($search !== '', fn ($q) => $q->where(
-                fn ($q) => $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhere('barcode', 'like', "%{$search}%")
+                fn ($q) => $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('sku', "%{$search}%")
+                    ->orWhereLike('barcode', "%{$search}%")
             ))
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->integer('category_id')))
             ->when($request->filled('supplier_id'), fn ($q) => $q->where('supplier_id', $request->integer('supplier_id')))

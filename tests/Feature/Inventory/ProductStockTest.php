@@ -49,7 +49,7 @@ test('index filters by product sku', function () {
     ProductStock::factory()->create(['product_id' => $product->id]);
     ProductStock::factory()->count(2)->create();
 
-    $this->get(route('product-stock.index', ['search' => 'PROD-001']))
+    $this->get(route('product-stock.index', ['search' => 'prod-001']))
         ->assertOk()
         ->assertInertia(
             fn ($page) => $page
@@ -163,7 +163,7 @@ test('store persists location and index filters by location', function () {
 
     ProductStock::factory()->create(['location' => 'Depósito Sur']);
 
-    $this->get(route('product-stock.index', ['search' => 'Góndola 4']))
+    $this->get(route('product-stock.index', ['search' => 'góndola 4']))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->has('stocks.data', 1)
