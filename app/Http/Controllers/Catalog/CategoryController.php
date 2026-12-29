@@ -11,6 +11,7 @@ use App\Http\Requests\Catalog\StoreCategoryRequest;
 use App\Http\Requests\Catalog\UpdateCategoryRequest;
 use App\Models\Catalog\Category;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -19,6 +20,8 @@ class CategoryController extends Controller
 {
     public function index(): Response
     {
+        Gate::authorize('viewAny', Category::class);
+
         $paginator = Category::query()
             ->withCount('products')
             ->orderBy('name')
@@ -32,11 +35,15 @@ class CategoryController extends Controller
 
     public function create(): Response
     {
+        Gate::authorize('create', Category::class);
+
         return Inertia::render('categories/create');
     }
 
     public function store(StoreCategoryRequest $request, CreateCategoryAction $createCategory): RedirectResponse
     {
+        Gate::authorize('create', Category::class);
+
         $createCategory->handle($request->validated());
 
         return to_route('categories.index')
@@ -45,6 +52,8 @@ class CategoryController extends Controller
 
     public function edit(Category $category): Response
     {
+        Gate::authorize('update', $category);
+
         return Inertia::render('categories/edit', [
             'category' => CategoryData::from($category),
         ]);
@@ -52,6 +61,8 @@ class CategoryController extends Controller
 
     public function update(UpdateCategoryRequest $request, Category $category, UpdateCategoryAction $updateCategory): RedirectResponse
     {
+        Gate::authorize('update', $category);
+
         $updateCategory->handle($category, $request->validated());
 
         return to_route('categories.index')
@@ -60,6 +71,8 @@ class CategoryController extends Controller
 
     public function destroy(Category $category, DeleteCategoryAction $deleteCategory): RedirectResponse
     {
+        Gate::authorize('delete', $category);
+
         $deleteCategory->handle($category);
 
         return to_route('categories.index')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Branches;
 
+use App\Models\Branches\Branch;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -11,7 +12,7 @@ class StoreBranchRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Branch::class) ?? false;
     }
 
     protected function prepareForValidation(): void

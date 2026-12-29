@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Suppliers;
 
+use App\Models\Suppliers\Supplier;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -9,7 +10,7 @@ class StoreSupplierRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', Supplier::class) ?? false;
     }
 
     /**

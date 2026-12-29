@@ -23,6 +23,7 @@ use App\Models\Purchases\Purchase;
 use App\Models\Suppliers\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -31,6 +32,8 @@ class PurchaseController extends Controller
 {
     public function index(Request $request, GetLowStockReplenishmentGroupsAction $getLowStockGroups): Response
     {
+        Gate::authorize('viewAny', Purchase::class);
+
         $search = trim((string) $request->input('search', ''));
 
         $paginator = Purchase::query()
@@ -62,6 +65,8 @@ class PurchaseController extends Controller
 
     public function create(Request $request, GetLowStockReplenishmentGroupsAction $getLowStockGroups): Response
     {
+        Gate::authorize('create', Purchase::class);
+
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $suppliers = Supplier::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
@@ -135,6 +140,8 @@ class PurchaseController extends Controller
 
     public function store(StorePurchaseRequest $request, CreatePurchaseAction $createPurchase): RedirectResponse
     {
+        Gate::authorize('create', Purchase::class);
+
         $purchase = $createPurchase->handle($request->validated());
 
         return to_route('purchases.show', $purchase)
@@ -143,6 +150,8 @@ class PurchaseController extends Controller
 
     public function show(Purchase $purchase): Response
     {
+        Gate::authorize('view', $purchase);
+
         $purchase->load('branch:id,name', 'supplier:id,name', 'user:id,name', 'items.product:id,name,sku');
 
         return Inertia::render('purchases/show', [
@@ -152,6 +161,8 @@ class PurchaseController extends Controller
 
     public function edit(Purchase $purchase): Response|RedirectResponse
     {
+        Gate::authorize('update', $purchase);
+
         if (! $purchase->status->isEditable()) {
             return to_route('purchases.show', $purchase)
                 ->with('error', 'No se puede editar una compra recibida o cancelada.');
@@ -177,6 +188,8 @@ class PurchaseController extends Controller
 
     public function update(UpdatePurchaseRequest $request, Purchase $purchase, UpdatePurchaseAction $updatePurchase): RedirectResponse
     {
+        Gate::authorize('update', $purchase);
+
         $updatePurchase->handle($purchase, $request->validated());
 
         return to_route('purchases.show', $purchase)
@@ -185,6 +198,8 @@ class PurchaseController extends Controller
 
     public function order(Purchase $purchase, MarkPurchaseAsOrderedAction $markAsOrdered): RedirectResponse
     {
+        Gate::authorize('order', $purchase);
+
         $markAsOrdered->handle($purchase);
 
         return to_route('purchases.show', $purchase)
@@ -193,6 +208,8 @@ class PurchaseController extends Controller
 
     public function receive(ReceivePurchaseRequest $request, Purchase $purchase, ReceivePurchaseAction $receivePurchase): RedirectResponse
     {
+        Gate::authorize('receive', $purchase);
+
         $receivePurchase->handle($purchase, $request->validated());
 
         return to_route('purchases.show', $purchase)
@@ -201,6 +218,8 @@ class PurchaseController extends Controller
 
     public function destroy(Purchase $purchase, DeletePurchaseAction $deletePurchase): RedirectResponse
     {
+        Gate::authorize('delete', $purchase);
+
         $purchaseNumber = $purchase->purchase_number;
         $deletePurchase->handle($purchase);
 

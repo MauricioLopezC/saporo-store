@@ -25,7 +25,10 @@ export default function SalesIndex({
     filters: { status?: string; branch_id?: string };
     statuses: App.Data.Shared.EnumOptionData[];
 }) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
+    const canCancelOrDeleteCompletedSales = Boolean(
+        auth.can?.cancelOrDeleteCompletedSales,
+    );
 
     function handleFilter(key: string, value: string) {
         router.get(
@@ -224,19 +227,22 @@ export default function SalesIndex({
                                                     </span>
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-destructive hover:text-destructive"
-                                                onClick={() =>
-                                                    handleDelete(sale)
-                                                }
-                                            >
-                                                <TrashIcon />
-                                                <span className="sr-only">
-                                                    Eliminar
-                                                </span>
-                                            </Button>
+                                            {(sale.status === 'PENDING' ||
+                                                canCancelOrDeleteCompletedSales) && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-destructive hover:text-destructive"
+                                                    onClick={() =>
+                                                        handleDelete(sale)
+                                                    }
+                                                >
+                                                    <TrashIcon />
+                                                    <span className="sr-only">
+                                                        Eliminar
+                                                    </span>
+                                                </Button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

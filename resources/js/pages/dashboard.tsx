@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
     Package,
@@ -64,6 +64,8 @@ export default function Dashboard({
     ultimas_ventas,
     alertas_stock,
 }: App.Data.Dashboard.DashboardMetricsData) {
+    const { auth } = usePage().props;
+    const canManagePurchases = Boolean(auth.can?.managePurchases);
     const totalCategoria = ventas_por_categoria.reduce(
         (sum, c) => sum + c.total,
         0,
@@ -495,16 +497,21 @@ export default function Dashboard({
                                 Alertas de stock bajo
                             </CardTitle>
                             <div className="flex items-center gap-3">
-                                {alertas_stock.length > 0 && (
-                                    <Link
-                                        href={PurchaseController.create.url({
-                                            query: { from_low_stock: '1' },
-                                        })}
-                                        className="text-xs font-medium text-primary underline underline-offset-2"
-                                    >
-                                        Reponer con compra
-                                    </Link>
-                                )}
+                                {canManagePurchases &&
+                                    alertas_stock.length > 0 && (
+                                        <Link
+                                            href={PurchaseController.create.url(
+                                                {
+                                                    query: {
+                                                        from_low_stock: '1',
+                                                    },
+                                                },
+                                            )}
+                                            className="text-xs font-medium text-primary underline underline-offset-2"
+                                        >
+                                            Reponer con compra
+                                        </Link>
+                                    )}
                                 <Link
                                     href={stockMovementsIndex.url()}
                                     className="text-xs text-muted-foreground underline underline-offset-2"
@@ -566,30 +573,32 @@ export default function Dashboard({
                                                                 Crítico
                                                             </Badge>
                                                         )}
-                                                        <Link
-                                                            href={PurchaseController.create.url(
-                                                                {
-                                                                    query: {
-                                                                        from_low_stock:
-                                                                            '1',
-                                                                        branch_id:
-                                                                            alerta.branch_id,
-                                                                        ...(alerta.supplier_id
-                                                                            ? {
-                                                                                  supplier_id:
-                                                                                      alerta.supplier_id,
-                                                                              }
-                                                                            : {
-                                                                                  product_id:
-                                                                                      alerta.product_id,
-                                                                              }),
+                                                        {canManagePurchases && (
+                                                            <Link
+                                                                href={PurchaseController.create.url(
+                                                                    {
+                                                                        query: {
+                                                                            from_low_stock:
+                                                                                '1',
+                                                                            branch_id:
+                                                                                alerta.branch_id,
+                                                                            ...(alerta.supplier_id
+                                                                                ? {
+                                                                                      supplier_id:
+                                                                                          alerta.supplier_id,
+                                                                                  }
+                                                                                : {
+                                                                                      product_id:
+                                                                                          alerta.product_id,
+                                                                                  }),
+                                                                        },
                                                                     },
-                                                                },
-                                                            )}
-                                                            className="text-xs font-medium text-primary hover:underline"
-                                                        >
-                                                            Reponer
-                                                        </Link>
+                                                                )}
+                                                                className="text-xs font-medium text-primary hover:underline"
+                                                            >
+                                                                Reponer
+                                                            </Link>
+                                                        )}
                                                     </div>
                                                 </td>
                                             </tr>

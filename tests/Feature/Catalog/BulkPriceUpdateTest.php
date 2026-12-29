@@ -9,7 +9,7 @@ use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
 
 beforeEach(function () {
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->admin()->create();
     $this->actingAs($this->user);
 });
 

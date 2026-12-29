@@ -15,6 +15,7 @@ use App\Models\Catalog\Product;
 use App\Models\Inventory\StockMovement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -23,6 +24,8 @@ class StockMovementController extends Controller
 {
     public function index(Request $request): Response
     {
+        Gate::authorize('viewAny', StockMovement::class);
+
         $paginator = StockMovement::query()
             ->with('product:id,name,sku', 'branch:id,name', 'user:id,name')
             ->when($request->type, fn ($q) => $q->where('type', $request->type))
@@ -45,6 +48,8 @@ class StockMovementController extends Controller
 
     public function create(Request $request): Response
     {
+        Gate::authorize('create', StockMovement::class);
+
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $userDefaultBranchId = $request->user()?->default_branch_id;
         $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
@@ -66,6 +71,8 @@ class StockMovementController extends Controller
 
     public function store(StoreStockMovementRequest $request, ApplyStockMovementAction $applyStockMovement): RedirectResponse
     {
+        Gate::authorize('create', StockMovement::class);
+
         $applyStockMovement->handle($request->validated());
 
         return to_route('stock-movements.index')

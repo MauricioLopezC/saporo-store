@@ -64,7 +64,8 @@ export default function CashRegistersIndex({
     manualMovementTypes: App.Data.Shared.EnumOptionData[];
     paymentMethods: App.Data.Shared.EnumOptionData[];
 }) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
+    const canCloseCashRegister = Boolean(auth.can?.closeCashRegister);
     const [movementModalOpen, setMovementModalOpen] = useState(false);
     const [closeModalOpen, setCloseModalOpen] = useState(false);
 
@@ -183,18 +184,20 @@ export default function CashRegistersIndex({
                                     <PlusIcon />
                                     Movimiento manual
                                 </Button>
-                                <Button
-                                    onClick={() => {
-                                        closeForm.setData(
-                                            'actual_closing_amount',
-                                            expectedCash,
-                                        );
-                                        setCloseModalOpen(true);
-                                    }}
-                                >
-                                    <LockIcon />
-                                    Cerrar caja
-                                </Button>
+                                {canCloseCashRegister && (
+                                    <Button
+                                        onClick={() => {
+                                            closeForm.setData(
+                                                'actual_closing_amount',
+                                                expectedCash,
+                                            );
+                                            setCloseModalOpen(true);
+                                        }}
+                                    >
+                                        <LockIcon />
+                                        Cerrar caja
+                                    </Button>
+                                )}
                             </>
                         )}
                     </div>
@@ -767,7 +770,8 @@ export default function CashRegistersIndex({
             </Dialog>
 
             {/* Modal de cierre y arqueo */}
-            <Dialog open={closeModalOpen} onOpenChange={setCloseModalOpen}>
+            {canCloseCashRegister && (
+                <Dialog open={closeModalOpen} onOpenChange={setCloseModalOpen}>
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Cierre y arqueo de caja</DialogTitle>
@@ -869,6 +873,7 @@ export default function CashRegistersIndex({
                     </form>
                 </DialogContent>
             </Dialog>
+            )}
         </>
     );
 }

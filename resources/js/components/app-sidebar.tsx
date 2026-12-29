@@ -43,7 +43,8 @@ import type { NavItem } from '@/types';
 const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
-    const { lowStockCount } = usePage().props;
+    const { auth, lowStockCount } = usePage().props;
+    const can = auth.can;
 
     const mainNavItems: NavItem[] = [
         {
@@ -76,16 +77,24 @@ export function AppSidebar() {
             href: cashRegistersIndex.url(),
             icon: Wallet,
         },
-        {
-            title: 'Proveedores',
-            href: suppliersIndex.url(),
-            icon: Truck,
-        },
-        {
-            title: 'Compras',
-            href: purchasesIndex.url(),
-            icon: ClipboardList,
-        },
+        ...(can?.manageSuppliers
+            ? [
+                  {
+                      title: 'Proveedores',
+                      href: suppliersIndex.url(),
+                      icon: Truck,
+                  },
+              ]
+            : []),
+        ...(can?.managePurchases
+            ? [
+                  {
+                      title: 'Compras',
+                      href: purchasesIndex.url(),
+                      icon: ClipboardList,
+                  },
+              ]
+            : []),
         {
             title: 'Inventario',
             href: productStockIndex.url(),
@@ -97,16 +106,24 @@ export function AppSidebar() {
             href: stockMovementsIndex.url(),
             icon: TrendingUp,
         },
-        {
-            title: 'Sucursales',
-            href: branchesIndex.url(),
-            icon: Building2,
-        },
-        {
-            title: 'Usuarios',
-            href: usersIndex.url(),
-            icon: ShieldCheck,
-        },
+        ...(can?.manageBranches
+            ? [
+                  {
+                      title: 'Sucursales',
+                      href: branchesIndex.url(),
+                      icon: Building2,
+                  },
+              ]
+            : []),
+        ...(can?.manageUsers
+            ? [
+                  {
+                      title: 'Usuarios',
+                      href: usersIndex.url(),
+                      icon: ShieldCheck,
+                  },
+              ]
+            : []),
     ];
 
     return (

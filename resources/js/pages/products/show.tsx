@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeftIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import ProductController, {
     index as productsIndex,
@@ -13,6 +13,9 @@ export default function ProductsShow({
     product: App.Data.Catalog.ProductData;
     priceChanges?: App.Data.Catalog.PriceChangeData[];
 }) {
+    const { auth } = usePage().props;
+    const canManageProducts = Boolean(auth.can?.manageProducts);
+    const canViewProductCost = Boolean(auth.can?.viewProductCost);
     function handleDelete() {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
             router.delete(ProductController.destroy.url(product));
@@ -53,18 +56,25 @@ export default function ProductsShow({
                         </div>
                     </div>
 
-                    <div className="flex gap-2">
-                        <Button variant="outline" asChild>
-                            <Link href={ProductController.edit.url(product)}>
-                                <PencilIcon />
-                                Editar
-                            </Link>
-                        </Button>
-                        <Button variant="destructive" onClick={handleDelete}>
-                            <TrashIcon />
-                            Eliminar
-                        </Button>
-                    </div>
+                    {canManageProducts && (
+                        <div className="flex gap-2">
+                            <Button variant="outline" asChild>
+                                <Link
+                                    href={ProductController.edit.url(product)}
+                                >
+                                    <PencilIcon />
+                                    Editar
+                                </Link>
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                onClick={handleDelete}
+                            >
+                                <TrashIcon />
+                                Eliminar
+                            </Button>
+                        </div>
+                    )}
                 </div>
 
                 <div className="grid max-w-2xl gap-6 md:grid-cols-2">
@@ -97,19 +107,23 @@ export default function ProductsShow({
                             label="Precio de venta"
                             value={`$${Number(product.price).toFixed(2)}`}
                         />
-                        <Row
-                            label="Costo"
-                            value={
-                                product.cost
-                                    ? `$${Number(product.cost).toFixed(2)}`
-                                    : '—'
-                            }
-                        />
-                        {product.cost && (
-                            <Row
-                                label="Margen"
-                                value={`${(((Number(product.price) - Number(product.cost)) / Number(product.cost)) * 100).toFixed(1)}%`}
-                            />
+                        {canViewProductCost && (
+                            <>
+                                <Row
+                                    label="Costo"
+                                    value={
+                                        product.cost
+                                            ? `$${Number(product.cost).toFixed(2)}`
+                                            : '—'
+                                    }
+                                />
+                                {product.cost && (
+                                    <Row
+                                        label="Margen"
+                                        value={`${(((Number(product.price) - Number(product.cost)) / Number(product.cost)) * 100).toFixed(1)}%`}
+                                    />
+                                )}
+                            </>
                         )}
                         <Row
                             label="Registrado el"
@@ -143,9 +157,11 @@ export default function ProductsShow({
                                     <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
                                         Precio
                                     </th>
-                                    <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
-                                        Costo
-                                    </th>
+                                    {canViewProductCost && (
+                                        <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
+                                            Costo
+                                        </th>
+                                    )}
                                     <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
                                         Porcentaje
                                     </th>
@@ -158,7 +174,7 @@ export default function ProductsShow({
                                 {priceChanges.length === 0 && (
                                     <tr>
                                         <td
-                                            colSpan={6}
+                                            colSpan={canViewProductCost ? 6 : 5}
                                             className="px-4 py-8 text-center text-muted-foreground"
                                         >
                                             Sin cambios de precio registrados.
@@ -203,32 +219,35 @@ export default function ProductsShow({
                                                 ).toFixed(2)}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
-                                            {change.previous_cost !== null ||
-                                            change.new_cost !== null ? (
-                                                <>
+                                        {canViewProductCost && (
+                                            <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
+                                                {change.previous_cost !==
+                                                    null ||
+                                                change.new_cost !== null ? (
+                                                    <>
+                                                        <span className="text-muted-foreground">
+                                                            {change.previous_cost !==
+                                                            null
+                                                                ? `$${Number(change.previous_cost).toFixed(2)}`
+                                                                : '—'}
+                                                        </span>
+                                                        <span className="mx-1.5 text-muted-foreground">
+                                                            →
+                                                        </span>
+                                                        <span className="font-medium">
+                                                            {change.new_cost !==
+                                                            null
+                                                                ? `$${Number(change.new_cost).toFixed(2)}`
+                                                                : '—'}
+                                                        </span>
+                                                    </>
+                                                ) : (
                                                     <span className="text-muted-foreground">
-                                                        {change.previous_cost !==
-                                                        null
-                                                            ? `$${Number(change.previous_cost).toFixed(2)}`
-                                                            : '—'}
+                                                        —
                                                     </span>
-                                                    <span className="mx-1.5 text-muted-foreground">
-                                                        →
-                                                    </span>
-                                                    <span className="font-medium">
-                                                        {change.new_cost !==
-                                                        null
-                                                            ? `$${Number(change.new_cost).toFixed(2)}`
-                                                            : '—'}
-                                                    </span>
-                                                </>
-                                            ) : (
-                                                <span className="text-muted-foreground">
-                                                    —
-                                                </span>
-                                            )}
-                                        </td>
+                                                )}
+                                            </td>
+                                        )}
                                         <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
                                             {change.percentage !== null ? (
                                                 <Badge

@@ -35,7 +35,9 @@ export default function ProductsIndex({
         is_active?: string;
     };
 }) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
+    const canManageProducts = Boolean(auth.can?.manageProducts);
+    const canBulkUpdatePrices = Boolean(auth.can?.bulkUpdatePrices);
     const [search, setSearch] = useState(filters.search ?? '');
     const [prevFilterSearch, setPrevFilterSearch] = useState(filters.search);
     const isFirstRender = useRef(true);
@@ -115,20 +117,26 @@ export default function ProductsIndex({
                             {products.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" asChild>
-                            <Link href={bulkPricesIndex.url()}>
-                                <PercentIcon />
-                                Actualizar precios
-                            </Link>
-                        </Button>
-                        <Button asChild>
-                            <Link href={ProductController.create.url()}>
-                                <PlusIcon />
-                                Nuevo producto
-                            </Link>
-                        </Button>
-                    </div>
+                    {(canBulkUpdatePrices || canManageProducts) && (
+                        <div className="flex items-center gap-2">
+                            {canBulkUpdatePrices && (
+                                <Button variant="outline" asChild>
+                                    <Link href={bulkPricesIndex.url()}>
+                                        <PercentIcon />
+                                        Actualizar precios
+                                    </Link>
+                                </Button>
+                            )}
+                            {canManageProducts && (
+                                <Button asChild>
+                                    <Link href={ProductController.create.url()}>
+                                        <PlusIcon />
+                                        Nuevo producto
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -298,35 +306,39 @@ export default function ProductsIndex({
                                                     </span>
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={ProductController.edit.url(
-                                                        product,
-                                                    )}
-                                                >
-                                                    <PencilIcon />
-                                                    <span className="sr-only">
-                                                        Editar
-                                                    </span>
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-destructive hover:text-destructive"
-                                                onClick={() =>
-                                                    handleDelete(product)
-                                                }
-                                            >
-                                                <TrashIcon />
-                                                <span className="sr-only">
-                                                    Eliminar
-                                                </span>
-                                            </Button>
+                                            {canManageProducts && (
+                                                <>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        asChild
+                                                    >
+                                                        <Link
+                                                            href={ProductController.edit.url(
+                                                                product,
+                                                            )}
+                                                        >
+                                                            <PencilIcon />
+                                                            <span className="sr-only">
+                                                                Editar
+                                                            </span>
+                                                        </Link>
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            handleDelete(product)
+                                                        }
+                                                    >
+                                                        <TrashIcon />
+                                                        <span className="sr-only">
+                                                            Eliminar
+                                                        </span>
+                                                    </Button>
+                                                </>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

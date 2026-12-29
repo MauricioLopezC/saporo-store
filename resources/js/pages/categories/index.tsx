@@ -14,7 +14,8 @@ export default function CategoriesIndex({
         App.Data.Catalog.CategoryData
     >;
 }) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
+    const canManageCategories = Boolean(auth.can?.manageCategories);
 
     function handleDelete(category: App.Data.Catalog.CategoryData) {
         if ((category.products_count ?? 0) > 0) {
@@ -45,12 +46,14 @@ export default function CategoriesIndex({
                             {categories.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href={CategoryController.create.url()}>
-                            <PlusIcon />
-                            Nueva categoría
-                        </Link>
-                    </Button>
+                    {canManageCategories && (
+                        <Button asChild>
+                            <Link href={CategoryController.create.url()}>
+                                <PlusIcon />
+                                Nueva categoría
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 {flash.success && (
@@ -75,16 +78,18 @@ export default function CategoriesIndex({
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Estado
                                 </th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                                    Acciones
-                                </th>
+                                {canManageCategories && (
+                                    <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                        Acciones
+                                    </th>
+                                )}
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {categories.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={canManageCategories ? 5 : 4}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         No hay categorías registradas.
@@ -120,39 +125,41 @@ export default function CategoriesIndex({
                                                 : 'Inactiva'}
                                         </Badge>
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <div className="flex items-center justify-end gap-2">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={CategoryController.edit.url(
-                                                        category,
-                                                    )}
+                                    {canManageCategories && (
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center justify-end gap-2">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    asChild
                                                 >
-                                                    <PencilIcon />
+                                                    <Link
+                                                        href={CategoryController.edit.url(
+                                                            category,
+                                                        )}
+                                                    >
+                                                        <PencilIcon />
+                                                        <span className="sr-only">
+                                                            Editar
+                                                        </span>
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-destructive hover:text-destructive"
+                                                    onClick={() =>
+                                                        handleDelete(category)
+                                                    }
+                                                >
+                                                    <TrashIcon />
                                                     <span className="sr-only">
-                                                        Editar
+                                                        Eliminar
                                                     </span>
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-destructive hover:text-destructive"
-                                                onClick={() =>
-                                                    handleDelete(category)
-                                                }
-                                            >
-                                                <TrashIcon />
-                                                <span className="sr-only">
-                                                    Eliminar
-                                                </span>
-                                            </Button>
-                                        </div>
-                                    </td>
+                                                </Button>
+                                            </div>
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>

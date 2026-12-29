@@ -40,7 +40,8 @@ export default function StockMovementsIndex({
         date_to?: string;
     };
 }) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
+    const canCreateStockMovements = Boolean(auth.can?.createStockMovements);
 
     function handleFilter(key: string, value: string) {
         router.get(
@@ -66,12 +67,14 @@ export default function StockMovementsIndex({
                             {movements.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href={StockMovementController.create.url()}>
-                            <PlusIcon />
-                            Nuevo movimiento
-                        </Link>
-                    </Button>
+                    {canCreateStockMovements && (
+                        <Button asChild>
+                            <Link href={StockMovementController.create.url()}>
+                                <PlusIcon />
+                                Nuevo movimiento
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
                 <div className="flex flex-wrap gap-3">

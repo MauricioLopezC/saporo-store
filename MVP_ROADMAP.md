@@ -23,8 +23,8 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
   - [x] Parte 1B: Caja diaria (apertura, movimientos automáticos/manuales y cierre con arqueo)
 - [x] **Bloque #2 — Operación rápida de mostrador (POS)**
 - [x] **Bloque #3 — Compras a proveedores (`Purchases`)**
-- [ ] **Bloque #4 — Actualización masiva de precios e historial** *(siguiente)*
-- [ ] **Bloque #5 — Permisos reales por rol (`Admin` vs `Employee`)**
+- [x] **Bloque #4 — Actualización masiva de precios e historial**
+- [x] **Bloque #5 — Permisos reales por rol (`Admin` vs `Employee`)**
 
 ---
 
@@ -105,10 +105,10 @@ Nuevo dominio `CashRegister` (`app/Models/CashRegister`, `app/Actions/CashRegist
 
 **Rama sugerida:** `feat/bulk-price-updates`
 
-- [ ] **Historial de precios**: tabla `price_changes` (o `product_price_histories`) registrando `product_id`, `user_id`, `previous_price`, `new_price`, `previous_cost`, `new_cost`, `percentage`, `reason`, `batch_id`, `created_at`.
-- [ ] **Actualización masiva**: filtrar productos por proveedor, categoría o selección manual; aplicar aumento/descuento porcentual sobre `price` y/o `cost` con opción de redondeo (ej. a múltiplos de 10 o 100).
-- [ ] **Vista previa antes de confirmar**: mostrar tabla con precio actual, precio nuevo y diferencia antes de ejecutar la actualización atómica.
-- [ ] **UI y Tests**: pantalla dedicada en Catálogo + historial consultable en `products/show.tsx`.
+- [x] **Historial de precios**: tabla `price_changes` (o `product_price_histories`) registrando `product_id`, `user_id`, `previous_price`, `new_price`, `previous_cost`, `new_cost`, `percentage`, `reason`, `batch_id`, `created_at`.
+- [x] **Actualización masiva**: filtrar productos por proveedor, categoría o selección manual; aplicar aumento/descuento porcentual sobre `price` y/o `cost` con opción de redondeo (ej. a múltiplos de 10 o 100).
+- [x] **Vista previa antes de confirmar**: mostrar tabla con precio actual, precio nuevo y diferencia antes de ejecutar la actualización atómica.
+- [x] **UI y Tests**: pantalla dedicada en Catálogo + historial consultable en `products/show.tsx`.
 
 ---
 
@@ -116,13 +116,13 @@ Nuevo dominio `CashRegister` (`app/Models/CashRegister`, `app/Actions/CashRegist
 
 **Rama sugerida:** `feat/role-permissions`
 
-- [ ] **Policies completas por dominio** (extendiendo el patrón de `UserPolicy`):
+- [x] **Policies completas por dominio** (extendiendo el patrón de `UserPolicy`):
   - `SalePolicy`: solo `Admin` puede anular/eliminar ventas completadas o editar ventas cerradas.
   - `ProductPolicy` / `ProductData`: ocultar `cost` y márgenes a `Employee`; restringir creación/eliminación/actualización masiva de precios a `Admin`.
   - `StockMovementPolicy` / `ProductStockPolicy`: restringir ajustes manuales de stock y configuración de mínimos a `Admin` (o permisos específicos).
   - `BranchPolicy`, `SupplierPolicy`, `CategoryPolicy`, `PurchasePolicy`, `CashRegisterPolicy`: restringir administración estructural y cierre/auditoría sensible según rol.
-- [ ] **UI coherente con permisos**: exponer permisos/capacidades del usuario autenticado vía `HandleInertiaRequests` para ocultar botones, columnas de costo y secciones de navegación no autorizadas (siempre respaldado por autorización en backend).
-- [ ] **Tests de autorización (Pest)**: verificar `403 Forbidden` para `Employee` en cada endpoint restringido y acceso correcto para `Admin`.
+- [x] **UI coherente con permisos**: exponer permisos/capacidades del usuario autenticado vía `HandleInertiaRequests` para ocultar botones, columnas de costo y secciones de navegación no autorizadas (siempre respaldado por autorización en backend).
+- [x] **Tests de autorización (Pest)**: verificar `403 Forbidden` para `Employee` en cada endpoint restringido y acceso correcto para `Admin`.
 
 ---
 

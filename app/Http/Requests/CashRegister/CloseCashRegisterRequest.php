@@ -9,7 +9,7 @@ class CloseCashRegisterRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('close', $this->route('cashRegister')) ?? false;
     }
 
     /**

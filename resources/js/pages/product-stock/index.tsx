@@ -27,7 +27,9 @@ export default function ProductStockIndex({
     filters: { search?: string; branch_id?: string; low_stock?: string };
     lowStockGroups?: App.Data.Purchases.LowStockSupplierGroupData[];
 }) {
-    const { flash } = usePage().props;
+    const { auth, flash } = usePage().props;
+    const canManageProductStock = Boolean(auth.can?.manageProductStock);
+    const canManagePurchases = Boolean(auth.can?.managePurchases);
     const [search, setSearch] = useState(filters.search ?? '');
     const [prevFilterSearch, setPrevFilterSearch] = useState(filters.search);
     const isFirstRender = useRef(true);
@@ -120,12 +122,14 @@ export default function ProductStockIndex({
                         >
                             Stock bajo
                         </Button>
-                        <Button asChild>
-                            <Link href={ProductStockController.create.url()}>
-                                <PlusIcon />
-                                Nuevo stock
-                            </Link>
-                        </Button>
+                        {canManageProductStock && (
+                            <Button asChild>
+                                <Link href={ProductStockController.create.url()}>
+                                    <PlusIcon />
+                                    Nuevo stock
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
 
@@ -135,7 +139,7 @@ export default function ProductStockIndex({
                     </div>
                 )}
 
-                {lowStockGroups.length > 0 && (
+                {canManagePurchases && lowStockGroups.length > 0 && (
                     <div className="rounded-md border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-800/40 dark:bg-amber-950/20">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 text-sm font-medium text-amber-900 dark:text-amber-200">
@@ -202,16 +206,18 @@ export default function ProductStockIndex({
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Alerta
                                 </th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                                    Acciones
-                                </th>
+                                {canManageProductStock && (
+                                    <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                        Acciones
+                                    </th>
+                                )}
                             </tr>
                         </thead>
                         <tbody className="divide-y">
                             {stocks.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={8}
+                                        colSpan={canManageProductStock ? 8 : 7}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         {search
@@ -247,26 +253,28 @@ export default function ProductStockIndex({
                                             </Badge>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <div className="flex items-center justify-end gap-2">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={ProductStockController.edit.url(
-                                                        item.id,
-                                                    )}
+                                    {canManageProductStock && (
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center justify-end gap-2">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    asChild
                                                 >
-                                                    <PencilIcon />
-                                                    <span className="sr-only">
-                                                        Editar
-                                                    </span>
-                                                </Link>
-                                            </Button>
-                                        </div>
-                                    </td>
+                                                    <Link
+                                                        href={ProductStockController.edit.url(
+                                                            item.id,
+                                                        )}
+                                                    >
+                                                        <PencilIcon />
+                                                        <span className="sr-only">
+                                                            Editar
+                                                        </span>
+                                                    </Link>
+                                                </Button>
+                                            </div>
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>

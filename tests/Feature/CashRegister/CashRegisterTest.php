@@ -14,7 +14,7 @@ use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
 
 beforeEach(function () {
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->admin()->create();
     $this->actingAs($this->user);
 });
 
@@ -159,7 +159,7 @@ test('multiple employees selling in the same branch record movements in the shar
     ])->assertRedirect();
 
     // Employee 2 sells $100 in cash into the SAME branch register
-    $secondEmployee = User::factory()->create();
+    $secondEmployee = User::factory()->admin()->create();
     $this->actingAs($secondEmployee);
 
     $this->post(route('sales.store'), [

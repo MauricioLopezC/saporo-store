@@ -27,14 +27,16 @@ class PriceChangeData extends Data
 
     public static function fromModel(PriceChange $priceChange): self
     {
+        $canViewCost = ! auth()->check() || auth()->user()->isAdmin();
+
         return new self(
             id: $priceChange->id,
             product_id: $priceChange->product_id,
             user_id: $priceChange->user_id,
             previous_price: (string) $priceChange->previous_price,
             new_price: (string) $priceChange->new_price,
-            previous_cost: $priceChange->previous_cost !== null ? (string) $priceChange->previous_cost : null,
-            new_cost: $priceChange->new_cost !== null ? (string) $priceChange->new_cost : null,
+            previous_cost: $canViewCost && $priceChange->previous_cost !== null ? (string) $priceChange->previous_cost : null,
+            new_cost: $canViewCost && $priceChange->new_cost !== null ? (string) $priceChange->new_cost : null,
             percentage: $priceChange->percentage !== null ? (string) $priceChange->percentage : null,
             reason: $priceChange->reason,
             batch_id: $priceChange->batch_id,
