@@ -1,12 +1,6 @@
 import { Head, Link, useForm, useHttp } from '@inertiajs/react';
-import {
-    AlertTriangleIcon,
-    MapPinIcon,
-    PlusIcon,
-    ScanBarcodeIcon,
-    TrashIcon,
-} from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { AlertTriangleIcon, MapPinIcon, TrashIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
 import { search as searchProducts } from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import SaleController, {
@@ -25,18 +19,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 interface SaleItemForm {
-    product_id: number | '';
+    product_id: number;
     quantity: number;
     unit_price: number;
     discount: number;
 }
-
-const emptyItem = (): SaleItemForm => ({
-    product_id: '',
-    quantity: 1,
-    unit_price: 0,
-    discount: 0,
-});
 
 export default function SalesCreate({
     branches,
@@ -55,18 +42,11 @@ export default function SalesCreate({
         Record<number, App.Data.Sales.SaleProductOptionData>
     >({});
     const [isSinglePaymentAuto, setIsSinglePaymentAuto] = useState(true);
-    const [scanCode, setScanCode] = useState('');
     const [scanFeedback, setScanFeedback] = useState<{
         type: 'success' | 'error';
         message: string;
     } | null>(null);
 
-    const scannerInputRef = useRef<HTMLInputElement>(null);
-
-    const scanHttp = useHttp<
-        Record<string, never>,
-        App.Data.Sales.SaleProductOptionData[]
-    >({});
     const refreshStockHttp = useHttp<
         Record<string, never>,
         App.Data.Sales.SaleProductOptionData[]
@@ -88,7 +68,7 @@ export default function SalesCreate({
         discount: 0,
         tax: 0,
         notes: '',
-        items: [emptyItem()],
+        items: [],
         payments: [createEmptyPayment(0)],
     });
 
@@ -133,8 +113,44 @@ export default function SalesCreate({
             .catch(() => {});
     }
 
-    function addItem() {
-        setData('items', [...data.items, emptyItem()]);
+    function addOrIncrementProduct(
+        product: App.Data.Sales.SaleProductOptionData,
+    ) {
+        setSelectedProducts((prev) => ({ ...prev, [product.id]: product }));
+
+        const existingIndex = data.items.findIndex(
+            (item) => item.product_id === product.id,
+        );
+
+        if (existingIndex !== -1) {
+            const nextQty = Number(
+                (data.items[existingIndex].quantity + 1).toFixed(3),
+            );
+            const updated = data.items.map((item, i) =>
+                i === existingIndex ? { ...item, quantity: nextQty } : item,
+            );
+            setData('items', updated);
+            setScanFeedback({
+                type: 'success',
+                message: `+1 [${product.sku}] ${product.name} (cantidad: ${nextQty})`,
+            });
+
+            return;
+        }
+
+        setData('items', [
+            ...data.items,
+            {
+                product_id: product.id,
+                quantity: 1,
+                unit_price: parseFloat(product.price ?? '0'),
+                discount: 0,
+            },
+        ]);
+        setScanFeedback({
+            type: 'success',
+            message: `Agregado: [${product.sku}] ${product.name}`,
+        });
     }
 
     function removeItem(index: number) {
@@ -144,132 +160,10 @@ export default function SalesCreate({
         );
     }
 
-    function selectProduct(
-        index: number,
-        product: App.Data.Sales.SaleProductOptionData,
-    ) {
-        setSelectedProducts((prev) => ({ ...prev, [product.id]: product }));
-
-        const updated = data.items.map((item, i) => {
-            if (i !== index) {
-                return item;
-            }
-
-            return {
-                ...item,
-                product_id: product.id,
-                unit_price: parseFloat(product.price ?? '0'),
-            };
-        });
-
-        setData('items', updated);
-    }
-
-    async function handleBarcodeScan() {
-        const trimmed = scanCode.trim();
-
-        if (trimmed === '') {
-            return;
-        }
-
-        setScanFeedback(null);
-        const queryParams: Record<string, string | number> = { q: trimmed };
-
-        if (data.branch_id !== '') {
-            queryParams.branch_id = Number(data.branch_id);
-        }
-
-        scanHttp.cancel();
-
-        try {
-            const results =
-                (await scanHttp.get(
-                    searchProducts.url({ query: queryParams }),
-                )) ?? [];
-            const lower = trimmed.toLowerCase();
-
-            const matched =
-                results.find(
-                    (p) =>
-                        p.barcode !== null && p.barcode.toLowerCase() === lower,
-                ) ??
-                results.find((p) => p.sku.toLowerCase() === lower) ??
-                null;
-
-            if (!matched) {
-                setScanFeedback({
-                    type: 'error',
-                    message: `No se encontró ningún producto con código o SKU "${trimmed}".`,
-                });
-                scannerInputRef.current?.select();
-
-                return;
-            }
-
-            setSelectedProducts((prev) => ({ ...prev, [matched.id]: matched }));
-
-            const existingIndex = data.items.findIndex(
-                (item) => item.product_id === matched.id,
-            );
-
-            if (existingIndex !== -1) {
-                const nextQty = Number(
-                    (data.items[existingIndex].quantity + 1).toFixed(3),
-                );
-                const updated = data.items.map((item, i) =>
-                    i === existingIndex ? { ...item, quantity: nextQty } : item,
-                );
-                setData('items', updated);
-                setScanFeedback({
-                    type: 'success',
-                    message: `+1 [${matched.sku}] ${matched.name} (cantidad: ${nextQty})`,
-                });
-            } else if (
-                data.items.length === 1 &&
-                data.items[0].product_id === ''
-            ) {
-                setData('items', [
-                    {
-                        product_id: matched.id,
-                        quantity: 1,
-                        unit_price: parseFloat(matched.price ?? '0'),
-                        discount: 0,
-                    },
-                ]);
-                setScanFeedback({
-                    type: 'success',
-                    message: `Agregado: [${matched.sku}] ${matched.name}`,
-                });
-            } else {
-                setData('items', [
-                    ...data.items,
-                    {
-                        product_id: matched.id,
-                        quantity: 1,
-                        unit_price: parseFloat(matched.price ?? '0'),
-                        discount: 0,
-                    },
-                ]);
-                setScanFeedback({
-                    type: 'success',
-                    message: `Agregado: [${matched.sku}] ${matched.name}`,
-                });
-            }
-
-            setScanCode('');
-            scannerInputRef.current?.focus();
-        } catch {
-            setScanFeedback({
-                type: 'error',
-                message: 'No se pudo buscar el código escaneado.',
-            });
-        }
-    }
-
     function updateItem(
         index: number,
         field: keyof SaleItemForm,
-        value: number | string,
+        value: number,
     ) {
         const updated = data.items.map((item, i) => {
             if (i !== index) {
@@ -288,10 +182,8 @@ export default function SalesCreate({
 
     const quantityByProduct = data.items.reduce<Record<number, number>>(
         (acc, item) => {
-            if (item.product_id !== '') {
-                acc[item.product_id] =
-                    (acc[item.product_id] ?? 0) + (item.quantity || 0);
-            }
+            acc[item.product_id] =
+                (acc[item.product_id] ?? 0) + (item.quantity || 0);
 
             return acc;
         },
@@ -462,70 +354,39 @@ export default function SalesCreate({
                         </div>
                     </div>
 
-                    {/* Escaneo rápido */}
-                    <div className="space-y-2 rounded-md border bg-muted/30 p-3">
-                        <Label
-                            htmlFor="barcode_scanner"
-                            className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"
-                        >
-                            <ScanBarcodeIcon className="size-4" />
-                            Escaneo rápido (código de barras o SKU)
-                        </Label>
-                        <div className="flex gap-2">
-                            <Input
-                                ref={scannerInputRef}
-                                id="barcode_scanner"
-                                value={scanCode}
-                                onChange={(e) => setScanCode(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        void handleBarcodeScan();
-                                    }
-                                }}
-                                placeholder="Escanea un código de barras o escribe un SKU y presiona Enter..."
-                                autoComplete="off"
-                            />
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                disabled={
-                                    scanHttp.processing ||
-                                    scanCode.trim() === ''
-                                }
-                                onClick={() => void handleBarcodeScan()}
-                            >
-                                {scanHttp.processing
-                                    ? 'Buscando...'
-                                    : 'Agregar'}
-                            </Button>
-                        </div>
-                        {scanFeedback && (
-                            <p
-                                className={
-                                    scanFeedback.type === 'success'
-                                        ? 'text-xs text-emerald-700 dark:text-emerald-400'
-                                        : 'text-xs text-destructive'
-                                }
-                            >
-                                {scanFeedback.message}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Ítems */}
+                    {/* Buscador / escáner unificado */}
                     <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                            <Label>Ítems *</Label>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={addItem}
-                            >
-                                <PlusIcon />
-                                Agregar ítem
-                            </Button>
+                        <div className="space-y-2">
+                            <Label htmlFor="product_pos_search">
+                                Agregar productos *
+                            </Label>
+                            <ProductSearchSelect
+                                branchId={data.branch_id}
+                                onSelect={addOrIncrementProduct}
+                                onNotFound={(term) =>
+                                    setScanFeedback({
+                                        type: 'error',
+                                        message: `No se encontró ningún producto para "${term}".`,
+                                    })
+                                }
+                            />
+                            {scanFeedback ? (
+                                <p
+                                    className={
+                                        scanFeedback.type === 'success'
+                                            ? 'text-xs text-emerald-700 dark:text-emerald-400'
+                                            : 'text-xs text-destructive'
+                                    }
+                                >
+                                    {scanFeedback.message}
+                                </p>
+                            ) : (
+                                <p className="text-xs text-muted-foreground">
+                                    Escanea con lector de código de barras
+                                    (Enter suma +1 automáticamente) o busca por
+                                    nombre / SKU.
+                                </p>
+                            )}
                         </div>
 
                         {(errors as any).items && (
@@ -557,19 +418,26 @@ export default function SalesCreate({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
+                                    {data.items.length === 0 && (
+                                        <tr>
+                                            <td
+                                                colSpan={6}
+                                                className="px-4 py-8 text-center text-muted-foreground"
+                                            >
+                                                Todavía no hay productos en esta
+                                                venta. Escanea un código o busca
+                                                un producto arriba.
+                                            </td>
+                                        </tr>
+                                    )}
                                     {data.items.map((item, index) => {
                                         const selectedProduct =
-                                            item.product_id !== ''
-                                                ? (selectedProducts[
-                                                      item.product_id
-                                                  ] ?? null)
-                                                : null;
+                                            selectedProducts[item.product_id] ??
+                                            null;
                                         const totalRequested =
-                                            item.product_id !== ''
-                                                ? (quantityByProduct[
-                                                      item.product_id
-                                                  ] ?? 0)
-                                                : 0;
+                                            quantityByProduct[
+                                                item.product_id
+                                            ] ?? 0;
                                         const exceedsStock =
                                             data.status === 'COMPLETED' &&
                                             data.branch_id !== '' &&
@@ -581,29 +449,27 @@ export default function SalesCreate({
 
                                         return (
                                             <tr
-                                                key={index}
+                                                key={item.product_id}
                                                 className={
                                                     exceedsStock
                                                         ? 'bg-destructive/5'
                                                         : undefined
                                                 }
                                             >
-                                                <td className="px-3 py-2 align-top">
-                                                    <ProductSearchSelect
-                                                        selectedProduct={
-                                                            selectedProduct
-                                                        }
-                                                        branchId={
-                                                            data.branch_id
-                                                        }
-                                                        onSelect={(product) =>
-                                                            selectProduct(
-                                                                index,
-                                                                product,
-                                                            )
-                                                        }
-                                                        required
-                                                    />
+                                                <td className="px-3 py-2.5 align-top">
+                                                    <div className="flex items-baseline gap-2">
+                                                        {selectedProduct && (
+                                                            <span className="font-mono text-xs text-muted-foreground">
+                                                                {
+                                                                    selectedProduct.sku
+                                                                }
+                                                            </span>
+                                                        )}
+                                                        <span className="font-medium">
+                                                            {selectedProduct?.name ??
+                                                                `Producto #${item.product_id}`}
+                                                        </span>
+                                                    </div>
                                                     {selectedProduct &&
                                                         data.branch_id !== '' &&
                                                         selectedProduct.available_stock !==
@@ -725,7 +591,7 @@ export default function SalesCreate({
                                                         className="text-right"
                                                     />
                                                 </td>
-                                                <td className="px-3 py-2 text-right align-top font-medium tabular-nums">
+                                                <td className="px-3 py-2.5 text-right align-top font-medium tabular-nums">
                                                     $
                                                     {itemSubtotal(item).toFixed(
                                                         2,
@@ -739,10 +605,6 @@ export default function SalesCreate({
                                                         className="text-destructive hover:text-destructive"
                                                         onClick={() =>
                                                             removeItem(index)
-                                                        }
-                                                        disabled={
-                                                            data.items
-                                                                .length === 1
                                                         }
                                                     >
                                                         <TrashIcon className="h-4 w-4" />
@@ -871,7 +733,11 @@ export default function SalesCreate({
                     <div className="flex gap-3">
                         <Button
                             type="submit"
-                            disabled={processing || hasInsufficientStock}
+                            disabled={
+                                processing ||
+                                hasInsufficientStock ||
+                                data.items.length === 0
+                            }
                         >
                             {processing ? 'Guardando...' : 'Registrar venta'}
                         </Button>
