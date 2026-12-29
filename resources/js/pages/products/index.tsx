@@ -329,7 +329,9 @@ export default function ProductsIndex({
                                                         size="icon"
                                                         className="text-destructive hover:text-destructive"
                                                         onClick={() =>
-                                                            handleDelete(product)
+                                                            handleDelete(
+                                                                product,
+                                                            )
                                                         }
                                                     >
                                                         <TrashIcon />

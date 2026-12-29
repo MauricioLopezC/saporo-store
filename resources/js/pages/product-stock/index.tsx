@@ -124,7 +124,9 @@ export default function ProductStockIndex({
                         </Button>
                         {canManageProductStock && (
                             <Button asChild>
-                                <Link href={ProductStockController.create.url()}>
+                                <Link
+                                    href={ProductStockController.create.url()}
+                                >
                                     <PlusIcon />
                                     Nuevo stock
                                 </Link>
