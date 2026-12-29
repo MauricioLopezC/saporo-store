@@ -31,31 +31,49 @@ class Product extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Category, $this>
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    /**
+     * @return BelongsTo<Supplier, $this>
+     */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
     }
 
+    /**
+     * @return HasMany<ProductStock, $this>
+     */
     public function productStock(): HasMany
     {
         return $this->hasMany(ProductStock::class);
     }
 
+    /**
+     * @return HasMany<SaleItem, $this>
+     */
     public function saleItems(): HasMany
     {
         return $this->hasMany(SaleItem::class);
     }
 
+    /**
+     * @return HasMany<StockMovement, $this>
+     */
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
     }
 
+    /**
+     * @return HasMany<PriceChange, $this>
+     */
     public function priceChanges(): HasMany
     {
         return $this->hasMany(PriceChange::class);

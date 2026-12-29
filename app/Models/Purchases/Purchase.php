@@ -35,21 +35,33 @@ class Purchase extends Model
         return $query->where('status', PurchaseStatus::Received);
     }
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return BelongsTo<Supplier, $this>
+     */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<PurchaseItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseItem::class)->orderBy('id');

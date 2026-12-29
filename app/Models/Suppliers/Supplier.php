@@ -17,11 +17,17 @@ class Supplier extends Model
     /** @use HasFactory<SupplierFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * @return HasMany<Product, $this>
+     */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
     }
 
+    /**
+     * @return HasMany<Purchase, $this>
+     */
     public function purchases(): HasMany
     {
         return $this->hasMany(Purchase::class);

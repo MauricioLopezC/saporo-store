@@ -17,16 +17,25 @@ class Branch extends Model
     /** @use HasFactory<BranchFactory> */
     use HasFactory;
 
+    /**
+     * @return HasMany<ProductStock, $this>
+     */
     public function productStock(): HasMany
     {
         return $this->hasMany(ProductStock::class);
     }
 
+    /**
+     * @return HasMany<Sale, $this>
+     */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
     }
 
+    /**
+     * @return HasMany<StockMovement, $this>
+     */
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
