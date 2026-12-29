@@ -59,21 +59,33 @@ class CashRegister extends Model
         return $query->where('branch_id', $branchId);
     }
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function openedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'opened_by_user_id');
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function closedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'closed_by_user_id');
     }
 
+    /**
+     * @return HasMany<CashMovement, $this>
+     */
     public function movements(): HasMany
     {
         return $this->hasMany(CashMovement::class)->orderByDesc('id');

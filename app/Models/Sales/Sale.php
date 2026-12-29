@@ -37,26 +37,41 @@ class Sale extends Model
         return $query->where('status', SaleStatus::Completed);
     }
 
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * @return BelongsTo<Customer, $this>
+     */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<SaleItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);
     }
 
+    /**
+     * @return HasMany<SalePayment, $this>
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(SalePayment::class)->orderBy('id');

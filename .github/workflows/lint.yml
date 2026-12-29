@@ -40,6 +40,24 @@ jobs:
       - name: Check PHP Code Style
         run: composer lint:check
 
+  phpstan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Check PHP Types
+        run: composer types:check -- --no-progress
+
   prettier:
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +103,7 @@ jobs:
   # Required by the "Protect master" ruleset: passes only if every job above passed.
   quality:
     if: always()
-    needs: [pint, prettier, frontend]
+    needs: [pint, phpstan, prettier, frontend]
     runs-on: ubuntu-latest
     steps:
       - name: Verify All Checks Passed
