@@ -4,6 +4,7 @@ namespace App\Actions\Sales;
 
 use App\Models\Branches\Branch;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 class GenerateSaleNumberAction
 {
@@ -25,10 +26,11 @@ class GenerateSaleNumberAction
                 'updated_at' => now(),
             ]);
 
+            /** @var stdClass&object{last_number: int|numeric-string} $sequence */
             $sequence = DB::table('sale_sequences')
                 ->where('prefix', $prefix)
                 ->lockForUpdate()
-                ->first();
+                ->sole();
 
             $nextNumber = (int) $sequence->last_number + 1;
 

@@ -2,9 +2,15 @@
 
 namespace App\Http\Requests\Inventory;
 
+use App\Actions\Inventory\UpdateProductStockAction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type UpdateProductStockInput from UpdateProductStockAction
+ *
+ * @phpstan-method UpdateProductStockInput validated($key = null, $default = null)
+ */
 class UpdateProductStockRequest extends FormRequest
 {
     public function authorize(): bool

@@ -7,17 +7,20 @@ use App\Models\Catalog\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
+/**
+ * @phpstan-type PreviewBulkPriceUpdateInput array{
+ *     supplier_id?: int|numeric-string|null,
+ *     category_id?: int|numeric-string|null,
+ *     product_ids?: array<int, int|numeric-string>|null,
+ *     percentage: float|int|numeric-string,
+ *     apply_to: string,
+ *     rounding: string,
+ * }
+ */
 class PreviewBulkPriceUpdateAction
 {
     /**
-     * @param array{
-     *     supplier_id?: int|null,
-     *     category_id?: int|null,
-     *     product_ids?: array<int, int>|null,
-     *     percentage: float|int|string,
-     *     apply_to: string,
-     *     rounding: string,
-     * } $data
+     * @param  PreviewBulkPriceUpdateInput  $data
      * @return Collection<int, BulkPricePreviewItemData>
      */
     public function handle(array $data): Collection
@@ -38,25 +41,28 @@ class PreviewBulkPriceUpdateAction
 
     /**
      * @param array{
-     *     supplier_id?: int|null,
-     *     category_id?: int|null,
-     *     product_ids?: array<int, int>|null,
+     *     supplier_id?: int|numeric-string|null,
+     *     category_id?: int|numeric-string|null,
+     *     product_ids?: array<int, int|numeric-string>|null,
+     *     ...
      * } $filters
      * @return Builder<Product>
      */
     public function buildQuery(array $filters): Builder
     {
+        $supplierId = (int) ($filters['supplier_id'] ?? 0);
+        $categoryId = (int) ($filters['category_id'] ?? 0);
         $productIds = array_values(array_unique(array_map('intval', $filters['product_ids'] ?? [])));
 
         return Product::query()
             ->where('is_active', true)
             ->when(
-                ! empty($filters['supplier_id']),
-                fn (Builder $query) => $query->where('supplier_id', (int) $filters['supplier_id']),
+                $supplierId !== 0,
+                fn (Builder $query) => $query->where('supplier_id', $supplierId),
             )
             ->when(
-                ! empty($filters['category_id']),
-                fn (Builder $query) => $query->where('category_id', (int) $filters['category_id']),
+                $categoryId !== 0,
+                fn (Builder $query) => $query->where('category_id', $categoryId),
             )
             ->when(
                 $productIds !== [],

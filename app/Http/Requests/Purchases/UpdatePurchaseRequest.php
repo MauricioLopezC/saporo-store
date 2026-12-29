@@ -2,10 +2,17 @@
 
 namespace App\Http\Requests\Purchases;
 
+use App\Actions\Purchases\UpdatePurchaseAction;
 use App\Enums\PurchaseStatus;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type UpdatePurchaseInput from UpdatePurchaseAction
+ *
+ * @phpstan-method UpdatePurchaseInput validated($key = null, $default = null)
+ */
 class UpdatePurchaseRequest extends FormRequest
 {
     public function authorize(): bool
@@ -13,6 +20,9 @@ class UpdatePurchaseRequest extends FormRequest
         return $this->user()?->can('update', $this->route('purchase')) ?? false;
     }
 
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
     public function rules(): array
     {
         return [

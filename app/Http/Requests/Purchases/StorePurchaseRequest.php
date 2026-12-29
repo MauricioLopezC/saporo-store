@@ -2,11 +2,18 @@
 
 namespace App\Http\Requests\Purchases;
 
+use App\Actions\Purchases\CreatePurchaseAction;
 use App\Enums\PurchaseStatus;
 use App\Models\Purchases\Purchase;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type CreatePurchaseInput from CreatePurchaseAction
+ *
+ * @phpstan-method CreatePurchaseInput validated($key = null, $default = null)
+ */
 class StorePurchaseRequest extends FormRequest
 {
     public function authorize(): bool
@@ -14,6 +21,9 @@ class StorePurchaseRequest extends FormRequest
         return $this->user()?->can('create', Purchase::class) ?? false;
     }
 
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
     public function rules(): array
     {
         return [

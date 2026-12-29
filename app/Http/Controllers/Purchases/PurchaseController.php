@@ -110,7 +110,11 @@ class PurchaseController extends Controller
 
             $prefilledItems = $lowStockRows
                 ->unique('product_id')
-                ->map(function (ProductStock $row): PurchaseDraftItemData {
+                ->map(function (ProductStock $row): ?PurchaseDraftItemData {
+                    if ($row->product === null) {
+                        return null;
+                    }
+
                     $deficit = max(1, (float) ceil(max((float) $row->min_stock * 2 - (float) $row->stock, (float) $row->min_stock - (float) $row->stock)));
 
                     return new PurchaseDraftItemData(
@@ -123,6 +127,7 @@ class PurchaseController extends Controller
                         min_stock: (float) $row->min_stock,
                     );
                 })
+                ->whereNotNull()
                 ->values()
                 ->all();
         }

@@ -27,7 +27,7 @@ class PriceChangeData extends Data
 
     public static function fromModel(PriceChange $priceChange): self
     {
-        $canViewCost = ! auth()->check() || auth()->user()->isAdmin();
+        $canViewCost = auth()->user()?->isAdmin() ?? true;
 
         return new self(
             id: $priceChange->id,

@@ -7,6 +7,16 @@ use App\Models\Purchases\Purchase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type CreatePurchaseInput array{
+ *     branch_id: int|numeric-string,
+ *     supplier_id: int|numeric-string,
+ *     status?: string,
+ *     invoice_number?: string|null,
+ *     notes?: string|null,
+ *     items: array<array{product_id: int|numeric-string, quantity: float|int|numeric-string, unit_cost: float|int|numeric-string}>,
+ * }
+ */
 class CreatePurchaseAction
 {
     public function __construct(
@@ -14,14 +24,7 @@ class CreatePurchaseAction
     ) {}
 
     /**
-     * @param array{
-     *     branch_id: int,
-     *     supplier_id: int,
-     *     status?: string,
-     *     invoice_number?: string|null,
-     *     notes?: string|null,
-     *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
-     * } $data
+     * @param  CreatePurchaseInput  $data
      */
     public function handle(array $data, ?int $userId = null): Purchase
     {
@@ -40,7 +43,7 @@ class CreatePurchaseAction
                 ];
             });
 
-            $total = round((float) $preparedItems->sum('subtotal'), 2);
+            $total = round($preparedItems->sum(fn (array $item): float => $item['subtotal']), 2);
             $invoiceNumber = isset($data['invoice_number']) && trim((string) $data['invoice_number']) !== ''
                 ? trim((string) $data['invoice_number'])
                 : null;
@@ -68,14 +71,7 @@ class CreatePurchaseAction
     }
 
     /**
-     * @param array{
-     *     branch_id: int,
-     *     supplier_id: int,
-     *     status?: string,
-     *     invoice_number?: string|null,
-     *     notes?: string|null,
-     *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
-     * } $data
+     * @param  CreatePurchaseInput  $data
      */
     public function __invoke(array $data, ?int $userId = null): Purchase
     {

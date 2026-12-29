@@ -8,6 +8,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type CloseCashRegisterInput array{
+ *     actual_closing_amount: float|int|numeric-string,
+ *     notes?: string|null,
+ * }
+ */
 class CloseCashRegisterAction
 {
     public function __construct(
@@ -15,10 +21,7 @@ class CloseCashRegisterAction
     ) {}
 
     /**
-     * @param array{
-     *     actual_closing_amount: float,
-     *     notes?: string|null,
-     * } $data
+     * @param  CloseCashRegisterInput  $data
      */
     public function handle(CashRegister $cashRegister, array $data, ?int $userId = null): CashRegister
     {
@@ -58,10 +61,7 @@ class CloseCashRegisterAction
     }
 
     /**
-     * @param array{
-     *     actual_closing_amount: float,
-     *     notes?: string|null,
-     * } $data
+     * @param  CloseCashRegisterInput  $data
      */
     public function __invoke(CashRegister $cashRegister, array $data, ?int $userId = null): CashRegister
     {

@@ -11,15 +11,18 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type RecordCashMovementInput array{
+ *     type: string,
+ *     payment_method?: string,
+ *     amount: float|int|numeric-string,
+ *     description: string,
+ * }
+ */
 class RecordCashMovementAction
 {
     /**
-     * @param array{
-     *     type: string,
-     *     payment_method?: string,
-     *     amount: float,
-     *     description: string,
-     * } $data
+     * @param  RecordCashMovementInput  $data
      */
     public function handle(CashRegister $cashRegister, array $data, ?int $userId = null): CashMovement
     {
@@ -54,12 +57,7 @@ class RecordCashMovementAction
     }
 
     /**
-     * @param array{
-     *     type: string,
-     *     payment_method?: string,
-     *     amount: float,
-     *     description: string,
-     * } $data
+     * @param  RecordCashMovementInput  $data
      */
     public function __invoke(CashRegister $cashRegister, array $data, ?int $userId = null): CashMovement
     {

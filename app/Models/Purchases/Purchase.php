@@ -30,6 +30,10 @@ class Purchase extends Model
         ];
     }
 
+    /**
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
     public function scopeReceived(Builder $query): Builder
     {
         return $query->where('status', PurchaseStatus::Received);

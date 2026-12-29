@@ -28,7 +28,7 @@ class MarkPurchaseAsOrderedAction
                 'status' => PurchaseStatus::Ordered,
             ]);
 
-            return $lockedPurchase->fresh();
+            return $lockedPurchase->refresh();
         });
     }
 

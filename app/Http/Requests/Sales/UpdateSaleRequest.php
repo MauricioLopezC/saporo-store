@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Sales;
 
+use App\Actions\Sales\UpdateSaleAction;
 use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Models\CashRegister\CashRegister;
@@ -12,6 +13,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+/**
+ * @phpstan-import-type UpdateSaleInput from UpdateSaleAction
+ *
+ * @phpstan-method UpdateSaleInput validated($key = null, $default = null)
+ */
 class UpdateSaleRequest extends FormRequest
 {
     public function authorize(): bool

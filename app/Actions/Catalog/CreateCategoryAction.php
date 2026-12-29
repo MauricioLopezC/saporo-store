@@ -4,14 +4,17 @@ namespace App\Actions\Catalog;
 
 use App\Models\Catalog\Category;
 
+/**
+ * @phpstan-type CreateCategoryInput array{
+ *     name: string,
+ *     description?: string|null,
+ *     is_active?: bool|int|string,
+ * }
+ */
 class CreateCategoryAction
 {
     /**
-     * @param array{
-     *     name: string,
-     *     description?: string|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  CreateCategoryInput  $data
      */
     public function handle(array $data): Category
     {
@@ -19,11 +22,7 @@ class CreateCategoryAction
     }
 
     /**
-     * @param array{
-     *     name: string,
-     *     description?: string|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  CreateCategoryInput  $data
      */
     public function __invoke(array $data): Category
     {

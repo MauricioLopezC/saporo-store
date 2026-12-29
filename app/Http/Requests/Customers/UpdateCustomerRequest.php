@@ -2,11 +2,17 @@
 
 namespace App\Http\Requests\Customers;
 
+use App\Actions\Customers\UpdateCustomerAction;
 use App\Models\Customers\Customer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type UpdateCustomerInput from UpdateCustomerAction
+ *
+ * @phpstan-method UpdateCustomerInput validated($key = null, $default = null)
+ */
 class UpdateCustomerRequest extends FormRequest
 {
     public function authorize(): bool

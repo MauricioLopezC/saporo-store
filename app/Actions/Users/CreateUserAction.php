@@ -6,16 +6,19 @@ use App\Enums\UserRole;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * @phpstan-type CreateUserInput array{
+ *     name: string,
+ *     email: string,
+ *     password: string,
+ *     role: UserRole|string,
+ *     default_branch_id?: int|numeric-string|null,
+ * }
+ */
 class CreateUserAction
 {
     /**
-     * @param array{
-     *     name: string,
-     *     email: string,
-     *     password: string,
-     *     role: UserRole|string,
-     *     default_branch_id?: int|null,
-     * } $data
+     * @param  CreateUserInput  $data
      */
     public function handle(array $data): User
     {
@@ -30,13 +33,7 @@ class CreateUserAction
     }
 
     /**
-     * @param array{
-     *     name: string,
-     *     email: string,
-     *     password: string,
-     *     role: UserRole|string,
-     *     default_branch_id?: int|null,
-     * } $data
+     * @param  CreateUserInput  $data
      */
     public function __invoke(array $data): User
     {

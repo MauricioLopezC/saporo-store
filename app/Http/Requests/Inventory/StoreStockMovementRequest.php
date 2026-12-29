@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests\Inventory;
 
+use App\Actions\Inventory\ApplyStockMovementAction;
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type ApplyStockMovementInput from ApplyStockMovementAction
+ *
+ * @phpstan-method ApplyStockMovementInput validated($key = null, $default = null)
+ */
 class StoreStockMovementRequest extends FormRequest
 {
     public function authorize(): bool

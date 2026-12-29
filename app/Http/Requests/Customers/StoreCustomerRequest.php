@@ -2,10 +2,16 @@
 
 namespace App\Http\Requests\Customers;
 
+use App\Actions\Customers\CreateCustomerAction;
 use App\Models\Customers\Customer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type CreateCustomerInput from CreateCustomerAction
+ *
+ * @phpstan-method CreateCustomerInput validated($key = null, $default = null)
+ */
 class StoreCustomerRequest extends FormRequest
 {
     public function authorize(): bool

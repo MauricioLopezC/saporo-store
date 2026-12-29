@@ -2,11 +2,17 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Actions\Catalog\UpdateProductAction;
 use App\Enums\ProductUnit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type UpdateProductInput from UpdateProductAction
+ *
+ * @phpstan-method UpdateProductInput validated($key = null, $default = null)
+ */
 class UpdateProductRequest extends FormRequest
 {
     public function authorize(): bool

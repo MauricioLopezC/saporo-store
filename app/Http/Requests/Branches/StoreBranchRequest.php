@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests\Branches;
 
+use App\Actions\Branches\CreateBranchAction;
 use App\Models\Branches\Branch;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type CreateBranchInput from CreateBranchAction
+ *
+ * @phpstan-method CreateBranchInput validated($key = null, $default = null)
+ */
 class StoreBranchRequest extends FormRequest
 {
     public function authorize(): bool

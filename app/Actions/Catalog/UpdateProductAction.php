@@ -7,21 +7,24 @@ use App\Models\Catalog\Product;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type UpdateProductInput array{
+ *     name: string,
+ *     category_id: int|numeric-string,
+ *     price: float|int|numeric-string,
+ *     unit: string,
+ *     sku?: string,
+ *     barcode?: string|null,
+ *     description?: string|null,
+ *     cost?: float|int|numeric-string|null,
+ *     supplier_id?: int|numeric-string|null,
+ *     is_active?: bool|int|string,
+ * }
+ */
 class UpdateProductAction
 {
     /**
-     * @param array{
-     *     name: string,
-     *     category_id: int,
-     *     price: float|string,
-     *     unit: string,
-     *     sku?: string,
-     *     barcode?: string|null,
-     *     description?: string|null,
-     *     cost?: float|string|null,
-     *     supplier_id?: int|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  UpdateProductInput  $data
      */
     public function handle(Product $product, array $data, ?int $userId = null, string $reason = 'Edición manual'): Product
     {
@@ -53,18 +56,7 @@ class UpdateProductAction
     }
 
     /**
-     * @param array{
-     *     name: string,
-     *     category_id: int,
-     *     price: float|string,
-     *     unit: string,
-     *     sku?: string,
-     *     barcode?: string|null,
-     *     description?: string|null,
-     *     cost?: float|string|null,
-     *     supplier_id?: int|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  UpdateProductInput  $data
      */
     public function __invoke(Product $product, array $data, ?int $userId = null, string $reason = 'Edición manual'): Product
     {

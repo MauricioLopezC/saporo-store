@@ -4,14 +4,17 @@ namespace App\Actions\Catalog;
 
 use App\Models\Catalog\Category;
 
+/**
+ * @phpstan-type UpdateCategoryInput array{
+ *     name: string,
+ *     description?: string|null,
+ *     is_active?: bool|int|string,
+ * }
+ */
 class UpdateCategoryAction
 {
     /**
-     * @param array{
-     *     name: string,
-     *     description?: string|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  UpdateCategoryInput  $data
      */
     public function handle(Category $category, array $data): Category
     {
@@ -21,11 +24,7 @@ class UpdateCategoryAction
     }
 
     /**
-     * @param array{
-     *     name: string,
-     *     description?: string|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  UpdateCategoryInput  $data
      */
     public function __invoke(Category $category, array $data): Category
     {

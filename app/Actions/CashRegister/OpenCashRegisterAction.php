@@ -9,14 +9,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type OpenCashRegisterInput array{
+ *     branch_id: int|numeric-string,
+ *     opening_amount: float|int|numeric-string,
+ *     notes?: string|null,
+ * }
+ */
 class OpenCashRegisterAction
 {
     /**
-     * @param array{
-     *     branch_id: int,
-     *     opening_amount: float,
-     *     notes?: string|null,
-     * } $data
+     * @param  OpenCashRegisterInput  $data
      */
     public function handle(array $data, ?int $userId = null): CashRegister
     {
@@ -28,7 +31,7 @@ class OpenCashRegisterAction
 
             $alreadyOpen = CashRegister::query()
                 ->open()
-                ->forBranch($data['branch_id'])
+                ->forBranch((int) $data['branch_id'])
                 ->lockForUpdate()
                 ->exists();
 
@@ -52,11 +55,7 @@ class OpenCashRegisterAction
     }
 
     /**
-     * @param array{
-     *     branch_id: int,
-     *     opening_amount: float,
-     *     notes?: string|null,
-     * } $data
+     * @param  OpenCashRegisterInput  $data
      */
     public function __invoke(array $data, ?int $userId = null): CashRegister
     {

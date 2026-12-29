@@ -8,6 +8,17 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/**
+ * @phpstan-type ApplyBulkPriceUpdateInput array{
+ *     supplier_id?: int|numeric-string|null,
+ *     category_id?: int|numeric-string|null,
+ *     product_ids?: array<int, int|numeric-string>|null,
+ *     percentage: float|int|numeric-string,
+ *     apply_to: string,
+ *     rounding: string,
+ *     reason?: string|null,
+ * }
+ */
 class ApplyBulkPriceUpdateAction
 {
     public function __construct(
@@ -15,15 +26,7 @@ class ApplyBulkPriceUpdateAction
     ) {}
 
     /**
-     * @param array{
-     *     supplier_id?: int|null,
-     *     category_id?: int|null,
-     *     product_ids?: array<int, int>|null,
-     *     percentage: float|int|string,
-     *     apply_to: string,
-     *     rounding: string,
-     *     reason?: string|null,
-     * } $data
+     * @param  ApplyBulkPriceUpdateInput  $data
      * @return array{updated_count: int, batch_id: string}
      */
     public function handle(array $data, ?int $userId = null): array

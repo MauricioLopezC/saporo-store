@@ -10,6 +10,18 @@ use App\Models\Sales\Sale;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type CreateSaleInput array{
+ *     branch_id: int|numeric-string,
+ *     customer_id?: int|numeric-string|null,
+ *     status: string,
+ *     discount?: float|int|numeric-string|null,
+ *     tax?: float|int|numeric-string|null,
+ *     notes?: string|null,
+ *     items: array<array{product_id: int|numeric-string, quantity: float|int|numeric-string, unit_price: float|int|numeric-string, discount?: float|int|numeric-string|null}>,
+ *     payments?: array<array{payment_method: string, amount: float|int|numeric-string, amount_tendered?: float|int|numeric-string|null, reference?: string|null}>|null,
+ * }
+ */
 class CreateSaleAction
 {
     public function __construct(
@@ -19,31 +31,28 @@ class CreateSaleAction
     ) {}
 
     /**
-     * @param array{
-     *     branch_id: int,
-     *     customer_id: int|null,
-     *     status: string,
-     *     subtotal?: float,
-     *     discount?: float,
-     *     tax?: float,
-     *     notes?: string|null,
-     *     items: array<array{product_id: int, quantity: float, unit_price: float, discount?: float}>,
-     *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
-     * } $data
+     * @param  CreateSaleInput  $data
      */
     public function handle(array $data, ?int $userId = null): Sale
     {
         return DB::transaction(function () use ($data, $userId) {
-            $saleNumber = $this->generateSaleNumber->handle($data['branch_id']);
+            $saleNumber = $this->generateSaleNumber->handle((int) $data['branch_id']);
 
-            $itemSubtotals = collect($data['items'])->map(function ($item) {
-                $discount = $item['discount'] ?? 0;
-                $subtotal = ($item['unit_price'] - $discount) * $item['quantity'];
+            $itemSubtotals = collect($data['items'])->map(function (array $item): array {
+                $quantity = (float) $item['quantity'];
+                $unitPrice = (float) $item['unit_price'];
+                $discount = (float) ($item['discount'] ?? 0);
 
-                return array_merge($item, ['subtotal' => round($subtotal, 2), 'discount' => $discount]);
+                return [
+                    'product_id' => (int) $item['product_id'],
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'discount' => $discount,
+                    'subtotal' => round(($unitPrice - $discount) * $quantity, 2),
+                ];
             });
 
-            $subtotal = $itemSubtotals->sum('subtotal');
+            $subtotal = $itemSubtotals->sum(fn (array $item): float => $item['subtotal']);
             $discount = $data['discount'] ?? 0;
             $tax = $data['tax'] ?? 0;
             $total = $subtotal - $discount + $tax;
@@ -62,13 +71,7 @@ class CreateSaleAction
             ]);
 
             foreach ($itemSubtotals as $item) {
-                $sale->items()->create([
-                    'product_id' => $item['product_id'],
-                    'quantity' => $item['quantity'],
-                    'unit_price' => $item['unit_price'],
-                    'discount' => $item['discount'],
-                    'subtotal' => $item['subtotal'],
-                ]);
+                $sale->items()->create($item);
             }
 
             foreach ($data['payments'] ?? [] as $payment) {
@@ -87,7 +90,7 @@ class CreateSaleAction
             }
 
             if ($sale->status === SaleStatus::Completed) {
-                $actorId = $userId ?? Auth::id();
+                $actorId = $userId ?? Auth::user()?->id;
                 $this->processStockOut->handle($sale, userId: $actorId);
                 $this->recordSaleCashMovements->handle($sale, userId: $actorId);
             }
@@ -97,17 +100,7 @@ class CreateSaleAction
     }
 
     /**
-     * @param array{
-     *     branch_id: int,
-     *     customer_id: int|null,
-     *     status: string,
-     *     subtotal?: float,
-     *     discount?: float,
-     *     tax?: float,
-     *     notes?: string|null,
-     *     items: array<array{product_id: int, quantity: float, unit_price: float, discount?: float}>,
-     *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
-     * } $data
+     * @param  CreateSaleInput  $data
      */
     public function __invoke(array $data, ?int $userId = null): Sale
     {

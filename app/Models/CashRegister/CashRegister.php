@@ -44,16 +44,28 @@ class CashRegister extends Model
         ];
     }
 
+    /**
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
     public function scopeOpen(Builder $query): Builder
     {
         return $query->where('status', CashRegisterStatus::Open);
     }
 
+    /**
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
     public function scopeClosed(Builder $query): Builder
     {
         return $query->where('status', CashRegisterStatus::Closed);
     }
 
+    /**
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
     public function scopeForBranch(Builder $query, int $branchId): Builder
     {
         return $query->where('branch_id', $branchId);

@@ -2,11 +2,17 @@
 
 namespace App\Http\Requests\Branches;
 
+use App\Actions\Branches\UpdateBranchAction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type UpdateBranchInput from UpdateBranchAction
+ *
+ * @phpstan-method UpdateBranchInput validated($key = null, $default = null)
+ */
 class UpdateBranchRequest extends FormRequest
 {
     public function authorize(): bool

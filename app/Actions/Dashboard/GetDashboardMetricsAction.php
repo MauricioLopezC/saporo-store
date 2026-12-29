@@ -169,7 +169,7 @@ class GetDashboardMetricsAction
             ->orderByRaw('(stock - min_stock) ASC')
             ->limit(10)
             ->get()
-            ->map(fn (ProductStock $s): LowStockAlertData => new LowStockAlertData(
+            ->map(fn (ProductStock $s): ?LowStockAlertData => $s->product === null || $s->branch === null ? null : new LowStockAlertData(
                 product_id: $s->product_id,
                 branch_id: $s->branch_id,
                 supplier_id: $s->product->supplier_id,
@@ -180,6 +180,8 @@ class GetDashboardMetricsAction
                 stock: (float) $s->stock,
                 min_stock: (float) $s->min_stock,
             ))
+            ->whereNotNull()
+            ->values()
             ->all();
     }
 }
