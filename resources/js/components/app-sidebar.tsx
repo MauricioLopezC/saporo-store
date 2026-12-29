@@ -9,9 +9,11 @@ import {
     Truck,
     TrendingUp,
     Users,
+    Wallet,
     Warehouse,
 } from 'lucide-react';
 import { index as branchesIndex } from '@/actions/App/Http/Controllers/Branches/BranchController';
+import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
 import { index as categoriesIndex } from '@/actions/App/Http/Controllers/Catalog/CategoryController';
 import { index as productsIndex } from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
@@ -66,6 +68,11 @@ export function AppSidebar() {
             title: 'Ventas',
             href: salesIndex.url(),
             icon: ShoppingCart,
+        },
+        {
+            title: 'Caja diaria',
+            href: cashRegistersIndex.url(),
+            icon: Wallet,
         },
         {
             title: 'Proveedores',

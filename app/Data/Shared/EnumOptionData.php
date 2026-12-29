@@ -2,6 +2,8 @@
 
 namespace App\Data\Shared;
 
+use App\Enums\CashMovementType;
+use App\Enums\CashRegisterStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\ProductUnit;
 use App\Enums\SaleStatus;
@@ -16,7 +18,7 @@ class EnumOptionData extends Data
         public string $label,
     ) {}
 
-    public static function fromEnum(PaymentMethod|ProductUnit|SaleStatus|StockMovementType|UserRole $enum): self
+    public static function fromEnum(CashMovementType|CashRegisterStatus|PaymentMethod|ProductUnit|SaleStatus|StockMovementType|UserRole $enum): self
     {
         return new self(
             value: $enum->value,
@@ -25,7 +27,7 @@ class EnumOptionData extends Data
     }
 
     /**
-     * @param  array<int, PaymentMethod|ProductUnit|SaleStatus|StockMovementType|UserRole>  $cases
+     * @param  array<int, CashMovementType|CashRegisterStatus|PaymentMethod|ProductUnit|SaleStatus|StockMovementType|UserRole>  $cases
      * @return array<int, self>
      */
     public static function fromCases(array $cases): array

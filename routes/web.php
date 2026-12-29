@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Branches\BranchController;
+use App\Http\Controllers\CashRegister\CashRegisterController;
 use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Customers\CustomerController;
@@ -27,6 +28,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('suppliers', SupplierController::class)->except('show');
     Route::resource('product-stock', ProductStockController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('sales', SaleController::class);
+    Route::get('cash-registers', [CashRegisterController::class, 'index'])->name('cash-registers.index');
+    Route::post('cash-registers', [CashRegisterController::class, 'store'])->name('cash-registers.store');
+    Route::get('cash-registers/{cashRegister}', [CashRegisterController::class, 'show'])->name('cash-registers.show');
+    Route::post('cash-registers/{cashRegister}/movements', [CashRegisterController::class, 'storeMovement'])->name('cash-registers.movements.store');
+    Route::post('cash-registers/{cashRegister}/close', [CashRegisterController::class, 'close'])->name('cash-registers.close');
     Route::resource('stock-movements', StockMovementController::class)->only(['index', 'create', 'store']);
 });
 

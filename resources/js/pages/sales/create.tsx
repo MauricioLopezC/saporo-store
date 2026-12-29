@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { PlusIcon, TrashIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
@@ -33,9 +34,11 @@ const emptyItem = (): SaleItemForm => ({
 export default function SalesCreate({
     branches,
     paymentMethods,
+    openCashRegisterBranchIds,
 }: {
     branches: App.Data.Shared.OptionData[];
     paymentMethods: App.Data.Shared.EnumOptionData[];
+    openCashRegisterBranchIds: number[];
 }) {
     const [selectedCustomer, setSelectedCustomer] =
         useState<App.Data.Shared.OptionData | null>(null);
@@ -124,6 +127,10 @@ export default function SalesCreate({
     );
     const total = itemsSubtotal - data.discount + data.tax;
     const roundedTotal = Number(Math.max(0, total).toFixed(2));
+    const missingOpenCashRegister =
+        data.status === 'COMPLETED' &&
+        data.branch_id !== '' &&
+        !openCashRegisterBranchIds.includes(Number(data.branch_id));
 
     useEffect(() => {
         if (!isSinglePaymentAuto || data.payments.length !== 1) {
@@ -484,6 +491,24 @@ export default function SalesCreate({
                     </div>
 
                     {/* Medios de pago */}
+                    {missingOpenCashRegister && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
+                            <span>
+                                Esta sucursal no tiene una caja abierta. Abre la
+                                caja antes de registrar una venta completada.
+                            </span>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link
+                                    href={cashRegistersIndex.url({
+                                        query: { branch_id: data.branch_id },
+                                    })}
+                                >
+                                    Ir a Caja diaria
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
+
                     {data.status === 'COMPLETED' ? (
                         <SalePaymentsSection
                             payments={data.payments}

@@ -18,10 +18,10 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
 
 ## Estado general del MVP (v1.0)
 
-- [ ] **Bloque #1 — Medios de pago y Caja diaria** *(en progreso)*
+- [x] **Bloque #1 — Medios de pago y Caja diaria**
   - [x] Parte 1A: Medios de pago en ventas (simples y mixtos) + fix reversa de stock al cancelar
-  - [ ] Parte 1B: Caja diaria (apertura, movimientos automáticos/manuales y cierre con arqueo)
-- [ ] **Bloque #2 — Operación rápida de mostrador (POS)**
+  - [x] Parte 1B: Caja diaria (apertura, movimientos automáticos/manuales y cierre con arqueo)
+- [ ] **Bloque #2 — Operación rápida de mostrador (POS)** *(siguiente)*
 - [ ] **Bloque #3 — Compras a proveedores (`Purchases`)**
 - [ ] **Bloque #4 — Actualización masiva de precios e historial**
 - [ ] **Bloque #5 — Permisos reales por rol (`Admin` vs `Employee`)**
@@ -53,26 +53,26 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
 
 Nuevo dominio `CashRegister` (`app/Models/CashRegister`, `app/Actions/CashRegister`, `app/Http/Controllers/CashRegister`, `app/Data/CashRegister`, `app/Http/Requests/CashRegister`).
 
-- [ ] **Enums**:
+- [x] **Enums**:
   - `App\Enums\CashRegisterStatus`: `Open`, `Closed`.
   - `App\Enums\CashMovementType`: `Sale` (cobro de venta), `SaleRefund` (anulación/devolución), `Income` (ingreso manual), `Expense` (gasto menor), `Withdrawal` (retiro).
-- [ ] **Migraciones y modelos**:
+- [x] **Migraciones y modelos**:
   - `cash_registers`: `id`, `branch_id` (FK), `opened_by_user_id` (FK `users`), `closed_by_user_id` (nullable FK `users`), `status`, `opening_amount` (`decimal(10,2)`), `expected_closing_amount` (`decimal(10,2)`, nullable), `actual_closing_amount` (`decimal(10,2)`, nullable), `difference` (`decimal(10,2)`, nullable), `opened_at`, `closed_at` (nullable), `notes` (nullable), timestamps.
   - `cash_movements`: `id`, `cash_register_id` (FK), `user_id` (FK), `type`, `payment_method`, `amount` (`decimal(10,2)`), `sale_id` (nullable FK `sales`), `description` (`string`), `created_at` / `updated_at`.
   - Regla de unicidad: **máximo 1 caja abierta por sucursal** (validado en `OpenCashRegisterAction` con lock/transacción).
-- [ ] **Actions**:
+- [x] **Actions**:
   - `OpenCashRegisterAction`: abre caja en una sucursal con `opening_amount` (falla si ya hay una abierta en esa sucursal).
   - `RecordCashMovementAction`: registra ingresos, egresos o retiros manuales sobre la caja abierta.
   - `RecordSaleCashMovementsAction` / `ReverseSaleCashMovementsAction`: integra cobros y anulaciones/eliminaciones de ventas con la caja abierta de la sucursal.
   - `CloseCashRegisterAction`: calcula `expected_closing_amount` en efectivo (`opening_amount + efectivo ventas + ingresos - egresos - retiros - devoluciones efectivo`), calcula `difference = actual_closing_amount - expected_closing_amount` y cierra la sesión.
-- [ ] **Integración obligatoria con Ventas**:
+- [x] **Integración obligatoria con Ventas**:
   - `CreateSaleAction` y `UpdateSaleAction` (al pasar a `COMPLETED`) exigen caja abierta en `branch_id`; si no existe, rechazan con error de validación claro indicando que debe abrirse la caja de esa sucursal.
   - Al anular (`COMPLETED → CANCELLED`) o eliminar una venta completada, registrar el movimiento `SaleRefund` en la caja abierta correspondiente.
-- [ ] **UI (`resources/js/pages/cash-registers/`)**:
+- [x] **UI (`resources/js/pages/cash-registers/`)**:
   - Vista de **Caja actual**: selector de sucursal, estado (abierta/cerrada), CTA "Abrir caja", resumen en vivo (efectivo esperado en cajón + totales por cada medio de pago), tabla de movimientos, acción rápida para ingreso/egreso/retiro manual y modal/pantalla de **Cierre con arqueo**.
   - Vista de **Historial de cajas cerradas** con detalle de arqueo y diferencias.
   - Enlace en el sidebar y aviso claro en `sales/create.tsx` si la sucursal seleccionada no tiene caja abierta.
-- [ ] **Tests (Pest)**:
+- [x] **Tests (Pest)**:
   - Apertura de caja, bloqueo de doble caja abierta en la misma sucursal, bloqueo de venta `COMPLETED` sin caja abierta, impacto automático de ventas simples y mixtas, movimientos manuales, reversa al anular/eliminar venta, y cálculo exacto de arqueo y diferencia al cerrar.
 
 ---

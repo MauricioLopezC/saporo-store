@@ -14,6 +14,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Sales\StoreSaleRequest;
 use App\Http\Requests\Sales\UpdateSaleRequest;
 use App\Models\Branches\Branch;
+use App\Models\CashRegister\CashRegister;
 use App\Models\Sales\Sale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,11 @@ class SaleController extends Controller
                 Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
             ),
             'paymentMethods' => EnumOptionData::fromCases(PaymentMethod::cases()),
+            'openCashRegisterBranchIds' => CashRegister::query()
+                ->open()
+                ->pluck('branch_id')
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -74,6 +80,10 @@ class SaleController extends Controller
             'sale' => SaleData::from($sale->load('items.product:id,name,sku', 'payments')),
             'statuses' => EnumOptionData::fromCases(SaleStatus::cases()),
             'paymentMethods' => EnumOptionData::fromCases(PaymentMethod::cases()),
+            'hasOpenCashRegister' => CashRegister::query()
+                ->open()
+                ->forBranch($sale->branch_id)
+                ->exists(),
         ]);
     }
 

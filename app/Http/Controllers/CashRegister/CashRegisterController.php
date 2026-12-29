@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Http\Controllers\CashRegister;
+
+use App\Actions\CashRegister\CalculateCashRegisterSummaryAction;
+use App\Actions\CashRegister\CloseCashRegisterAction;
+use App\Actions\CashRegister\OpenCashRegisterAction;
+use App\Actions\CashRegister\RecordCashMovementAction;
+use App\Data\CashRegister\CashRegisterData;
+use App\Data\Shared\EnumOptionData;
+use App\Data\Shared\OptionData;
+use App\Enums\CashMovementType;
+use App\Enums\PaymentMethod;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\CashRegister\CloseCashRegisterRequest;
+use App\Http\Requests\CashRegister\OpenCashRegisterRequest;
+use App\Http\Requests\CashRegister\StoreCashMovementRequest;
+use App\Models\Branches\Branch;
+use App\Models\CashRegister\CashRegister;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+use Spatie\LaravelData\PaginatedDataCollection;
+
+class CashRegisterController extends Controller
+{
+    public function index(Request $request, CalculateCashRegisterSummaryAction $calculateSummary): Response
+    {
+        $branches = Branch::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $selectedBranchId = $request->filled('branch_id')
+            ? (int) $request->input('branch_id')
+            : $branches->first()?->id;
+
+        $activeRegister = null;
+
+        if ($selectedBranchId !== null) {
+            $openRegister = CashRegister::query()
+                ->open()
+                ->forBranch($selectedBranchId)
+                ->with(['branch:id,name', 'openedBy:id,name', 'movements.user:id,name', 'movements.sale:id,sale_number'])
+                ->first();
+
+            if ($openRegister) {
+                $summary = $calculateSummary->handle($openRegister);
+                $activeRegister = CashRegisterData::fromModel($openRegister, $summary);
+            }
+        }
+
+        $closedPaginator = CashRegister::query()
+            ->closed()
+            ->with(['branch:id,name', 'openedBy:id,name', 'closedBy:id,name'])
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', (int) $request->input('branch_id')))
+            ->orderByDesc('closed_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('cash-registers/index', [
+            'branches' => OptionData::collect($branches),
+            'selectedBranchId' => $selectedBranchId,
+            'activeRegister' => $activeRegister,
+            'closedRegisters' => CashRegisterData::collect($closedPaginator, PaginatedDataCollection::class),
+            'manualMovementTypes' => EnumOptionData::fromCases(CashMovementType::manualCases()),
+            'paymentMethods' => EnumOptionData::fromCases(PaymentMethod::cases()),
+            'filters' => $request->only('branch_id'),
+        ]);
+    }
+
+    public function store(OpenCashRegisterRequest $request, OpenCashRegisterAction $openCashRegister): RedirectResponse
+    {
+        $register = $openCashRegister->handle($request->validated());
+
+        return to_route('cash-registers.index', ['branch_id' => $register->branch_id])
+            ->with('success', 'Caja abierta correctamente.');
+    }
+
+    public function show(CashRegister $cashRegister, CalculateCashRegisterSummaryAction $calculateSummary): Response
+    {
+        $cashRegister->load([
+            'branch:id,name',
+            'openedBy:id,name',
+            'closedBy:id,name',
+            'movements.user:id,name',
+            'movements.sale:id,sale_number',
+        ]);
+
+        $summary = $calculateSummary->handle($cashRegister);
+
+        return Inertia::render('cash-registers/show', [
+            'cashRegister' => CashRegisterData::fromModel($cashRegister, $summary),
+        ]);
+    }
+
+    public function storeMovement(
+        StoreCashMovementRequest $request,
+        CashRegister $cashRegister,
+        RecordCashMovementAction $recordMovement,
+    ): RedirectResponse {
+        $recordMovement->handle($cashRegister, $request->validated());
+
+        return to_route('cash-registers.index', ['branch_id' => $cashRegister->branch_id])
+            ->with('success', 'Movimiento de caja registrado correctamente.');
+    }
+
+    public function close(
+        CloseCashRegisterRequest $request,
+        CashRegister $cashRegister,
+        CloseCashRegisterAction $closeCashRegister,
+    ): RedirectResponse {
+        $closed = $closeCashRegister->handle($cashRegister, $request->validated());
+
+        return to_route('cash-registers.show', $closed)
+            ->with('success', 'Caja cerrada correctamente.');
+    }
+}

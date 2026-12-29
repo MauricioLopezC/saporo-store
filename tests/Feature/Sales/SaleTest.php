@@ -5,6 +5,7 @@ use App\Actions\Sales\CreateSaleAction;
 use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Models\Branches\Branch;
+use App\Models\CashRegister\CashRegister;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
@@ -85,6 +86,7 @@ test('store creates a pending sale with items', function () {
 
 test('store completed sale decrements product stock', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create(['price' => 50]);
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 20]);
 
@@ -110,6 +112,7 @@ test('store completed sale decrements product stock', function () {
 
 test('store completed sale creates stock movement', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 
@@ -178,6 +181,7 @@ test('update changes sale status and notes', function () {
 
 test('update pending to completed triggers stock out', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 
@@ -261,6 +265,7 @@ test('destroy pending sale does not create stock movement', function () {
 
 test('store rejects completed sale when stock is insufficient', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create(['price' => 50]);
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 3]);
 
@@ -304,6 +309,7 @@ test('store allows pending sale when stock is insufficient', function () {
 
 test('update to completed rejects when stock is insufficient', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 2]);
 
@@ -365,6 +371,7 @@ test('process sale stock out throws validation exception and rolls back when sto
 
 test('store rejects completed sale when duplicate product lines exceed stock', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create(['price' => 50]);
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
 
@@ -390,6 +397,7 @@ test('store rejects completed sale when duplicate product lines exceed stock', f
 
 test('update to completed rejects when duplicate product lines exceed stock', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
 
@@ -425,6 +433,7 @@ test('update to completed rejects when duplicate product lines exceed stock', fu
 
 test('store completed sale supports mixed payments and exposes change on show', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create(['price' => 100]);
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 
@@ -461,6 +470,7 @@ test('store completed sale supports mixed payments and exposes change on show', 
 
 test('store rejects completed sale without payments or mismatched payment sum', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create(['price' => 100]);
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 
@@ -495,6 +505,7 @@ test('store rejects completed sale without payments or mismatched payment sum', 
 
 test('store rejects cash payment when amount tendered is less than amount', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create(['price' => 100]);
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 
@@ -517,6 +528,7 @@ test('store rejects cash payment when amount tendered is less than amount', func
 
 test('update pending to completed requires payments matching total', function () {
     $branch = Branch::factory()->create();
+    CashRegister::factory()->create(['branch_id' => $branch->id]);
     $product = Product::factory()->create();
     ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 10]);
 

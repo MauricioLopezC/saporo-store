@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\CashRegister\ReverseSaleCashMovementsAction;
 use App\Actions\Inventory\ReverseSaleStockOutAction;
 use App\Enums\SaleStatus;
 use App\Models\Sales\Sale;
@@ -11,6 +12,7 @@ class DeleteSaleAction
 {
     public function __construct(
         private readonly ReverseSaleStockOutAction $reverseStockOut,
+        private readonly ReverseSaleCashMovementsAction $reverseSaleCashMovements,
     ) {}
 
     public function handle(Sale $sale): bool
@@ -18,6 +20,7 @@ class DeleteSaleAction
         return DB::transaction(function () use ($sale) {
             if ($sale->status === SaleStatus::Completed) {
                 $this->reverseStockOut->handle($sale->loadMissing('items'));
+                $this->reverseSaleCashMovements->handle($sale->loadMissing('payments'));
             }
 
             return (bool) $sale->delete();

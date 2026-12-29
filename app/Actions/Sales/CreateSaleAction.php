@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\CashRegister\RecordSaleCashMovementsAction;
 use App\Actions\Inventory\ProcessSaleStockOutAction;
 use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
@@ -14,6 +15,7 @@ class CreateSaleAction
     public function __construct(
         private readonly ProcessSaleStockOutAction $processStockOut,
         private readonly GenerateSaleNumberAction $generateSaleNumber,
+        private readonly RecordSaleCashMovementsAction $recordSaleCashMovements,
     ) {}
 
     /**
@@ -88,6 +90,7 @@ class CreateSaleAction
 
             if ($sale->status === SaleStatus::Completed) {
                 $this->processStockOut->handle($sale);
+                $this->recordSaleCashMovements->handle($sale);
             }
 
             return $sale;

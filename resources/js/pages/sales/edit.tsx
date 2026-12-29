@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
@@ -17,10 +18,12 @@ export default function SalesEdit({
     sale,
     statuses,
     paymentMethods,
+    hasOpenCashRegister,
 }: {
     sale: App.Data.Sales.SaleData;
     statuses: App.Data.Shared.EnumOptionData[];
     paymentMethods: App.Data.Shared.EnumOptionData[];
+    hasOpenCashRegister: boolean;
 }) {
     const initialPayments: SalePaymentForm[] =
         sale.payments && sale.payments.length > 0
@@ -284,6 +287,20 @@ export default function SalesEdit({
                             </span>
                         </div>
                     </div>
+
+                    {isCompletingPending && !hasOpenCashRegister && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
+                            <span>
+                                Esta sucursal no tiene una caja abierta. Abre la
+                                caja antes de completar la venta.
+                            </span>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={cashRegistersIndex.url()}>
+                                    Ir a Caja diaria
+                                </Link>
+                            </Button>
+                        </div>
+                    )}
 
                     {isCompletingPending && (
                         <SalePaymentsSection

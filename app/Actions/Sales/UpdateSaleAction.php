@@ -2,6 +2,8 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\CashRegister\RecordSaleCashMovementsAction;
+use App\Actions\CashRegister\ReverseSaleCashMovementsAction;
 use App\Actions\Inventory\ProcessSaleStockOutAction;
 use App\Actions\Inventory\ReverseSaleStockOutAction;
 use App\Enums\PaymentMethod;
@@ -14,6 +16,8 @@ class UpdateSaleAction
     public function __construct(
         private readonly ProcessSaleStockOutAction $processStockOut,
         private readonly ReverseSaleStockOutAction $reverseStockOut,
+        private readonly RecordSaleCashMovementsAction $recordSaleCashMovements,
+        private readonly ReverseSaleCashMovementsAction $reverseSaleCashMovements,
     ) {}
 
     /**
@@ -67,10 +71,12 @@ class UpdateSaleAction
                 }
 
                 $this->processStockOut->handle($sale->load('items.product'), 'status');
+                $this->recordSaleCashMovements->handle($sale->load('payments'), 'status');
             }
 
             if ($previousStatus === SaleStatus::Completed && $newStatus === SaleStatus::Cancelled) {
                 $this->reverseStockOut->handle($sale->load('items'));
+                $this->reverseSaleCashMovements->handle($sale->load('payments'));
             }
 
             return $sale;

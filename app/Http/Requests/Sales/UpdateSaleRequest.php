@@ -4,6 +4,7 @@ namespace App\Http\Requests\Sales;
 
 use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
+use App\Models\CashRegister\CashRegister;
 use App\Models\Inventory\ProductStock;
 use App\Models\Sales\Sale;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -123,6 +124,13 @@ class UpdateSaleRequest extends FormRequest
 
                 if ($sale->status !== SaleStatus::Pending || $this->input('status') !== SaleStatus::Completed->value) {
                     return;
+                }
+
+                if (! CashRegister::query()->open()->forBranch($sale->branch_id)->exists()) {
+                    $validator->errors()->add(
+                        'status',
+                        'No hay una caja abierta para esta sucursal. Abre una caja antes de completar la venta.'
+                    );
                 }
 
                 $discount = is_numeric($this->input('discount')) ? (float) $this->input('discount') : (float) $sale->discount;

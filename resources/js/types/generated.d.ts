@@ -11,6 +11,54 @@ is_active: boolean,
 created_at: string | null,
 };
 }
+namespace CashRegister {
+export type CashMovementData = {
+id: number,
+type: App.Enums.CashMovementType,
+type_label: string,
+is_inflow: boolean,
+payment_method: App.Enums.PaymentMethod,
+payment_method_label: string,
+amount: string,
+description: string,
+sale_id: number | null,
+sale_number: string | null,
+user?: App.Data.Shared.OptionData | null,
+created_at: string | null,
+};
+export type CashRegisterData = {
+id: number,
+status: App.Enums.CashRegisterStatus,
+status_label: string,
+opening_amount: string,
+expected_closing_amount: string | null,
+actual_closing_amount: string | null,
+difference: string | null,
+opened_at: string | null,
+closed_at: string | null,
+notes: string | null,
+branch?: App.Data.Shared.OptionData | null,
+opened_by?: App.Data.Shared.OptionData | null,
+closed_by?: App.Data.Shared.OptionData | null,
+movements?: App.Data.CashRegister.CashMovementData[],
+summary: App.Data.CashRegister.CashRegisterSummaryData | null,
+};
+export type CashRegisterMethodTotalData = {
+payment_method: App.Enums.PaymentMethod,
+payment_method_label: string,
+total: string,
+};
+export type CashRegisterSummaryData = {
+opening_amount: string,
+expected_cash: string,
+total_sales: string,
+total_refunds: string,
+total_incomes: string,
+total_expenses: string,
+total_withdrawals: string,
+totals_by_method: App.Data.CashRegister.CashRegisterMethodTotalData[],
+};
+}
 namespace Catalog {
 export type CategoryData = {
 id: number,
@@ -196,6 +244,8 @@ updated_at: string | null,
 }
 }
 namespace Enums {
+export type CashMovementType = 'SALE' | 'SALE_REFUND' | 'INCOME' | 'EXPENSE' | 'WITHDRAWAL';
+export type CashRegisterStatus = 'OPEN' | 'CLOSED';
 export type PaymentMethod = 'CASH' | 'DEBIT_CARD' | 'CREDIT_CARD' | 'BANK_TRANSFER' | 'OTHER';
 export type ProductUnit = 'unidad' | 'kg' | 'g' | 'm' | 'm2' | 'l' | 'ml' | 'caja' | 'docena' | 'par';
 export type SaleStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
