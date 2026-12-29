@@ -61,7 +61,7 @@ class UpdateSaleRequest extends FormRequest
 
                     $quantitiesByProduct = $sale->items
                         ->groupBy('product_id')
-                        ->map(fn ($items): float => $items->sum(fn (SaleItem $item): float => (float) $item->quantity));
+                        ->map(fn ($items): float => round($items->sum(fn (SaleItem $item): float => (float) $item->quantity), 3));
 
                     if ($quantitiesByProduct->isEmpty()) {
                         return;

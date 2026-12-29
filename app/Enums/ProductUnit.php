@@ -35,4 +35,14 @@ enum ProductUnit: string
     {
         return in_array($this, [self::Unidad, self::Caja, self::Docena, self::Par]);
     }
+
+    public function allowsQuantity(float $quantity): bool
+    {
+        return ! $this->isInteger() || floor($quantity) === $quantity;
+    }
+
+    public function wholeQuantityMessage(): string
+    {
+        return "La cantidad para '{$this->label()}' debe ser un número entero.";
+    }
 }

@@ -3,11 +3,13 @@
 namespace App\Http\Requests\Purchases;
 
 use App\Actions\Purchases\CreatePurchaseAction;
+use App\Concerns\ValidatesUnitQuantities;
 use App\Enums\PurchaseStatus;
 use App\Models\Purchases\Purchase;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * @phpstan-import-type CreatePurchaseInput from CreatePurchaseAction
@@ -16,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class StorePurchaseRequest extends FormRequest
 {
+    use ValidatesUnitQuantities;
+
     public function authorize(): bool
     {
         return $this->user()?->can('create', Purchase::class) ?? false;
@@ -36,6 +40,18 @@ class StorePurchaseRequest extends FormRequest
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0'],
             'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $this->validateItemUnitQuantities($validator);
+            },
         ];
     }
 

@@ -101,13 +101,13 @@ test('store creates stock in movement and increments product stock', function ()
         'reason' => 'Compra a proveedor',
     ])->assertRedirect(route('stock-movements.index'));
 
-    expect(ProductStock::first()->stock)->toBe(25);
+    expect(ProductStock::first()->stock)->toBe('25.000');
     expect(StockMovement::count())->toBe(1);
 
     $movement = StockMovement::first();
     expect($movement->type->value)->toBe('IN');
-    expect($movement->previous_stock)->toBe(10);
-    expect($movement->current_stock)->toBe(25);
+    expect($movement->previous_stock)->toBe('10.000');
+    expect($movement->current_stock)->toBe('25.000');
     expect((float) $movement->quantity)->toBe(15.0);
     expect($movement->reason)->toBe('Compra a proveedor');
 });
@@ -125,12 +125,12 @@ test('store creates positive adjustment and increments stock', function () {
         'reason' => 'Conteo físico',
     ])->assertRedirect(route('stock-movements.index'));
 
-    expect(ProductStock::first()->stock)->toBe(25);
+    expect(ProductStock::first()->stock)->toBe('25.000');
 
     $movement = StockMovement::first();
     expect($movement->type->value)->toBe('ADJUSTMENT');
-    expect($movement->previous_stock)->toBe(20);
-    expect($movement->current_stock)->toBe(25);
+    expect($movement->previous_stock)->toBe('20.000');
+    expect($movement->current_stock)->toBe('25.000');
 });
 
 test('store creates negative adjustment and decrements stock', function () {
@@ -146,12 +146,12 @@ test('store creates negative adjustment and decrements stock', function () {
         'reason' => 'Merma detectada',
     ])->assertRedirect(route('stock-movements.index'));
 
-    expect(ProductStock::first()->stock)->toBe(12);
+    expect(ProductStock::first()->stock)->toBe('12.000');
 
     $movement = StockMovement::first();
     expect((float) $movement->quantity)->toBe(8.0);
-    expect($movement->previous_stock)->toBe(20);
-    expect($movement->current_stock)->toBe(12);
+    expect($movement->previous_stock)->toBe('20.000');
+    expect($movement->current_stock)->toBe('12.000');
 });
 
 test('store validates required fields', function () {

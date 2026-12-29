@@ -8,8 +8,8 @@ use App\Models\Inventory\ProductStock;
  * @phpstan-type UpsertProductStockInput array{
  *     product_id: int|numeric-string,
  *     branch_id: int|numeric-string,
- *     stock: int|numeric-string,
- *     min_stock: int|numeric-string,
+ *     stock: float|int|numeric-string,
+ *     min_stock: float|int|numeric-string,
  *     location?: string|null,
  * }
  */

@@ -3,10 +3,12 @@
 namespace App\Http\Requests\Purchases;
 
 use App\Actions\Purchases\UpdatePurchaseAction;
+use App\Concerns\ValidatesUnitQuantities;
 use App\Enums\PurchaseStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * @phpstan-import-type UpdatePurchaseInput from UpdatePurchaseAction
@@ -15,6 +17,8 @@ use Illuminate\Validation\Rule;
  */
 class UpdatePurchaseRequest extends FormRequest
 {
+    use ValidatesUnitQuantities;
+
     public function authorize(): bool
     {
         return $this->user()?->can('update', $this->route('purchase')) ?? false;
@@ -42,6 +46,18 @@ class UpdatePurchaseRequest extends FormRequest
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0'],
             'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $this->validateItemUnitQuantities($validator);
+            },
         ];
     }
 

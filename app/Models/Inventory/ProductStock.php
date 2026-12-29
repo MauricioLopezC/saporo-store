@@ -20,6 +20,14 @@ class ProductStock extends Model
 
     public $timestamps = false;
 
+    protected function casts(): array
+    {
+        return [
+            'stock' => 'decimal:3',
+            'min_stock' => 'decimal:3',
+        ];
+    }
+
     /**
      * @return BelongsTo<Product, $this>
      */

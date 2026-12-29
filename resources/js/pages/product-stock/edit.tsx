@@ -50,6 +50,7 @@ export default function ProductStockEdit({
                                     id="stock"
                                     name="stock"
                                     type="number"
+                                    step="0.001"
                                     min="0"
                                     defaultValue={stock.stock}
                                     required
@@ -63,6 +64,7 @@ export default function ProductStockEdit({
                                     id="min_stock"
                                     name="min_stock"
                                     type="number"
+                                    step="0.001"
                                     min="0"
                                     defaultValue={stock.min_stock}
                                     required

@@ -30,7 +30,7 @@ class ApplyStockMovementAction
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $previous = $stock->stock;
+            $previous = (float) $stock->stock;
             $quantity = (float) $data['quantity'];
 
             if ($data['type'] === StockMovementType::In->value) {

@@ -106,7 +106,7 @@ test('store completed sale decrements product stock', function () {
         ],
     ])->assertRedirect();
 
-    expect(ProductStock::first()->stock)->toBe(15);
+    expect(ProductStock::first()->stock)->toBe('15.000');
     expect(StockMovement::count())->toBe(1);
     expect(SalePayment::count())->toBe(1);
 });
@@ -133,8 +133,8 @@ test('store completed sale creates stock movement', function () {
     ]);
 
     $movement = StockMovement::first();
-    expect($movement->previous_stock)->toBe(10);
-    expect($movement->current_stock)->toBe(7);
+    expect($movement->previous_stock)->toBe('10.000');
+    expect($movement->current_stock)->toBe('7.000');
     expect($movement->type->value)->toBe('OUT');
 });
 
@@ -211,7 +211,7 @@ test('update pending to completed triggers stock out', function () {
         ],
     ])->assertRedirect(route('sales.show', $sale));
 
-    expect(ProductStock::first()->stock)->toBe(6);
+    expect(ProductStock::first()->stock)->toBe('6.000');
     expect(StockMovement::count())->toBe(1);
     expect($sale->fresh()->payments)->toHaveCount(1);
     expect($sale->fresh()->payments->first()->payment_method)->toBe(PaymentMethod::DebitCard);
@@ -244,13 +244,13 @@ test('destroy completed sale reverses stock and creates stock movement', functio
         ->assertRedirect(route('sales.index'));
 
     $this->assertSoftDeleted($sale);
-    expect(ProductStock::first()->stock)->toBe(8);
+    expect(ProductStock::first()->stock)->toBe('8.000');
     expect(StockMovement::count())->toBe(1);
 
     $movement = StockMovement::first();
     expect($movement->type->value)->toBe('IN');
-    expect($movement->previous_stock)->toBe(5);
-    expect($movement->current_stock)->toBe(8);
+    expect($movement->previous_stock)->toBe('5.000');
+    expect($movement->current_stock)->toBe('8.000');
     expect($movement->reason)->toContain('Reversión venta');
 });
 
@@ -352,7 +352,7 @@ test('process sale stock out throws validation exception and rolls back when sto
     ]))->toThrow(ValidationException::class);
 
     expect(Sale::count())->toBe(0);
-    expect(ProductStock::first()->stock)->toBe(2);
+    expect(ProductStock::first()->stock)->toBe('2.000');
     expect(StockMovement::count())->toBe(0);
 
     $otherProduct = Product::factory()->create(['price' => 20]);
@@ -393,7 +393,7 @@ test('store rejects completed sale when duplicate product lines exceed stock', f
     ])->assertSessionHasErrors('items.1.quantity');
 
     expect(Sale::count())->toBe(0);
-    expect(ProductStock::first()->stock)->toBe(5);
+    expect(ProductStock::first()->stock)->toBe('5.000');
 });
 
 test('update to completed rejects when duplicate product lines exceed stock', function () {
@@ -501,7 +501,7 @@ test('store rejects completed sale without payments or mismatched payment sum', 
     ])->assertSessionHasErrors('payments');
 
     expect(Sale::count())->toBe(0);
-    expect(ProductStock::first()->stock)->toBe(10);
+    expect(ProductStock::first()->stock)->toBe('10.000');
 });
 
 test('store rejects cash payment when amount tendered is less than amount', function () {
@@ -556,7 +556,7 @@ test('update pending to completed requires payments matching total', function ()
     ])->assertSessionHasErrors('payments');
 
     expect($sale->fresh()->status)->toBe(SaleStatus::Pending);
-    expect(ProductStock::first()->stock)->toBe(10);
+    expect(ProductStock::first()->stock)->toBe('10.000');
 });
 
 test('update completed sale to cancelled reverses stock and creates stock movement', function () {
@@ -581,13 +581,13 @@ test('update completed sale to cancelled reverses stock and creates stock moveme
     ])->assertRedirect(route('sales.show', $sale));
 
     expect($sale->fresh()->status)->toBe(SaleStatus::Cancelled);
-    expect(ProductStock::first()->stock)->toBe(8);
+    expect(ProductStock::first()->stock)->toBe('8.000');
     expect(StockMovement::count())->toBe(1);
 
     $movement = StockMovement::first();
     expect($movement->type->value)->toBe('IN');
-    expect($movement->previous_stock)->toBe(5);
-    expect($movement->current_stock)->toBe(8);
+    expect($movement->previous_stock)->toBe('5.000');
+    expect($movement->current_stock)->toBe('8.000');
 });
 
 test('update rejects invalid sale status transitions', function () {

@@ -128,7 +128,7 @@ test('completed sale requires an open cash register for the branch', function ()
     ])->assertSessionHasErrors('branch_id');
 
     expect(Sale::count())->toBe(0);
-    expect(ProductStock::first()->stock)->toBe(10);
+    expect(ProductStock::first()->stock)->toBe('10.000');
 });
 
 test('multiple employees selling in the same branch record movements in the shared open register and close calculates exact arqueo', function () {

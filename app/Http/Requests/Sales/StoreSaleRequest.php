@@ -3,10 +3,10 @@
 namespace App\Http\Requests\Sales;
 
 use App\Actions\Sales\CreateSaleAction;
+use App\Concerns\ValidatesUnitQuantities;
 use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Models\CashRegister\CashRegister;
-use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,6 +20,8 @@ use Illuminate\Validation\Validator;
  */
 class StoreSaleRequest extends FormRequest
 {
+    use ValidatesUnitQuantities;
+
     public function authorize(): bool
     {
         return true;
@@ -71,30 +73,7 @@ class StoreSaleRequest extends FormRequest
                     ->unique()
                     ->values();
 
-                if ($productIds->isNotEmpty()) {
-                    $products = Product::query()
-                        ->whereIn('id', $productIds)
-                        ->get(['id', 'name', 'unit'])
-                        ->keyBy('id');
-
-                    foreach ($items as $index => $item) {
-                        $productId = $item['product_id'] ?? null;
-                        $quantity = $item['quantity'] ?? null;
-
-                        if (! is_numeric($productId) || ! is_numeric($quantity)) {
-                            continue;
-                        }
-
-                        $product = $products->get((int) $productId);
-
-                        if ($product?->unit?->isInteger() && floor((float) $quantity) != (float) $quantity) {
-                            $validator->errors()->add(
-                                "items.{$index}.quantity",
-                                "La cantidad para '{$product->unit->label()}' debe ser un número entero."
-                            );
-                        }
-                    }
-                }
+                $this->validateItemUnitQuantities($validator);
 
                 $payments = $this->input('payments');
                 $payments = is_array($payments) ? array_filter($payments, is_array(...)) : [];
@@ -190,7 +169,7 @@ class StoreSaleRequest extends FormRequest
 
                     $id = (int) $productId;
                     $available = (float) ($stocks->get($id)->stock ?? 0);
-                    $accumulated[$id] = ($accumulated[$id] ?? 0.0) + (float) $quantity;
+                    $accumulated[$id] = round(($accumulated[$id] ?? 0.0) + (float) $quantity, 3);
 
                     if ($accumulated[$id] > $available) {
                         $validator->errors()->add(

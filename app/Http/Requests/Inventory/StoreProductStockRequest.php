@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Inventory;
 
 use App\Actions\Inventory\UpsertProductStockAction;
+use App\Concerns\ValidatesUnitQuantities;
 use App\Models\Inventory\ProductStock;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /**
  * @phpstan-import-type UpsertProductStockInput from UpsertProductStockAction
@@ -14,6 +16,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StoreProductStockRequest extends FormRequest
 {
+    use ValidatesUnitQuantities;
+
     public function authorize(): bool
     {
         return $this->user()?->can('create', ProductStock::class) ?? false;
@@ -27,9 +31,24 @@ class StoreProductStockRequest extends FormRequest
         return [
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'branch_id' => ['required', 'integer', 'exists:branches,id'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'min_stock' => ['required', 'integer', 'min:0'],
+            'stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],
+            'min_stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],
             'location' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $this->validateUnitQuantities($validator, [
+                    'stock' => ['product_id' => $this->input('product_id'), 'quantity' => $this->input('stock')],
+                    'min_stock' => ['product_id' => $this->input('product_id'), 'quantity' => $this->input('min_stock')],
+                ]);
+            },
         ];
     }
 }
