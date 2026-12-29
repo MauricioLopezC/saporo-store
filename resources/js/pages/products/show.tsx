@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 
 export default function ProductsShow({
     product,
+    priceChanges = [],
 }: {
     product: App.Data.Catalog.ProductData;
+    priceChanges?: App.Data.Catalog.PriceChangeData[];
 }) {
     function handleDelete() {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
@@ -123,6 +125,143 @@ export default function ProductsShow({
                                     : '—'
                             }
                         />
+                    </div>
+                </div>
+
+                <div className="max-w-4xl overflow-hidden rounded-md border">
+                    <SectionTitle>Historial de precios</SectionTitle>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="border-b bg-muted/30">
+                                    <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                                        Fecha
+                                    </th>
+                                    <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                                        Usuario
+                                    </th>
+                                    <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
+                                        Precio
+                                    </th>
+                                    <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
+                                        Costo
+                                    </th>
+                                    <th className="px-4 py-2.5 text-right font-medium text-muted-foreground">
+                                        Porcentaje
+                                    </th>
+                                    <th className="px-4 py-2.5 text-left font-medium text-muted-foreground">
+                                        Motivo
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                                {priceChanges.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={6}
+                                            className="px-4 py-8 text-center text-muted-foreground"
+                                        >
+                                            Sin cambios de precio registrados.
+                                        </td>
+                                    </tr>
+                                )}
+                                {priceChanges.map((change) => (
+                                    <tr
+                                        key={change.id}
+                                        className="hover:bg-muted/30"
+                                    >
+                                        <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">
+                                            {change.created_at
+                                                ? new Date(
+                                                      change.created_at,
+                                                  ).toLocaleString('es', {
+                                                      day: '2-digit',
+                                                      month: '2-digit',
+                                                      year: 'numeric',
+                                                      hour: '2-digit',
+                                                      minute: '2-digit',
+                                                  })
+                                                : '—'}
+                                        </td>
+                                        <td className="px-4 py-2.5">
+                                            {change.user?.name ?? 'Sistema'}
+                                        </td>
+                                        <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
+                                            <span className="text-muted-foreground">
+                                                $
+                                                {Number(
+                                                    change.previous_price,
+                                                ).toFixed(2)}
+                                            </span>
+                                            <span className="mx-1.5 text-muted-foreground">
+                                                →
+                                            </span>
+                                            <span className="font-medium">
+                                                $
+                                                {Number(
+                                                    change.new_price,
+                                                ).toFixed(2)}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
+                                            {change.previous_cost !== null ||
+                                            change.new_cost !== null ? (
+                                                <>
+                                                    <span className="text-muted-foreground">
+                                                        {change.previous_cost !==
+                                                        null
+                                                            ? `$${Number(change.previous_cost).toFixed(2)}`
+                                                            : '—'}
+                                                    </span>
+                                                    <span className="mx-1.5 text-muted-foreground">
+                                                        →
+                                                    </span>
+                                                    <span className="font-medium">
+                                                        {change.new_cost !==
+                                                        null
+                                                            ? `$${Number(change.new_cost).toFixed(2)}`
+                                                            : '—'}
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <span className="text-muted-foreground">
+                                                    —
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
+                                            {change.percentage !== null ? (
+                                                <Badge
+                                                    variant={
+                                                        Number(
+                                                            change.percentage,
+                                                        ) >= 0
+                                                            ? 'default'
+                                                            : 'secondary'
+                                                    }
+                                                >
+                                                    {Number(change.percentage) >
+                                                    0
+                                                        ? '+'
+                                                        : ''}
+                                                    {Number(
+                                                        change.percentage,
+                                                    ).toFixed(2)}
+                                                    %
+                                                </Badge>
+                                            ) : (
+                                                <span className="text-muted-foreground">
+                                                    —
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-2.5 text-muted-foreground">
+                                            {change.reason ?? '—'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

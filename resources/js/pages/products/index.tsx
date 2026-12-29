@@ -5,8 +5,10 @@ import {
     TrashIcon,
     EyeIcon,
     SearchIcon,
+    PercentIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { index as bulkPricesIndex } from '@/actions/App/Http/Controllers/Catalog/BulkPriceUpdateController';
 import ProductController, {
     index as productsIndex,
 } from '@/actions/App/Http/Controllers/Catalog/ProductController';
@@ -113,12 +115,20 @@ export default function ProductsIndex({
                             {products.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href={ProductController.create.url()}>
-                            <PlusIcon />
-                            Nuevo producto
-                        </Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={bulkPricesIndex.url()}>
+                                <PercentIcon />
+                                Actualizar precios
+                            </Link>
+                        </Button>
+                        <Button asChild>
+                            <Link href={ProductController.create.url()}>
+                                <PlusIcon />
+                                Nuevo producto
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">

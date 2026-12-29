@@ -60,12 +60,37 @@ totals_by_method: App.Data.CashRegister.CashRegisterMethodTotalData[],
 };
 }
 namespace Catalog {
+export type BulkPricePreviewItemData = {
+product_id: number,
+sku: string,
+name: string,
+current_price: string,
+new_price: string,
+price_diff: string,
+current_cost: string | null,
+new_cost: string | null,
+cost_diff: string | null,
+};
 export type CategoryData = {
 id: number,
 name: string,
 description: string | null,
 is_active: boolean,
 products_count?: number,
+};
+export type PriceChangeData = {
+id: number,
+product_id: number,
+user_id: number | null,
+previous_price: string,
+new_price: string,
+previous_cost: string | null,
+new_cost: string | null,
+percentage: string | null,
+reason: string | null,
+batch_id: string | null,
+created_at: string | null,
+user?: App.Data.Shared.OptionData | null,
 };
 export type ProductData = {
 id: number,

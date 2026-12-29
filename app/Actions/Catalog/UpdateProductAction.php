@@ -2,7 +2,10 @@
 
 namespace App\Actions\Catalog;
 
+use App\Models\Catalog\PriceChange;
 use App\Models\Catalog\Product;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class UpdateProductAction
 {
@@ -22,9 +25,31 @@ class UpdateProductAction
      */
     public function handle(Product $product, array $data): Product
     {
-        $product->update($data);
+        return DB::transaction(function () use ($product, $data): Product {
+            $previousPrice = number_format((float) $product->price, 2, '.', '');
+            $previousCost = $product->cost !== null ? number_format((float) $product->cost, 2, '.', '') : null;
 
-        return $product;
+            $product->update($data);
+
+            $newPrice = number_format((float) $product->price, 2, '.', '');
+            $newCost = $product->cost !== null ? number_format((float) $product->cost, 2, '.', '') : null;
+
+            if ($previousPrice !== $newPrice || $previousCost !== $newCost) {
+                PriceChange::create([
+                    'product_id' => $product->id,
+                    'user_id' => Auth::id(),
+                    'previous_price' => $previousPrice,
+                    'new_price' => $newPrice,
+                    'previous_cost' => $previousCost,
+                    'new_cost' => $newCost,
+                    'percentage' => null,
+                    'reason' => 'Edición manual',
+                    'batch_id' => null,
+                ]);
+            }
+
+            return $product;
+        });
     }
 
     /**

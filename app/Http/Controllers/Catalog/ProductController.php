@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Catalog;
 use App\Actions\Catalog\CreateProductAction;
 use App\Actions\Catalog\DeleteProductAction;
 use App\Actions\Catalog\UpdateProductAction;
+use App\Data\Catalog\PriceChangeData;
 use App\Data\Catalog\ProductData;
 use App\Data\Sales\SaleProductOptionData;
 use App\Data\Shared\EnumOptionData;
@@ -118,8 +119,16 @@ class ProductController extends Controller
 
     public function show(Product $product): Response
     {
+        $priceChanges = $product->priceChanges()
+            ->with('user:id,name')
+            ->latest('created_at')
+            ->latest('id')
+            ->limit(50)
+            ->get();
+
         return Inertia::render('products/show', [
             'product' => ProductData::from($product->load('category:id,name', 'supplier:id,name')),
+            'priceChanges' => PriceChangeData::collect($priceChanges),
         ]);
     }
 

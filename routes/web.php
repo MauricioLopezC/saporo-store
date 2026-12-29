@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Branches\BranchController;
 use App\Http\Controllers\CashRegister\CashRegisterController;
+use App\Http\Controllers\Catalog\BulkPriceUpdateController;
 use App\Http\Controllers\Catalog\CategoryController;
 use App\Http\Controllers\Catalog\ProductController;
 use App\Http\Controllers\Customers\CustomerController;
@@ -23,6 +24,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('customers', CustomerController::class);
     Route::resource('categories', CategoryController::class)->except('show');
     Route::get('products/search', [ProductController::class, 'search'])->name('products.search');
+    Route::get('products/bulk-prices', [BulkPriceUpdateController::class, 'index'])->name('products.bulk-prices.index');
+    Route::post('products/bulk-prices/preview', [BulkPriceUpdateController::class, 'preview'])->name('products.bulk-prices.preview');
+    Route::post('products/bulk-prices', [BulkPriceUpdateController::class, 'store'])->name('products.bulk-prices.store');
     Route::resource('products', ProductController::class);
     Route::resource('users', UserController::class)->except('show');
     Route::resource('branches', BranchController::class)->except('show');
