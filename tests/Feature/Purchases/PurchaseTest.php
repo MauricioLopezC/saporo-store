@@ -395,3 +395,12 @@ test('products search supports supplier filter and returns cost', function () {
         ->assertJsonPath('0.id', $productA->id)
         ->assertJsonPath('0.cost', '75.50');
 });
+
+test('show keeps showing items of deleted products', function () {
+    $product = Product::factory()->create(['name' => 'Leche Entera']);
+    $item = PurchaseItem::factory()->create(['product_id' => $product->id]);
+    $product->delete();
+
+    $this->get(route('purchases.show', $item->purchase_id))
+        ->assertInertia(fn ($page) => $page->where('purchase.items.0.product.name', 'Leche Entera'));
+});

@@ -52,7 +52,7 @@ class GetDashboardMetricsAction
             ventas_hoy: (float) Sale::completed()->whereDate('created_at', today())->sum('total'),
             ventas_mes: (float) $ventasMes,
             ticket_promedio: $cantidadVentasMes > 0 ? round($ventasMes / $cantidadVentasMes, 2) : 0,
-            stock_bajo_count: ProductStock::whereColumn('stock', '<=', 'min_stock')->count(),
+            stock_bajo_count: ProductStock::whereHas('product')->whereColumn('stock', '<=', 'min_stock')->count(),
         );
     }
 
@@ -150,6 +150,7 @@ class GetDashboardMetricsAction
     public function getLowStockAlerts(): array
     {
         return ProductStock::with('product:id,name,sku,supplier_id', 'product.supplier:id,name', 'branch:id,name')
+            ->whereHas('product')
             ->whereColumn('stock', '<=', 'min_stock')
             ->orderByRaw('(stock - min_stock) ASC')
             ->limit(10)

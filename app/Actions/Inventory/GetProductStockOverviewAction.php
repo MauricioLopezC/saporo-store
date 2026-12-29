@@ -25,6 +25,7 @@ class GetProductStockOverviewAction
 
         return ProductStock::query()
             ->with('product:id,name,sku', 'branch:id,name')
+            ->whereHas('product')
             ->when($search !== '', fn ($q) => $q->where(
                 fn ($sub) => $sub->whereHas(
                     'product',

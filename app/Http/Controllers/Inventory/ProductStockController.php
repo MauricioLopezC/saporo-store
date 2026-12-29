@@ -82,6 +82,8 @@ class ProductStockController extends Controller
     {
         Gate::authorize('update', $productStock);
 
+        abort_if($productStock->product === null, 404);
+
         return Inertia::render('product-stock/edit', [
             'stock' => ProductStockData::from($productStock->load('product:id,name,sku', 'branch:id,name')),
         ]);

@@ -199,3 +199,12 @@ test('store rejects adjustment when no product stock exists for branch', functio
         'reason' => 'Test',
     ])->assertSessionHasErrors('quantity');
 });
+
+test('index keeps showing movements of deleted products', function () {
+    $product = Product::factory()->create(['name' => 'Leche Entera']);
+    StockMovement::factory()->create(['product_id' => $product->id]);
+    $product->delete();
+
+    $this->get(route('stock-movements.index'))
+        ->assertInertia(fn ($page) => $page->where('movements.data.0.product.name', 'Leche Entera'));
+});
