@@ -4,6 +4,8 @@ namespace App\Actions\Purchases;
 
 use App\Data\Purchases\LowStockSupplierGroupData;
 use App\Models\Inventory\ProductStock;
+use Illuminate\Support\Collection;
+use stdClass;
 
 class GetLowStockReplenishmentGroupsAction
 {
@@ -12,7 +14,8 @@ class GetLowStockReplenishmentGroupsAction
      */
     public function handle(?int $branchId = null): array
     {
-        return ProductStock::query()
+        /** @var Collection<int, stdClass&object{branch_id: int, branch_name: string, supplier_id: int, supplier_name: string, items_count: int}> $rows */
+        $rows = ProductStock::query()
             ->join('products', 'product_stock.product_id', '=', 'products.id')
             ->join('suppliers', 'products.supplier_id', '=', 'suppliers.id')
             ->join('branches', 'product_stock.branch_id', '=', 'branches.id')
@@ -33,13 +36,16 @@ class GetLowStockReplenishmentGroupsAction
             ->groupBy('product_stock.branch_id', 'branches.name', 'products.supplier_id', 'suppliers.name')
             ->orderByDesc('items_count')
             ->orderBy('suppliers.name')
-            ->get()
-            ->map(fn ($row): LowStockSupplierGroupData => new LowStockSupplierGroupData(
-                branch_id: (int) $row->branch_id,
-                branch_name: (string) $row->branch_name,
-                supplier_id: (int) $row->supplier_id,
-                supplier_name: (string) $row->supplier_name,
-                items_count: (int) $row->items_count,
+            ->toBase()
+            ->get();
+
+        return $rows
+            ->map(fn (stdClass $row): LowStockSupplierGroupData => new LowStockSupplierGroupData(
+                branch_id: $row->branch_id,
+                branch_name: $row->branch_name,
+                supplier_id: $row->supplier_id,
+                supplier_name: $row->supplier_name,
+                items_count: $row->items_count,
             ))
             ->all();
     }

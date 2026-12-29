@@ -10,7 +10,7 @@ class GenerateProductSkuAction
     public function handle(int $categoryId): string
     {
         $category = Category::find($categoryId);
-        $prefix = $this->deriveCategoryPrefix($category?->name ?? 'PROD');
+        $prefix = $this->deriveCategoryPrefix($category->name ?? 'PROD');
         $count = Product::withTrashed()->where('category_id', $categoryId)->count() + 1;
 
         return $prefix.'-'.str_pad((string) $count, 4, '0', STR_PAD_LEFT);

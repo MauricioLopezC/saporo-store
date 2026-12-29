@@ -2,10 +2,16 @@
 
 namespace App\Http\Requests\Suppliers;
 
+use App\Actions\Suppliers\CreateSupplierAction;
 use App\Models\Suppliers\Supplier;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type CreateSupplierInput from CreateSupplierAction
+ *
+ * @phpstan-method CreateSupplierInput validated($key = null, $default = null)
+ */
 class StoreSupplierRequest extends FormRequest
 {
     public function authorize(): bool

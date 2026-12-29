@@ -7,17 +7,20 @@ use App\Models\Purchases\Purchase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type UpdatePurchaseInput array{
+ *     branch_id: int|numeric-string,
+ *     supplier_id: int|numeric-string,
+ *     status: string,
+ *     invoice_number?: string|null,
+ *     notes?: string|null,
+ *     items: array<array{product_id: int|numeric-string, quantity: float|int|numeric-string, unit_cost: float|int|numeric-string}>,
+ * }
+ */
 class UpdatePurchaseAction
 {
     /**
-     * @param array{
-     *     branch_id: int,
-     *     supplier_id: int,
-     *     status: string,
-     *     invoice_number?: string|null,
-     *     notes?: string|null,
-     *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
-     * } $data
+     * @param  UpdatePurchaseInput  $data
      */
     public function handle(Purchase $purchase, array $data): Purchase
     {
@@ -54,7 +57,7 @@ class UpdatePurchaseAction
                 ];
             });
 
-            $total = round((float) $preparedItems->sum('subtotal'), 2);
+            $total = round($preparedItems->sum(fn (array $item): float => $item['subtotal']), 2);
             $invoiceNumber = isset($data['invoice_number']) && trim((string) $data['invoice_number']) !== ''
                 ? trim((string) $data['invoice_number'])
                 : null;
@@ -77,19 +80,12 @@ class UpdatePurchaseAction
                 $lockedPurchase->items()->create($item);
             }
 
-            return $lockedPurchase->fresh();
+            return $lockedPurchase->refresh();
         });
     }
 
     /**
-     * @param array{
-     *     branch_id: int,
-     *     supplier_id: int,
-     *     status: string,
-     *     invoice_number?: string|null,
-     *     notes?: string|null,
-     *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
-     * } $data
+     * @param  UpdatePurchaseInput  $data
      */
     public function __invoke(Purchase $purchase, array $data): Purchase
     {

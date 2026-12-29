@@ -32,6 +32,10 @@ class Sale extends Model
         ];
     }
 
+    /**
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
     public function scopeCompleted(Builder $query): Builder
     {
         return $query->where('status', SaleStatus::Completed);

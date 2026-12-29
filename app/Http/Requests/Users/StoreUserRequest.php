@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Actions\Users\CreateUserAction;
 use App\Enums\UserRole;
 use App\Models\Users\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -9,6 +10,11 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * @phpstan-import-type CreateUserInput from CreateUserAction
+ *
+ * @phpstan-method CreateUserInput validated($key = null, $default = null)
+ */
 class StoreUserRequest extends FormRequest
 {
     public function authorize(): bool

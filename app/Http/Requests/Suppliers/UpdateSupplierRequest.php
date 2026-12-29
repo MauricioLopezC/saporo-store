@@ -2,10 +2,16 @@
 
 namespace App\Http\Requests\Suppliers;
 
+use App\Actions\Suppliers\UpdateSupplierAction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type UpdateSupplierInput from UpdateSupplierAction
+ *
+ * @phpstan-method UpdateSupplierInput validated($key = null, $default = null)
+ */
 class UpdateSupplierRequest extends FormRequest
 {
     public function authorize(): bool

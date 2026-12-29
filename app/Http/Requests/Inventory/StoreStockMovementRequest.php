@@ -2,12 +2,19 @@
 
 namespace App\Http\Requests\Inventory;
 
+use App\Actions\Inventory\ApplyStockMovementAction;
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type ApplyStockMovementInput from ApplyStockMovementAction
+ *
+ * @phpstan-method ApplyStockMovementInput validated($key = null, $default = null)
+ */
 class StoreStockMovementRequest extends FormRequest
 {
     public function authorize(): bool
@@ -27,7 +34,11 @@ class StoreStockMovementRequest extends FormRequest
             'quantity' => [
                 'required',
                 'numeric',
-                function ($attribute, $value, $fail) {
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (! is_numeric($value)) {
+                        return;
+                    }
+
                     if ((float) $value == 0) {
                         $fail('La cantidad no puede ser cero.');
 

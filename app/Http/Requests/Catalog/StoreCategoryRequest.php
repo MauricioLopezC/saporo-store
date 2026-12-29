@@ -2,10 +2,16 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Actions\Catalog\CreateCategoryAction;
 use App\Models\Catalog\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type CreateCategoryInput from CreateCategoryAction
+ *
+ * @phpstan-method CreateCategoryInput validated($key = null, $default = null)
+ */
 class StoreCategoryRequest extends FormRequest
 {
     public function authorize(): bool

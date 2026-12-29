@@ -4,16 +4,19 @@ namespace App\Actions\Inventory;
 
 use App\Models\Inventory\ProductStock;
 
+/**
+ * @phpstan-type UpsertProductStockInput array{
+ *     product_id: int|numeric-string,
+ *     branch_id: int|numeric-string,
+ *     stock: int|numeric-string,
+ *     min_stock: int|numeric-string,
+ *     location?: string|null,
+ * }
+ */
 class UpsertProductStockAction
 {
     /**
-     * @param array{
-     *     product_id: int,
-     *     branch_id: int,
-     *     stock: int,
-     *     min_stock: int,
-     *     location?: string|null,
-     * } $data
+     * @param  UpsertProductStockInput  $data
      */
     public function handle(array $data): ProductStock
     {
@@ -32,13 +35,7 @@ class UpsertProductStockAction
     }
 
     /**
-     * @param array{
-     *     product_id: int,
-     *     branch_id: int,
-     *     stock: int,
-     *     min_stock: int,
-     *     location?: string|null,
-     * } $data
+     * @param  UpsertProductStockInput  $data
      */
     public function __invoke(array $data): ProductStock
     {

@@ -3,6 +3,7 @@
 namespace App\Actions\Purchases;
 
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 class GeneratePurchaseNumberAction
 {
@@ -18,10 +19,11 @@ class GeneratePurchaseNumberAction
                 'updated_at' => now(),
             ]);
 
+            /** @var stdClass&object{last_number: int|numeric-string} $sequence */
             $sequence = DB::table('purchase_sequences')
                 ->where('prefix', $prefix)
                 ->lockForUpdate()
-                ->first();
+                ->sole();
 
             $nextNumber = (int) $sequence->last_number + 1;
 

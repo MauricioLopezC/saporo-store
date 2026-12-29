@@ -35,18 +35,18 @@ class ProcessSaleStockOutAction
 
         foreach ($sale->items as $index => $item) {
             $stock = $stocks->get($item->product_id);
-            $previousStock = $stock?->stock ?? 0;
+            $previousStock = $stock->stock ?? 0;
 
             if (! $stock || $previousStock < (float) $item->quantity) {
                 $key = $errorKey ?? "items.{$index}.quantity";
-                $productName = $item->product?->name ?? "Producto #{$item->product_id}";
+                $productName = $item->product->name ?? "Producto #{$item->product_id}";
 
                 throw ValidationException::withMessages([
                     $key => "Stock insuficiente para '{$productName}'. Disponible: {$previousStock}",
                 ]);
             }
 
-            $stock->decrement('stock', $item->quantity);
+            $stock->decrement('stock', (float) $item->quantity);
             $stock->refresh();
             $currentStock = $stock->stock;
 

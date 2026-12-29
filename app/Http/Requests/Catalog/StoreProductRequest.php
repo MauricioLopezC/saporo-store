@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Actions\Catalog\CreateProductAction;
 use App\Enums\ProductUnit;
 use App\Models\Catalog\Product;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type CreateProductInput from CreateProductAction
+ *
+ * @phpstan-method CreateProductInput validated($key = null, $default = null)
+ */
 class StoreProductRequest extends FormRequest
 {
     public function authorize(): bool

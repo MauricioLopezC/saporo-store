@@ -4,17 +4,20 @@ namespace App\Actions\Suppliers;
 
 use App\Models\Suppliers\Supplier;
 
+/**
+ * @phpstan-type CreateSupplierInput array{
+ *     name: string,
+ *     contact_name?: string|null,
+ *     email?: string|null,
+ *     phone?: string|null,
+ *     address?: string|null,
+ *     is_active?: bool|int|string,
+ * }
+ */
 class CreateSupplierAction
 {
     /**
-     * @param array{
-     *     name: string,
-     *     contact_name?: string|null,
-     *     email?: string|null,
-     *     phone?: string|null,
-     *     address?: string|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  CreateSupplierInput  $data
      */
     public function handle(array $data): Supplier
     {
@@ -22,14 +25,7 @@ class CreateSupplierAction
     }
 
     /**
-     * @param array{
-     *     name: string,
-     *     contact_name?: string|null,
-     *     email?: string|null,
-     *     phone?: string|null,
-     *     address?: string|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  CreateSupplierInput  $data
      */
     public function __invoke(array $data): Supplier
     {

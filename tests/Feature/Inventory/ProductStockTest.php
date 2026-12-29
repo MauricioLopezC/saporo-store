@@ -182,3 +182,17 @@ test('create preselects active user default branch', function () {
             ->where('defaultBranchId', $branch->id)
         );
 });
+
+test('index leaves out stock of deleted products and its edit page returns 404', function () {
+    $active = ProductStock::factory()->create();
+    $deleted = ProductStock::factory()->create();
+    $deleted->product->delete();
+
+    $this->get(route('product-stock.index'))
+        ->assertInertia(fn ($page) => $page
+            ->has('stocks.data', 1)
+            ->where('stocks.data.0.id', $active->id)
+        );
+
+    $this->get(route('product-stock.edit', $deleted))->assertNotFound();
+});

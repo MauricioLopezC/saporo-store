@@ -34,7 +34,7 @@ class ProductStockController extends Controller
         $branchFilter = $request->filled('branch_id') ? $request->integer('branch_id') : null;
 
         $paginator = $getStockOverview->paginate([
-            'search' => (string) $request->input('search', ''),
+            'search' => $this->textInput($request, 'search'),
             'branch_id' => $branchFilter,
             'low_stock' => $request->boolean('low_stock'),
         ]);
@@ -81,6 +81,8 @@ class ProductStockController extends Controller
     public function edit(ProductStock $productStock): Response
     {
         Gate::authorize('update', $productStock);
+
+        abort_if($productStock->product === null, 404);
 
         return Inertia::render('product-stock/edit', [
             'stock' => ProductStockData::from($productStock->load('product:id,name,sku', 'branch:id,name')),

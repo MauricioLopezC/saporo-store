@@ -20,11 +20,12 @@ class GetProductStockOverviewAction
     public function buildQuery(array $filters = []): Builder
     {
         $search = trim((string) ($filters['search'] ?? ''));
-        $branchId = isset($filters['branch_id']) && $filters['branch_id'] !== '' ? (int) $filters['branch_id'] : null;
+        $branchId = $filters['branch_id'] ?? null;
         $lowStock = (bool) ($filters['low_stock'] ?? false);
 
         return ProductStock::query()
             ->with('product:id,name,sku', 'branch:id,name')
+            ->whereHas('product')
             ->when($search !== '', fn ($q) => $q->where(
                 fn ($sub) => $sub->whereHas(
                     'product',

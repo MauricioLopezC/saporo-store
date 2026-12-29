@@ -11,6 +11,15 @@ use App\Enums\SaleStatus;
 use App\Models\Sales\Sale;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type UpdateSaleInput array{
+ *     status: string,
+ *     discount?: float|int|numeric-string|null,
+ *     tax?: float|int|numeric-string|null,
+ *     notes?: string|null,
+ *     payments?: array<array{payment_method: string, amount: float|int|numeric-string, amount_tendered?: float|int|numeric-string|null, reference?: string|null}>|null,
+ * }
+ */
 class UpdateSaleAction
 {
     public function __construct(
@@ -21,13 +30,7 @@ class UpdateSaleAction
     ) {}
 
     /**
-     * @param array{
-     *     status: string,
-     *     discount?: float,
-     *     tax?: float,
-     *     notes?: string|null,
-     *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
-     * } $data
+     * @param  UpdateSaleInput  $data
      */
     public function handle(Sale $sale, array $data, ?int $userId = null): Sale
     {
@@ -46,7 +49,7 @@ class UpdateSaleAction
                 'notes' => $data['notes'] ?? null,
             ]);
 
-            $newStatus = $sale->fresh()->status;
+            $newStatus = $sale->status;
 
             if ($previousStatus === SaleStatus::Pending && $newStatus === SaleStatus::Completed) {
                 if (! empty($data['payments'])) {
@@ -54,9 +57,7 @@ class UpdateSaleAction
 
                     foreach ($data['payments'] as $payment) {
                         $isCash = $payment['payment_method'] === PaymentMethod::Cash->value;
-                        $amountTendered = $isCash && isset($payment['amount_tendered']) && $payment['amount_tendered'] !== ''
-                            ? $payment['amount_tendered']
-                            : null;
+                        $amountTendered = $isCash ? ($payment['amount_tendered'] ?? null) : null;
                         $reference = isset($payment['reference']) && trim((string) $payment['reference']) !== ''
                             ? trim((string) $payment['reference'])
                             : null;
@@ -84,13 +85,7 @@ class UpdateSaleAction
     }
 
     /**
-     * @param array{
-     *     status: string,
-     *     discount?: float,
-     *     tax?: float,
-     *     notes?: string|null,
-     *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
-     * } $data
+     * @param  UpdateSaleInput  $data
      */
     public function __invoke(Sale $sale, array $data, ?int $userId = null): Sale
     {

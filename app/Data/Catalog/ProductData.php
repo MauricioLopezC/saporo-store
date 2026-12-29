@@ -30,7 +30,7 @@ class ProductData extends Data
 
     public static function fromModel(Product $product): self
     {
-        $canViewCost = ! (auth()->check() && ! auth()->user()->isAdmin());
+        $canViewCost = auth()->user()?->isAdmin() ?? true;
 
         return new self(
             id: $product->id,

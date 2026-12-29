@@ -36,10 +36,12 @@ class SaleItem extends Model
     }
 
     /**
+     * Includes deleted products so that the history stays readable.
+     *
      * @return BelongsTo<Product, $this>
      */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 }

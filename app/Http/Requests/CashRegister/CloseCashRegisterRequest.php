@@ -2,9 +2,15 @@
 
 namespace App\Http\Requests\CashRegister;
 
+use App\Actions\CashRegister\CloseCashRegisterAction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * @phpstan-import-type CloseCashRegisterInput from CloseCashRegisterAction
+ *
+ * @phpstan-method CloseCashRegisterInput validated($key = null, $default = null)
+ */
 class CloseCashRegisterRequest extends FormRequest
 {
     public function authorize(): bool

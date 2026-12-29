@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Actions\Catalog\PreviewBulkPriceUpdateAction;
 use App\Models\Catalog\Product;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+/**
+ * @phpstan-import-type PreviewBulkPriceUpdateInput from PreviewBulkPriceUpdateAction
+ *
+ * @phpstan-method PreviewBulkPriceUpdateInput validated($key = null, $default = null)
+ */
 class PreviewBulkPriceUpdateRequest extends FormRequest
 {
     public function authorize(): bool

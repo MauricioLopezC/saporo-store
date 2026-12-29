@@ -4,14 +4,17 @@ namespace App\Actions\Inventory;
 
 use App\Models\Inventory\ProductStock;
 
+/**
+ * @phpstan-type UpdateProductStockInput array{
+ *     stock: int|numeric-string,
+ *     min_stock: int|numeric-string,
+ *     location?: string|null,
+ * }
+ */
 class UpdateProductStockAction
 {
     /**
-     * @param array{
-     *     stock: int,
-     *     min_stock: int,
-     *     location?: string|null,
-     * } $data
+     * @param  UpdateProductStockInput  $data
      */
     public function handle(ProductStock $productStock, array $data): ProductStock
     {
@@ -27,11 +30,7 @@ class UpdateProductStockAction
     }
 
     /**
-     * @param array{
-     *     stock: int,
-     *     min_stock: int,
-     *     location?: string|null,
-     * } $data
+     * @param  UpdateProductStockInput  $data
      */
     public function __invoke(ProductStock $productStock, array $data): ProductStock
     {

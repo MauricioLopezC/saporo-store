@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             ['email' => config('admin.email')],
             [
                 'name' => config('admin.name'),
-                'password' => Hash::make(config('admin.password')),
+                'password' => Hash::make(config()->string('admin.password')),
                 'role' => UserRole::Admin,
                 'email_verified_at' => now(),
             ]

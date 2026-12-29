@@ -20,8 +20,9 @@ return new class extends Migration
 
         $maxByPrefix = [];
 
+        /** @var stdClass&object{sale_number: string} $row */
         foreach (DB::table('sales')->select('sale_number')->get() as $row) {
-            if (preg_match('/^([A-Z0-9]+)-(\d+)$/', (string) $row->sale_number, $matches) === 1) {
+            if (preg_match('/^([A-Z0-9]+)-(\d+)$/', $row->sale_number, $matches) === 1) {
                 $prefix = substr($matches[1], 0, 10);
                 $number = (int) $matches[2];
                 $maxByPrefix[$prefix] = max($maxByPrefix[$prefix] ?? 0, $number);

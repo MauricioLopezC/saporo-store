@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests\CashRegister;
 
+use App\Actions\CashRegister\RecordCashMovementAction;
 use App\Enums\CashMovementType;
 use App\Enums\PaymentMethod;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type RecordCashMovementInput from RecordCashMovementAction
+ *
+ * @phpstan-method RecordCashMovementInput validated($key = null, $default = null)
+ */
 class StoreCashMovementRequest extends FormRequest
 {
     public function authorize(): bool

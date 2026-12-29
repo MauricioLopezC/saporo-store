@@ -32,9 +32,8 @@ class ProductController extends Controller
     {
         Gate::authorize('viewAny', Product::class);
 
-        $search = trim((string) $request->input('search', ''));
-        $hasStatusFilter = $request->filled('is_active')
-            && in_array((string) $request->input('is_active'), ['0', '1', 'true', 'false'], true);
+        $search = $this->textInput($request, 'search');
+        $hasStatusFilter = in_array($this->textInput($request, 'is_active'), ['0', '1', 'true', 'false'], true);
 
         $paginator = Product::query()
             ->with('category:id,name', 'supplier:id,name')
@@ -66,7 +65,7 @@ class ProductController extends Controller
     {
         Gate::authorize('viewAny', Product::class);
 
-        $ids = collect(explode(',', (string) $request->input('ids', '')))
+        $ids = collect(explode(',', $this->textInput($request, 'ids')))
             ->map(fn (string $id): string => trim($id))
             ->filter(fn (string $id): bool => ctype_digit($id))
             ->map(fn (string $id): int => (int) $id)
@@ -75,7 +74,7 @@ class ProductController extends Controller
             ->all();
 
         $products = $searchProducts->handle([
-            'q' => (string) $request->input('q', ''),
+            'q' => $this->textInput($request, 'q'),
             'branch_id' => $request->filled('branch_id') ? $request->integer('branch_id') : null,
             'supplier_id' => $request->filled('supplier_id') ? $request->integer('supplier_id') : null,
             'ids' => $ids,

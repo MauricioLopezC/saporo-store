@@ -27,7 +27,7 @@ class CustomerController extends Controller
         Gate::authorize('viewAny', Customer::class);
 
         $customers = $searchCustomers->handle([
-            'q' => (string) $request->input('q', ''),
+            'q' => $this->textInput($request, 'q'),
         ]);
 
         return response()->json(OptionData::collect($customers));

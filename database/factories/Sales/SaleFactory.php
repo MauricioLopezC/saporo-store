@@ -31,7 +31,7 @@ class SaleFactory extends Factory
         return [
             'sale_number' => 'VTA-'.fake()->unique()->numerify('####'),
             'branch_id' => Branch::factory(),
-            'customer_id' => fake()->optional() ? Customer::factory() : null,
+            'customer_id' => Customer::factory(),
             'user_id' => User::factory(),
             'status' => SaleStatus::Completed,
             'subtotal' => $subtotal,

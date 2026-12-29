@@ -11,14 +11,17 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type ReceivePurchaseInput array{
+ *     invoice_number?: string|null,
+ *     notes?: string|null,
+ *     update_product_cost?: bool|int|string,
+ * }
+ */
 class ReceivePurchaseAction
 {
     /**
-     * @param array{
-     *     invoice_number?: string|null,
-     *     notes?: string|null,
-     *     update_product_cost?: bool,
-     * } $data
+     * @param  ReceivePurchaseInput  $data
      */
     public function handle(Purchase $purchase, array $data = [], ?int $userId = null): Purchase
     {
@@ -115,16 +118,12 @@ class ReceivePurchaseAction
                 'received_at' => now(),
             ]);
 
-            return $lockedPurchase->fresh();
+            return $lockedPurchase->refresh();
         });
     }
 
     /**
-     * @param array{
-     *     invoice_number?: string|null,
-     *     notes?: string|null,
-     *     update_product_cost?: bool,
-     * } $data
+     * @param  ReceivePurchaseInput  $data
      */
     public function __invoke(Purchase $purchase, array $data = [], ?int $userId = null): Purchase
     {

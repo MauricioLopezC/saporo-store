@@ -2,12 +2,18 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Actions\Users\UpdateUserAction;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * @phpstan-import-type UpdateUserInput from UpdateUserAction
+ *
+ * @phpstan-method UpdateUserInput validated($key = null, $default = null)
+ */
 class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool

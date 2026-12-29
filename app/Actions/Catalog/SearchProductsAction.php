@@ -29,8 +29,6 @@ class SearchProductsAction
         $limit = max(1, min(100, (int) ($filters['limit'] ?? 20)));
 
         $ids = collect($filters['ids'] ?? [])
-            ->filter(fn (mixed $id): bool => is_int($id) || (is_string($id) && ctype_digit(trim($id))))
-            ->map(fn (mixed $id): int => (int) $id)
             ->unique()
             ->values();
 

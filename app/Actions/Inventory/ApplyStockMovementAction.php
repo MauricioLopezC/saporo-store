@@ -8,16 +8,19 @@ use App\Models\Inventory\StockMovement;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type ApplyStockMovementInput array{
+ *     product_id: int|numeric-string,
+ *     branch_id: int|numeric-string,
+ *     type: string,
+ *     quantity: float|int|numeric-string,
+ *     reason: string,
+ * }
+ */
 class ApplyStockMovementAction
 {
     /**
-     * @param array{
-     *     product_id: int,
-     *     branch_id: int,
-     *     type: string,
-     *     quantity: int|float,
-     *     reason: string,
-     * } $data
+     * @param  ApplyStockMovementInput  $data
      */
     public function handle(array $data, ?int $userId = null): StockMovement
     {
@@ -28,12 +31,13 @@ class ApplyStockMovementAction
                 ->firstOrFail();
 
             $previous = $stock->stock;
+            $quantity = (float) $data['quantity'];
 
             if ($data['type'] === StockMovementType::In->value) {
-                $stock->increment('stock', $data['quantity']);
-                $current = $previous + $data['quantity'];
+                $stock->increment('stock', $quantity);
+                $current = $previous + $quantity;
             } else {
-                $newStock = max(0, $previous + $data['quantity']);
+                $newStock = max(0, $previous + $quantity);
                 $stock->update(['stock' => $newStock]);
                 $current = $newStock;
             }
@@ -43,7 +47,7 @@ class ApplyStockMovementAction
                 'branch_id' => $data['branch_id'],
                 'user_id' => $userId ?? Auth::id(),
                 'type' => $data['type'],
-                'quantity' => abs($data['quantity']),
+                'quantity' => abs($quantity),
                 'previous_stock' => $previous,
                 'current_stock' => $current,
                 'reason' => $data['reason'],
@@ -52,13 +56,7 @@ class ApplyStockMovementAction
     }
 
     /**
-     * @param array{
-     *     product_id: int,
-     *     branch_id: int,
-     *     type: string,
-     *     quantity: int|float,
-     *     reason: string,
-     * } $data
+     * @param  ApplyStockMovementInput  $data
      */
     public function __invoke(array $data, ?int $userId = null): StockMovement
     {

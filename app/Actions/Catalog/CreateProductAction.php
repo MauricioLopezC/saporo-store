@@ -4,6 +4,20 @@ namespace App\Actions\Catalog;
 
 use App\Models\Catalog\Product;
 
+/**
+ * @phpstan-type CreateProductInput array{
+ *     name: string,
+ *     category_id: int|numeric-string,
+ *     price: float|int|numeric-string,
+ *     unit: string,
+ *     sku?: string|null,
+ *     barcode?: string|null,
+ *     description?: string|null,
+ *     cost?: float|int|numeric-string|null,
+ *     supplier_id?: int|numeric-string|null,
+ *     is_active?: bool|int|string,
+ * }
+ */
 class CreateProductAction
 {
     public function __construct(
@@ -11,18 +25,7 @@ class CreateProductAction
     ) {}
 
     /**
-     * @param array{
-     *     name: string,
-     *     category_id: int,
-     *     price: float|string,
-     *     unit: string,
-     *     sku?: string|null,
-     *     barcode?: string|null,
-     *     description?: string|null,
-     *     cost?: float|string|null,
-     *     supplier_id?: int|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  CreateProductInput  $data
      */
     public function handle(array $data): Product
     {
@@ -34,18 +37,7 @@ class CreateProductAction
     }
 
     /**
-     * @param array{
-     *     name: string,
-     *     category_id: int,
-     *     price: float|string,
-     *     unit: string,
-     *     sku?: string|null,
-     *     barcode?: string|null,
-     *     description?: string|null,
-     *     cost?: float|string|null,
-     *     supplier_id?: int|null,
-     *     is_active?: bool,
-     * } $data
+     * @param  CreateProductInput  $data
      */
     public function __invoke(array $data): Product
     {

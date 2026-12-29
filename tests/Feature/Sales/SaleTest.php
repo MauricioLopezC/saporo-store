@@ -10,6 +10,7 @@ use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use App\Models\Sales\Sale;
+use App\Models\Sales\SaleItem;
 use App\Models\Sales\SalePayment;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
@@ -682,3 +683,12 @@ test('create preselects active user default branch and show includes branch deta
             ->where('branch.phone', '555-1234')
         );
 });
+
+test('show and edit keep showing items of deleted products', function (string $routeName) {
+    $product = Product::factory()->create(['name' => 'Leche Entera']);
+    $item = SaleItem::factory()->create(['product_id' => $product->id]);
+    $product->delete();
+
+    $this->get(route($routeName, $item->sale_id))
+        ->assertInertia(fn ($page) => $page->where('sale.items.0.product.name', 'Leche Entera'));
+})->with(['sales.show', 'sales.edit']);

@@ -2,10 +2,16 @@
 
 namespace App\Http\Requests\Catalog;
 
+use App\Actions\Catalog\UpdateCategoryAction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @phpstan-import-type UpdateCategoryInput from UpdateCategoryAction
+ *
+ * @phpstan-method UpdateCategoryInput validated($key = null, $default = null)
+ */
 class UpdateCategoryRequest extends FormRequest
 {
     public function authorize(): bool
