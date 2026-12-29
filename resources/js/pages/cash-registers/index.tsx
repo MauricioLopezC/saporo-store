@@ -772,107 +772,114 @@ export default function CashRegistersIndex({
             {/* Modal de cierre y arqueo */}
             {canCloseCashRegister && (
                 <Dialog open={closeModalOpen} onOpenChange={setCloseModalOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Cierre y arqueo de caja</DialogTitle>
-                        <DialogDescription>
-                            Ingresa el efectivo real contado en cajón para
-                            calcular la diferencia y cerrar el turno.
-                        </DialogDescription>
-                    </DialogHeader>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Cierre y arqueo de caja</DialogTitle>
+                            <DialogDescription>
+                                Ingresa el efectivo real contado en cajón para
+                                calcular la diferencia y cerrar el turno.
+                            </DialogDescription>
+                        </DialogHeader>
 
-                    <form onSubmit={submitClose} className="space-y-4">
-                        <div className="rounded-md border bg-muted/30 p-3 text-sm">
-                            <div className="flex justify-between">
-                                <span className="text-muted-foreground">
-                                    Efectivo esperado en cajón
-                                </span>
-                                <span className="font-semibold tabular-nums">
-                                    {formatMoney(expectedCash)}
-                                </span>
+                        <form onSubmit={submitClose} className="space-y-4">
+                            <div className="rounded-md border bg-muted/30 p-3 text-sm">
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">
+                                        Efectivo esperado en cajón
+                                    </span>
+                                    <span className="font-semibold tabular-nums">
+                                        {formatMoney(expectedCash)}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="actual_closing_amount">
-                                Efectivo contado real *
-                            </Label>
-                            <Input
-                                id="actual_closing_amount"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={closeForm.data.actual_closing_amount}
-                                onChange={(e) =>
-                                    closeForm.setData(
-                                        'actual_closing_amount',
-                                        parseFloat(e.target.value) || 0,
-                                    )
-                                }
-                                required
-                                className="text-right tabular-nums"
-                            />
-                            <InputError
-                                message={closeForm.errors.actual_closing_amount}
-                            />
-                        </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="actual_closing_amount">
+                                    Efectivo contado real *
+                                </Label>
+                                <Input
+                                    id="actual_closing_amount"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={closeForm.data.actual_closing_amount}
+                                    onChange={(e) =>
+                                        closeForm.setData(
+                                            'actual_closing_amount',
+                                            parseFloat(e.target.value) || 0,
+                                        )
+                                    }
+                                    required
+                                    className="text-right tabular-nums"
+                                />
+                                <InputError
+                                    message={
+                                        closeForm.errors.actual_closing_amount
+                                    }
+                                />
+                            </div>
 
-                        <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
-                            <span className="text-muted-foreground">
-                                Diferencia estimada
-                            </span>
-                            <Badge
-                                variant={
-                                    previewDifference === 0
-                                        ? 'default'
+                            <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                                <span className="text-muted-foreground">
+                                    Diferencia estimada
+                                </span>
+                                <Badge
+                                    variant={
+                                        previewDifference === 0
+                                            ? 'default'
+                                            : previewDifference > 0
+                                              ? 'secondary'
+                                              : 'destructive'
+                                    }
+                                    className="tabular-nums"
+                                >
+                                    {previewDifference === 0
+                                        ? 'Exacto ($0.00)'
                                         : previewDifference > 0
-                                          ? 'secondary'
-                                          : 'destructive'
-                                }
-                                className="tabular-nums"
-                            >
-                                {previewDifference === 0
-                                    ? 'Exacto ($0.00)'
-                                    : previewDifference > 0
-                                      ? `Sobrante +${formatMoney(previewDifference)}`
-                                      : `Faltante ${formatMoney(previewDifference)}`}
-                            </Badge>
-                        </div>
+                                          ? `Sobrante +${formatMoney(previewDifference)}`
+                                          : `Faltante ${formatMoney(previewDifference)}`}
+                                </Badge>
+                            </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="close_notes">Notas de cierre</Label>
-                            <Input
-                                id="close_notes"
-                                value={closeForm.data.notes}
-                                onChange={(e) =>
-                                    closeForm.setData('notes', e.target.value)
-                                }
-                                placeholder="Opcional"
-                            />
-                            <InputError message={closeForm.errors.notes} />
-                        </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="close_notes">
+                                    Notas de cierre
+                                </Label>
+                                <Input
+                                    id="close_notes"
+                                    value={closeForm.data.notes}
+                                    onChange={(e) =>
+                                        closeForm.setData(
+                                            'notes',
+                                            e.target.value,
+                                        )
+                                    }
+                                    placeholder="Opcional"
+                                />
+                                <InputError message={closeForm.errors.notes} />
+                            </div>
 
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setCloseModalOpen(false)}
-                            >
-                                Cancelar
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={closeForm.processing}
-                            >
-                                <LockIcon />
-                                {closeForm.processing
-                                    ? 'Cerrando...'
-                                    : 'Confirmar cierre'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+                            <DialogFooter>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setCloseModalOpen(false)}
+                                >
+                                    Cancelar
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={closeForm.processing}
+                                >
+                                    <LockIcon />
+                                    {closeForm.processing
+                                        ? 'Cerrando...'
+                                        : 'Confirmar cierre'}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
             )}
         </>
     );

@@ -15,10 +15,14 @@ on:
       - workos
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  quality:
+  pint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -27,6 +31,19 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Dependencies
+        run: composer install --no-interaction --no-progress --no-scripts --prefer-dist
+
+      - name: Check PHP Code Style
+        run: composer lint:check
+
+  prettier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -38,21 +55,44 @@ jobs:
           cache: 'pnpm'
 
       - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Formatting
+        run: pnpm run format:check
+
+  frontend:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: eslint
+            script: lint:check
+          - check: types
+            script: types:check
+          - check: build
+            script: build
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Frontend
+        uses: ./.github/actions/setup-frontend
+
+      - name: Run Check
+        run: pnpm run ${{ matrix.script }}
+
+  # Required by the "Protect master" ruleset: passes only if every job above passed.
+  quality:
+    if: always()
+    needs: [pint, prettier, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify All Checks Passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-          pnpm install --frozen-lockfile
-
-      - name: Run Pint
-        run: composer lint
-
-      - name: Format Frontend
-        run: pnpm run format
-
-      - name: Lint Frontend
-        run: pnpm run lint
-
-      # - name: Commit Changes
-      #   uses: stefanzweifel/git-auto-commit-action@v7
-      #   with:
-      #     commit_message: fix code style
-      #     commit_options: '--no-verify'
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = "success" ] || exit 1
+          done
