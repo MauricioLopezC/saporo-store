@@ -16,6 +16,7 @@ use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -24,6 +25,8 @@ class ProductStockController extends Controller
 {
     public function index(Request $request, GetLowStockReplenishmentGroupsAction $getLowStockGroups): Response
     {
+        Gate::authorize('viewAny', ProductStock::class);
+
         $paginator = ProductStock::query()
             ->with('product:id,name,sku', 'branch:id,name')
             ->when($request->search, fn ($q) => $q->where(
@@ -53,6 +56,8 @@ class ProductStockController extends Controller
 
     public function create(Request $request): Response
     {
+        Gate::authorize('create', ProductStock::class);
+
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $userDefaultBranchId = $request->user()?->default_branch_id;
         $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
@@ -70,6 +75,8 @@ class ProductStockController extends Controller
 
     public function store(StoreProductStockRequest $request, UpsertProductStockAction $upsertProductStock): RedirectResponse
     {
+        Gate::authorize('create', ProductStock::class);
+
         $upsertProductStock->handle($request->validated());
 
         return to_route('product-stock.index')
@@ -78,6 +85,8 @@ class ProductStockController extends Controller
 
     public function edit(ProductStock $productStock): Response
     {
+        Gate::authorize('update', $productStock);
+
         return Inertia::render('product-stock/edit', [
             'stock' => ProductStockData::from($productStock->load('product:id,name,sku', 'branch:id,name')),
         ]);
@@ -85,6 +94,8 @@ class ProductStockController extends Controller
 
     public function update(UpdateProductStockRequest $request, ProductStock $productStock, UpdateProductStockAction $updateProductStock): RedirectResponse
     {
+        Gate::authorize('update', $productStock);
+
         $updateProductStock->handle($productStock, $request->validated());
 
         return to_route('product-stock.index')

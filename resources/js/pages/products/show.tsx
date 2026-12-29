@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeftIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import ProductController, {
     index as productsIndex,
@@ -11,6 +11,9 @@ export default function ProductsShow({
 }: {
     product: App.Data.Catalog.ProductData;
 }) {
+    const { auth } = usePage().props;
+    const canManageProducts = Boolean(auth.can?.manageProducts);
+    const canViewProductCost = Boolean(auth.can?.viewProductCost);
     function handleDelete() {
         if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
             router.delete(ProductController.destroy.url(product));
@@ -51,18 +54,25 @@ export default function ProductsShow({
                         </div>
                     </div>
 
-                    <div className="flex gap-2">
-                        <Button variant="outline" asChild>
-                            <Link href={ProductController.edit.url(product)}>
-                                <PencilIcon />
-                                Editar
-                            </Link>
-                        </Button>
-                        <Button variant="destructive" onClick={handleDelete}>
-                            <TrashIcon />
-                            Eliminar
-                        </Button>
-                    </div>
+                    {canManageProducts && (
+                        <div className="flex gap-2">
+                            <Button variant="outline" asChild>
+                                <Link
+                                    href={ProductController.edit.url(product)}
+                                >
+                                    <PencilIcon />
+                                    Editar
+                                </Link>
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                onClick={handleDelete}
+                            >
+                                <TrashIcon />
+                                Eliminar
+                            </Button>
+                        </div>
+                    )}
                 </div>
 
                 <div className="grid max-w-2xl gap-6 md:grid-cols-2">
@@ -95,19 +105,23 @@ export default function ProductsShow({
                             label="Precio de venta"
                             value={`$${Number(product.price).toFixed(2)}`}
                         />
-                        <Row
-                            label="Costo"
-                            value={
-                                product.cost
-                                    ? `$${Number(product.cost).toFixed(2)}`
-                                    : '—'
-                            }
-                        />
-                        {product.cost && (
-                            <Row
-                                label="Margen"
-                                value={`${(((Number(product.price) - Number(product.cost)) / Number(product.cost)) * 100).toFixed(1)}%`}
-                            />
+                        {canViewProductCost && (
+                            <>
+                                <Row
+                                    label="Costo"
+                                    value={
+                                        product.cost
+                                            ? `$${Number(product.cost).toFixed(2)}`
+                                            : '—'
+                                    }
+                                />
+                                {product.cost && (
+                                    <Row
+                                        label="Margen"
+                                        value={`${(((Number(product.price) - Number(product.cost)) / Number(product.cost)) * 100).toFixed(1)}%`}
+                                    />
+                                )}
+                            </>
                         )}
                         <Row
                             label="Registrado el"

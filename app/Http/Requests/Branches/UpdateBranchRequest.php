@@ -11,7 +11,7 @@ class UpdateBranchRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('update', $this->route('branch')) ?? false;
     }
 
     protected function prepareForValidation(): void

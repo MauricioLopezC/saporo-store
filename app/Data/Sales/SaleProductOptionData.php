@@ -33,6 +33,8 @@ class SaleProductOptionData extends Data
             $location = $stockRecord?->location;
         }
 
+        $canViewCost = ! (auth()->check() && ! auth()->user()->isAdmin());
+
         return new self(
             id: $product->id,
             name: $product->name,
@@ -42,7 +44,7 @@ class SaleProductOptionData extends Data
             unit: $product->unit,
             available_stock: $availableStock,
             location: $location,
-            cost: $product->cost !== null ? (string) $product->cost : null,
+            cost: $canViewCost && $product->cost !== null ? (string) $product->cost : null,
         );
     }
 }

@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeftIcon,
     PencilIcon,
@@ -34,6 +34,10 @@ export default function SalesShow({
     sale: App.Data.Sales.SaleData;
     branch: App.Data.Branches.BranchData | null;
 }) {
+    const { auth } = usePage().props;
+    const canModifySale =
+        sale.status === 'PENDING' ||
+        Boolean(auth.can?.cancelOrDeleteCompletedSales);
     const [printFormat, setPrintFormat] =
         useState<ReceiptPrintFormat>('thermal');
     const items = sale.items ?? [];
@@ -115,16 +119,23 @@ export default function SalesShow({
                             <PrinterIcon />
                             Imprimir A4
                         </Button>
-                        <Button variant="outline" asChild>
-                            <Link href={SaleController.edit.url(sale)}>
-                                <PencilIcon />
-                                Editar
-                            </Link>
-                        </Button>
-                        <Button variant="destructive" onClick={handleDelete}>
-                            <TrashIcon />
-                            Eliminar
-                        </Button>
+                        {canModifySale && (
+                            <>
+                                <Button variant="outline" asChild>
+                                    <Link href={SaleController.edit.url(sale)}>
+                                        <PencilIcon />
+                                        Editar
+                                    </Link>
+                                </Button>
+                                <Button
+                                    variant="destructive"
+                                    onClick={handleDelete}
+                                >
+                                    <TrashIcon />
+                                    Eliminar
+                                </Button>
+                            </>
+                        )}
                     </div>
                 </div>
 

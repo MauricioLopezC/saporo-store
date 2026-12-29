@@ -19,6 +19,7 @@ use App\Models\Suppliers\Supplier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -27,6 +28,8 @@ class ProductController extends Controller
 {
     public function index(Request $request): Response
     {
+        Gate::authorize('viewAny', Product::class);
+
         $search = trim((string) $request->input('search', ''));
         $hasStatusFilter = $request->filled('is_active')
             && in_array((string) $request->input('is_active'), ['0', '1', 'true', 'false'], true);
@@ -59,6 +62,8 @@ class ProductController extends Controller
 
     public function search(Request $request): JsonResponse
     {
+        Gate::authorize('viewAny', Product::class);
+
         $q = trim((string) $request->input('q', ''));
         $branchId = $request->filled('branch_id') ? $request->integer('branch_id') : null;
         $supplierId = $request->filled('supplier_id') ? $request->integer('supplier_id') : null;
@@ -96,6 +101,8 @@ class ProductController extends Controller
 
     public function create(): Response
     {
+        Gate::authorize('create', Product::class);
+
         return Inertia::render('products/create', [
             'categories' => OptionData::collect(
                 Category::query()->where('is_active', true)->orderBy('name', 'asc')->get(['id', 'name'])
@@ -110,6 +117,8 @@ class ProductController extends Controller
 
     public function store(StoreProductRequest $request, CreateProductAction $createProduct): RedirectResponse
     {
+        Gate::authorize('create', Product::class);
+
         $createProduct->handle($request->validated());
 
         return to_route('products.index')
@@ -118,6 +127,8 @@ class ProductController extends Controller
 
     public function show(Product $product): Response
     {
+        Gate::authorize('view', $product);
+
         return Inertia::render('products/show', [
             'product' => ProductData::from($product->load('category:id,name', 'supplier:id,name')),
         ]);
@@ -125,6 +136,8 @@ class ProductController extends Controller
 
     public function edit(Product $product): Response
     {
+        Gate::authorize('update', $product);
+
         return Inertia::render('products/edit', [
             'product' => ProductData::from($product),
             'categories' => OptionData::collect(
@@ -139,6 +152,8 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product, UpdateProductAction $updateProduct): RedirectResponse
     {
+        Gate::authorize('update', $product);
+
         $updateProduct->handle($product, $request->validated());
 
         return to_route('products.index')
@@ -147,6 +162,8 @@ class ProductController extends Controller
 
     public function destroy(Product $product, DeleteProductAction $deleteProduct): RedirectResponse
     {
+        Gate::authorize('delete', $product);
+
         $deleteProduct->handle($product);
 
         return to_route('products.index')

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Inventory;
 
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
+use App\Models\Inventory\StockMovement;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -11,7 +12,7 @@ class StoreStockMovementRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('create', StockMovement::class) ?? false;
     }
 
     /**

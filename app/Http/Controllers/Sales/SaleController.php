@@ -19,6 +19,7 @@ use App\Models\CashRegister\CashRegister;
 use App\Models\Sales\Sale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -27,6 +28,8 @@ class SaleController extends Controller
 {
     public function index(Request $request): Response
     {
+        Gate::authorize('viewAny', Sale::class);
+
         $paginator = Sale::query()
             ->with('branch:id,name', 'customer:id,name', 'user:id,name', 'payments')
             ->when($request->status, fn ($q) => $q->where('status', $request->status))
@@ -47,6 +50,8 @@ class SaleController extends Controller
 
     public function create(Request $request): Response
     {
+        Gate::authorize('create', Sale::class);
+
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $userDefaultBranchId = $request->user()?->default_branch_id;
         $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
@@ -67,6 +72,8 @@ class SaleController extends Controller
 
     public function store(StoreSaleRequest $request, CreateSaleAction $createSale): RedirectResponse
     {
+        Gate::authorize('create', Sale::class);
+
         $sale = $createSale->handle($request->validated());
 
         return to_route('sales.show', $sale)
@@ -75,6 +82,8 @@ class SaleController extends Controller
 
     public function show(Sale $sale): Response
     {
+        Gate::authorize('view', $sale);
+
         $sale->load('branch', 'customer:id,name', 'user:id,name', 'items.product:id,name,sku', 'payments');
 
         return Inertia::render('sales/show', [
@@ -85,6 +94,8 @@ class SaleController extends Controller
 
     public function edit(Sale $sale): Response
     {
+        Gate::authorize('update', $sale);
+
         return Inertia::render('sales/edit', [
             'sale' => SaleData::from($sale->load('items.product:id,name,sku', 'payments')),
             'statuses' => EnumOptionData::fromCases(SaleStatus::cases()),
@@ -98,6 +109,8 @@ class SaleController extends Controller
 
     public function update(UpdateSaleRequest $request, Sale $sale, UpdateSaleAction $updateSale): RedirectResponse
     {
+        Gate::authorize('update', $sale);
+
         $updateSale->handle($sale, $request->validated());
 
         return to_route('sales.show', $sale)
@@ -106,6 +119,8 @@ class SaleController extends Controller
 
     public function destroy(Sale $sale, DeleteSaleAction $deleteSale): RedirectResponse
     {
+        Gate::authorize('delete', $sale);
+
         $deleteSale->handle($sale);
 
         return to_route('sales.index')

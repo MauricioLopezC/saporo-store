@@ -19,6 +19,7 @@ use App\Models\Branches\Branch;
 use App\Models\CashRegister\CashRegister;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\LaravelData\PaginatedDataCollection;
@@ -27,6 +28,8 @@ class CashRegisterController extends Controller
 {
     public function index(Request $request, CalculateCashRegisterSummaryAction $calculateSummary): Response
     {
+        Gate::authorize('viewAny', CashRegister::class);
+
         $branches = Branch::query()
             ->where('is_active', true)
             ->orderBy('name')
@@ -77,6 +80,8 @@ class CashRegisterController extends Controller
 
     public function store(OpenCashRegisterRequest $request, OpenCashRegisterAction $openCashRegister): RedirectResponse
     {
+        Gate::authorize('open', CashRegister::class);
+
         $register = $openCashRegister->handle($request->validated());
 
         return to_route('cash-registers.index', ['branch_id' => $register->branch_id])
@@ -85,6 +90,8 @@ class CashRegisterController extends Controller
 
     public function show(CashRegister $cashRegister, CalculateCashRegisterSummaryAction $calculateSummary): Response
     {
+        Gate::authorize('view', $cashRegister);
+
         $cashRegister->load([
             'branch:id,name',
             'openedBy:id,name',
@@ -105,6 +112,8 @@ class CashRegisterController extends Controller
         CashRegister $cashRegister,
         RecordCashMovementAction $recordMovement,
     ): RedirectResponse {
+        Gate::authorize('recordMovement', $cashRegister);
+
         $recordMovement->handle($cashRegister, $request->validated());
 
         return to_route('cash-registers.index', ['branch_id' => $cashRegister->branch_id])
@@ -116,6 +125,8 @@ class CashRegisterController extends Controller
         CashRegister $cashRegister,
         CloseCashRegisterAction $closeCashRegister,
     ): RedirectResponse {
+        Gate::authorize('close', $cashRegister);
+
         $closed = $closeCashRegister->handle($cashRegister, $request->validated());
 
         return to_route('cash-registers.show', $closed)

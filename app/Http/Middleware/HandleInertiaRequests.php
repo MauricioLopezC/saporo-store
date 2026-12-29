@@ -42,6 +42,20 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user() ? UserData::from($request->user()) : null,
+                'can' => $request->user() ? [
+                    'viewProductCost' => $request->user()->isAdmin(),
+                    'manageProducts' => $request->user()->isAdmin(),
+                    'bulkUpdatePrices' => $request->user()->isAdmin(),
+                    'manageCategories' => $request->user()->isAdmin(),
+                    'manageSuppliers' => $request->user()->isAdmin(),
+                    'manageBranches' => $request->user()->isAdmin(),
+                    'manageUsers' => $request->user()->isAdmin(),
+                    'managePurchases' => $request->user()->isAdmin(),
+                    'manageProductStock' => $request->user()->isAdmin(),
+                    'createStockMovements' => $request->user()->isAdmin(),
+                    'cancelOrDeleteCompletedSales' => $request->user()->isAdmin(),
+                    'closeCashRegister' => $request->user()->isAdmin(),
+                ] : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
