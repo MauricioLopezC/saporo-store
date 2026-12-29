@@ -31,7 +31,7 @@ class ProductFactory extends Factory
             'cost' => fake()->optional()->randomFloat(2, 1, 5000),
             'unit' => fake()->randomElement(ProductUnit::cases())->value,
             'category_id' => Category::factory(),
-            'supplier_id' => fake()->optional() ? Supplier::factory() : null,
+            'supplier_id' => Supplier::factory(),
             'is_active' => true,
         ];
     }

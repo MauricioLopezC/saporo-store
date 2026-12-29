@@ -73,9 +73,7 @@ class CreateSaleAction
 
             foreach ($data['payments'] ?? [] as $payment) {
                 $isCash = $payment['payment_method'] === PaymentMethod::Cash->value;
-                $amountTendered = $isCash && isset($payment['amount_tendered']) && $payment['amount_tendered'] !== ''
-                    ? $payment['amount_tendered']
-                    : null;
+                $amountTendered = $isCash ? ($payment['amount_tendered'] ?? null) : null;
                 $reference = isset($payment['reference']) && trim((string) $payment['reference']) !== ''
                     ? trim((string) $payment['reference'])
                     : null;

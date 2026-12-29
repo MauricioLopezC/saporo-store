@@ -40,7 +40,7 @@ class ReverseSaleStockOutAction
             }
 
             $previous = $stock->stock;
-            $stock->increment('stock', $item->quantity);
+            $stock->increment('stock', (float) $item->quantity);
             $stock->refresh();
 
             StockMovement::create([

@@ -13,6 +13,8 @@ use App\Enums\SaleStatus;
 use App\Models\Inventory\ProductStock;
 use App\Models\Sales\Sale;
 use App\Models\Sales\SaleItem;
+use Illuminate\Support\Collection;
+use stdClass;
 
 class GetDashboardMetricsAction
 {
@@ -61,14 +63,18 @@ class GetDashboardMetricsAction
      */
     public function getSalesByDay(): array
     {
-        return Sale::completed()
+        /** @var Collection<int, stdClass&object{fecha: string, total: float|int|string}> $rows */
+        $rows = Sale::completed()
             ->where('created_at', '>=', now()->subDays(29)->startOfDay())
             ->selectRaw('DATE(created_at) as fecha, SUM(total) as total')
             ->groupBy('fecha')
             ->orderBy('fecha')
-            ->get()
-            ->map(fn ($row): SalesByDayData => new SalesByDayData(
-                fecha: (string) $row->fecha,
+            ->toBase()
+            ->get();
+
+        return $rows
+            ->map(fn (stdClass $row): SalesByDayData => new SalesByDayData(
+                fecha: $row->fecha,
                 total: (float) $row->total,
             ))
             ->all();
@@ -79,7 +85,8 @@ class GetDashboardMetricsAction
      */
     public function getTopProducts(): array
     {
-        return SaleItem::query()
+        /** @var Collection<int, stdClass&object{name: string, total_vendido: float|int|string, total_facturado: float|int|string}> $rows */
+        $rows = SaleItem::query()
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
             ->join('products', 'sale_items.product_id', '=', 'products.id')
             ->where('sales.status', SaleStatus::Completed)
@@ -90,9 +97,12 @@ class GetDashboardMetricsAction
             ->groupBy('products.id', 'products.name')
             ->orderByDesc('total_vendido')
             ->limit(5)
-            ->get()
-            ->map(fn ($row): TopProductData => new TopProductData(
-                name: (string) $row->name,
+            ->toBase()
+            ->get();
+
+        return $rows
+            ->map(fn (stdClass $row): TopProductData => new TopProductData(
+                name: $row->name,
                 total_vendido: (float) $row->total_vendido,
                 total_facturado: (float) $row->total_facturado,
             ))
@@ -104,7 +114,8 @@ class GetDashboardMetricsAction
      */
     public function getSalesByCategory(): array
     {
-        return SaleItem::query()
+        /** @var Collection<int, stdClass&object{name: string, total: float|int|string}> $rows */
+        $rows = SaleItem::query()
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
             ->join('products', 'sale_items.product_id', '=', 'products.id')
             ->join('categories', 'products.category_id', '=', 'categories.id')
@@ -115,9 +126,12 @@ class GetDashboardMetricsAction
             ->selectRaw('categories.name, SUM(sale_items.subtotal) as total')
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('total')
-            ->get()
-            ->map(fn ($row): SalesByCategoryData => new SalesByCategoryData(
-                name: (string) $row->name,
+            ->toBase()
+            ->get();
+
+        return $rows
+            ->map(fn (stdClass $row): SalesByCategoryData => new SalesByCategoryData(
+                name: $row->name,
                 total: (float) $row->total,
             ))
             ->all();
@@ -135,7 +149,7 @@ class GetDashboardMetricsAction
             ->map(fn (Sale $sale): RecentSaleData => new RecentSaleData(
                 id: $sale->id,
                 sale_number: $sale->sale_number,
-                customer: $sale->customer?->name ?? 'Consumidor final',
+                customer: $sale->customer->name ?? 'Consumidor final',
                 status: $sale->status,
                 status_label: $sale->status->label(),
                 total: (float) $sale->total,

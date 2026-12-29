@@ -102,7 +102,7 @@ class PurchaseController extends Controller
                 ->get();
 
             if ($defaultSupplierId === null && $lowStockRows->isNotEmpty()) {
-                $firstSupplierId = $lowStockRows->first()?->product?->supplier_id;
+                $firstSupplierId = $lowStockRows->first()->product?->supplier_id;
                 if ($firstSupplierId !== null && $suppliers->contains('id', $firstSupplierId)) {
                     $defaultSupplierId = $firstSupplierId;
                 }

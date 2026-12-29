@@ -69,7 +69,7 @@ class UpdateSaleRequest extends FormRequest
 
                         if ($totalQuantity > $available) {
                             $item = $sale->items->firstWhere('product_id', $productId);
-                            $productName = $item?->product?->name ?? "Producto #{$productId}";
+                            $productName = $item->product->name ?? "Producto #{$productId}";
                             $fail("Stock insuficiente para '{$productName}'. Disponible: {$available}");
 
                             return;

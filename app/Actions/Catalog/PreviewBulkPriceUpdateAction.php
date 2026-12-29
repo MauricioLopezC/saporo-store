@@ -92,7 +92,7 @@ class PreviewBulkPriceUpdateAction
             price_diff: $this->formatDecimal($newPrice - $currentPrice),
             current_cost: $currentCost !== null ? $this->formatDecimal($currentCost) : null,
             new_cost: $newCost !== null ? $this->formatDecimal($newCost) : null,
-            cost_diff: $currentCost !== null && $newCost !== null ? $this->formatDecimal($newCost - $currentCost) : null,
+            cost_diff: $currentCost !== null ? $this->formatDecimal($newCost - $currentCost) : null,
         );
     }
 

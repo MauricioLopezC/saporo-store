@@ -17,7 +17,7 @@ class CreatePurchaseAction
      * @param array{
      *     branch_id: int,
      *     supplier_id: int,
-     *     status: string,
+     *     status?: string,
      *     invoice_number?: string|null,
      *     notes?: string|null,
      *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
@@ -71,7 +71,7 @@ class CreatePurchaseAction
      * @param array{
      *     branch_id: int,
      *     supplier_id: int,
-     *     status: string,
+     *     status?: string,
      *     invoice_number?: string|null,
      *     notes?: string|null,
      *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
