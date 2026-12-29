@@ -23,9 +23,9 @@ class CreatePurchaseAction
      *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
      * } $data
      */
-    public function handle(array $data): Purchase
+    public function handle(array $data, ?int $userId = null): Purchase
     {
-        return DB::transaction(function () use ($data): Purchase {
+        return DB::transaction(function () use ($data, $userId): Purchase {
             $purchaseNumber = $this->generatePurchaseNumber->handle();
 
             $preparedItems = collect($data['items'])->map(function (array $item): array {
@@ -52,7 +52,7 @@ class CreatePurchaseAction
                 'purchase_number' => $purchaseNumber,
                 'branch_id' => $data['branch_id'],
                 'supplier_id' => $data['supplier_id'],
-                'user_id' => Auth::id(),
+                'user_id' => $userId ?? Auth::id(),
                 'status' => isset($data['status']) ? PurchaseStatus::from($data['status']) : PurchaseStatus::Draft,
                 'invoice_number' => $invoiceNumber,
                 'total' => $total,
@@ -77,8 +77,8 @@ class CreatePurchaseAction
      *     items: array<array{product_id: int, quantity: float|int|string, unit_cost: float|int|string}>,
      * } $data
      */
-    public function __invoke(array $data): Purchase
+    public function __invoke(array $data, ?int $userId = null): Purchase
     {
-        return $this->handle($data);
+        return $this->handle($data, $userId);
     }
 }

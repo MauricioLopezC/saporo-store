@@ -31,9 +31,9 @@ class CreateSaleAction
      *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
      * } $data
      */
-    public function handle(array $data): Sale
+    public function handle(array $data, ?int $userId = null): Sale
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $userId) {
             $saleNumber = $this->generateSaleNumber->handle($data['branch_id']);
 
             $itemSubtotals = collect($data['items'])->map(function ($item) {
@@ -52,7 +52,7 @@ class CreateSaleAction
                 'sale_number' => $saleNumber,
                 'branch_id' => $data['branch_id'],
                 'customer_id' => $data['customer_id'] ?? null,
-                'user_id' => Auth::id(),
+                'user_id' => $userId ?? Auth::id(),
                 'status' => $data['status'],
                 'subtotal' => $subtotal,
                 'discount' => $discount,
@@ -89,8 +89,9 @@ class CreateSaleAction
             }
 
             if ($sale->status === SaleStatus::Completed) {
-                $this->processStockOut->handle($sale);
-                $this->recordSaleCashMovements->handle($sale);
+                $actorId = $userId ?? Auth::id();
+                $this->processStockOut->handle($sale, userId: $actorId);
+                $this->recordSaleCashMovements->handle($sale, userId: $actorId);
             }
 
             return $sale;
@@ -110,8 +111,8 @@ class CreateSaleAction
      *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
      * } $data
      */
-    public function __invoke(array $data): Sale
+    public function __invoke(array $data, ?int $userId = null): Sale
     {
-        return $this->handle($data);
+        return $this->handle($data, $userId);
     }
 }

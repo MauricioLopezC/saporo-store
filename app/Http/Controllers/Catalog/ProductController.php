@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Catalog;
 
 use App\Actions\Catalog\CreateProductAction;
 use App\Actions\Catalog\DeleteProductAction;
+use App\Actions\Catalog\SearchProductsAction;
 use App\Actions\Catalog\UpdateProductAction;
 use App\Data\Catalog\PriceChangeData;
 use App\Data\Catalog\ProductData;
@@ -61,41 +62,24 @@ class ProductController extends Controller
         ]);
     }
 
-    public function search(Request $request): JsonResponse
+    public function search(Request $request, SearchProductsAction $searchProducts): JsonResponse
     {
         Gate::authorize('viewAny', Product::class);
 
-        $q = trim((string) $request->input('q', ''));
-        $branchId = $request->filled('branch_id') ? $request->integer('branch_id') : null;
-        $supplierId = $request->filled('supplier_id') ? $request->integer('supplier_id') : null;
         $ids = collect(explode(',', (string) $request->input('ids', '')))
-            ->map(fn (string $id) => trim($id))
-            ->filter(fn (string $id) => ctype_digit($id))
-            ->map(fn (string $id) => (int) $id)
+            ->map(fn (string $id): string => trim($id))
+            ->filter(fn (string $id): bool => ctype_digit($id))
+            ->map(fn (string $id): int => (int) $id)
             ->unique()
-            ->values();
+            ->values()
+            ->all();
 
-        $products = Product::query()
-            ->where('is_active', true)
-            ->when($ids->isNotEmpty(), fn ($query) => $query->whereIn('id', $ids->all()))
-            ->when($supplierId !== null && $ids->isEmpty(), fn ($query) => $query->where('supplier_id', $supplierId))
-            ->when($ids->isEmpty() && $q !== '', fn ($query) => $query->where(
-                fn ($subQuery) => $subQuery->where('name', 'like', "%{$q}%")
-                    ->orWhere('sku', 'like', "%{$q}%")
-                    ->orWhere('barcode', 'like', "%{$q}%")
-            ))
-            ->when($branchId !== null, fn ($query) => $query->with([
-                'productStock' => fn ($stockQuery) => $stockQuery
-                    ->where('branch_id', $branchId)
-                    ->select(['id', 'product_id', 'branch_id', 'stock', 'location']),
-            ]))
-            ->when($ids->isEmpty() && $q !== '', fn ($query) => $query->orderByRaw(
-                'CASE WHEN LOWER(barcode) = LOWER(?) THEN 0 WHEN LOWER(sku) = LOWER(?) THEN 1 ELSE 2 END',
-                [$q, $q],
-            ))
-            ->orderBy('name')
-            ->limit($ids->isNotEmpty() ? $ids->count() : 20)
-            ->get(['id', 'name', 'sku', 'barcode', 'price', 'cost', 'unit']);
+        $products = $searchProducts->handle([
+            'q' => (string) $request->input('q', ''),
+            'branch_id' => $request->filled('branch_id') ? $request->integer('branch_id') : null,
+            'supplier_id' => $request->filled('supplier_id') ? $request->integer('supplier_id') : null,
+            'ids' => $ids,
+        ]);
 
         return response()->json(SaleProductOptionData::collect($products));
     }
@@ -163,7 +147,7 @@ class ProductController extends Controller
     {
         Gate::authorize('update', $product);
 
-        $updateProduct->handle($product, $request->validated());
+        $updateProduct->handle($product, $request->validated(), $request->user()?->id);
 
         return to_route('products.index')
             ->with('success', 'Producto actualizado correctamente.');

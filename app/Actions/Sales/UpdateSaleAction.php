@@ -29,9 +29,9 @@ class UpdateSaleAction
      *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
      * } $data
      */
-    public function handle(Sale $sale, array $data): Sale
+    public function handle(Sale $sale, array $data, ?int $userId = null): Sale
     {
-        return DB::transaction(function () use ($sale, $data) {
+        return DB::transaction(function () use ($sale, $data, $userId) {
             $previousStatus = $sale->status;
 
             $discount = $data['discount'] ?? $sale->discount;
@@ -70,13 +70,13 @@ class UpdateSaleAction
                     }
                 }
 
-                $this->processStockOut->handle($sale->load('items.product'), 'status');
-                $this->recordSaleCashMovements->handle($sale->load('payments'), 'status');
+                $this->processStockOut->handle($sale->load('items.product'), 'status', $userId);
+                $this->recordSaleCashMovements->handle($sale->load('payments'), 'status', $userId);
             }
 
             if ($previousStatus === SaleStatus::Completed && $newStatus === SaleStatus::Cancelled) {
-                $this->reverseStockOut->handle($sale->load('items'));
-                $this->reverseSaleCashMovements->handle($sale->load('payments'));
+                $this->reverseStockOut->handle($sale->load('items'), $userId);
+                $this->reverseSaleCashMovements->handle($sale->load('payments'), $userId);
             }
 
             return $sale;
@@ -92,8 +92,8 @@ class UpdateSaleAction
      *     payments?: array<array{payment_method: string, amount: float, amount_tendered?: float|null, reference?: string|null}>,
      * } $data
      */
-    public function __invoke(Sale $sale, array $data): Sale
+    public function __invoke(Sale $sale, array $data, ?int $userId = null): Sale
     {
-        return $this->handle($sale, $data);
+        return $this->handle($sale, $data, $userId);
     }
 }

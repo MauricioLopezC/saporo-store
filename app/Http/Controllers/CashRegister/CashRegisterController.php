@@ -82,7 +82,7 @@ class CashRegisterController extends Controller
     {
         Gate::authorize('open', CashRegister::class);
 
-        $register = $openCashRegister->handle($request->validated());
+        $register = $openCashRegister->handle($request->validated(), $request->user()?->id);
 
         return to_route('cash-registers.index', ['branch_id' => $register->branch_id])
             ->with('success', 'Caja abierta correctamente.');
@@ -114,7 +114,7 @@ class CashRegisterController extends Controller
     ): RedirectResponse {
         Gate::authorize('recordMovement', $cashRegister);
 
-        $recordMovement->handle($cashRegister, $request->validated());
+        $recordMovement->handle($cashRegister, $request->validated(), $request->user()?->id);
 
         return to_route('cash-registers.index', ['branch_id' => $cashRegister->branch_id])
             ->with('success', 'Movimiento de caja registrado correctamente.');
@@ -127,7 +127,7 @@ class CashRegisterController extends Controller
     ): RedirectResponse {
         Gate::authorize('close', $cashRegister);
 
-        $closed = $closeCashRegister->handle($cashRegister, $request->validated());
+        $closed = $closeCashRegister->handle($cashRegister, $request->validated(), $request->user()?->id);
 
         return to_route('cash-registers.show', $closed)
             ->with('success', 'Caja cerrada correctamente.');

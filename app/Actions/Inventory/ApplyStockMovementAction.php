@@ -19,9 +19,9 @@ class ApplyStockMovementAction
      *     reason: string,
      * } $data
      */
-    public function handle(array $data): StockMovement
+    public function handle(array $data, ?int $userId = null): StockMovement
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $userId) {
             $stock = ProductStock::where('product_id', $data['product_id'])
                 ->where('branch_id', $data['branch_id'])
                 ->lockForUpdate()
@@ -41,7 +41,7 @@ class ApplyStockMovementAction
             return StockMovement::create([
                 'product_id' => $data['product_id'],
                 'branch_id' => $data['branch_id'],
-                'user_id' => Auth::id(),
+                'user_id' => $userId ?? Auth::id(),
                 'type' => $data['type'],
                 'quantity' => abs($data['quantity']),
                 'previous_stock' => $previous,
@@ -60,8 +60,8 @@ class ApplyStockMovementAction
      *     reason: string,
      * } $data
      */
-    public function __invoke(array $data): StockMovement
+    public function __invoke(array $data, ?int $userId = null): StockMovement
     {
-        return $this->handle($data);
+        return $this->handle($data, $userId);
     }
 }

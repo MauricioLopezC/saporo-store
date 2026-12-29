@@ -142,7 +142,7 @@ class PurchaseController extends Controller
     {
         Gate::authorize('create', Purchase::class);
 
-        $purchase = $createPurchase->handle($request->validated());
+        $purchase = $createPurchase->handle($request->validated(), $request->user()?->id);
 
         return to_route('purchases.show', $purchase)
             ->with('success', "Compra {$purchase->purchase_number} registrada correctamente.");
@@ -210,7 +210,7 @@ class PurchaseController extends Controller
     {
         Gate::authorize('receive', $purchase);
 
-        $receivePurchase->handle($purchase, $request->validated());
+        $receivePurchase->handle($purchase, $request->validated(), $request->user()?->id);
 
         return to_route('purchases.show', $purchase)
             ->with('success', "Mercadería de {$purchase->purchase_number} recibida y sumada al stock.");

@@ -23,9 +23,9 @@ class UpdateProductAction
      *     is_active?: bool,
      * } $data
      */
-    public function handle(Product $product, array $data): Product
+    public function handle(Product $product, array $data, ?int $userId = null, string $reason = 'Edición manual'): Product
     {
-        return DB::transaction(function () use ($product, $data): Product {
+        return DB::transaction(function () use ($product, $data, $userId, $reason): Product {
             $previousPrice = number_format((float) $product->price, 2, '.', '');
             $previousCost = $product->cost !== null ? number_format((float) $product->cost, 2, '.', '') : null;
 
@@ -37,13 +37,13 @@ class UpdateProductAction
             if ($previousPrice !== $newPrice || $previousCost !== $newCost) {
                 PriceChange::create([
                     'product_id' => $product->id,
-                    'user_id' => Auth::id(),
+                    'user_id' => $userId ?? Auth::id(),
                     'previous_price' => $previousPrice,
                     'new_price' => $newPrice,
                     'previous_cost' => $previousCost,
                     'new_cost' => $newCost,
                     'percentage' => null,
-                    'reason' => 'Edición manual',
+                    'reason' => $reason,
                     'batch_id' => null,
                 ]);
             }
@@ -66,8 +66,8 @@ class UpdateProductAction
      *     is_active?: bool,
      * } $data
      */
-    public function __invoke(Product $product, array $data): Product
+    public function __invoke(Product $product, array $data, ?int $userId = null, string $reason = 'Edición manual'): Product
     {
-        return $this->handle($product, $data);
+        return $this->handle($product, $data, $userId, $reason);
     }
 }

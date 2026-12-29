@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class RecordSaleCashMovementsAction
 {
-    public function handle(Sale $sale, string $errorKey = 'branch_id'): void
+    public function handle(Sale $sale, string $errorKey = 'branch_id', ?int $userId = null): void
     {
         $cashRegister = CashRegister::query()
             ->open()
@@ -28,7 +28,7 @@ class RecordSaleCashMovementsAction
 
         foreach ($sale->payments as $payment) {
             $cashRegister->movements()->create([
-                'user_id' => Auth::id() ?? $sale->user_id,
+                'user_id' => $userId ?? Auth::id() ?? $sale->user_id,
                 'type' => CashMovementType::Sale,
                 'payment_method' => $payment->payment_method,
                 'amount' => $payment->amount,
@@ -38,8 +38,8 @@ class RecordSaleCashMovementsAction
         }
     }
 
-    public function __invoke(Sale $sale, string $errorKey = 'branch_id'): void
+    public function __invoke(Sale $sale, string $errorKey = 'branch_id', ?int $userId = null): void
     {
-        $this->handle($sale, $errorKey);
+        $this->handle($sale, $errorKey, $userId);
     }
 }

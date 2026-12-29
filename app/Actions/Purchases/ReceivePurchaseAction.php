@@ -20,9 +20,9 @@ class ReceivePurchaseAction
      *     update_product_cost?: bool,
      * } $data
      */
-    public function handle(Purchase $purchase, array $data = []): Purchase
+    public function handle(Purchase $purchase, array $data = [], ?int $userId = null): Purchase
     {
-        return DB::transaction(function () use ($purchase, $data): Purchase {
+        return DB::transaction(function () use ($purchase, $data, $userId): Purchase {
             /** @var Purchase $lockedPurchase */
             $lockedPurchase = Purchase::query()
                 ->whereKey($purchase->id)
@@ -84,7 +84,7 @@ class ReceivePurchaseAction
                 StockMovement::create([
                     'product_id' => $item->product_id,
                     'branch_id' => $lockedPurchase->branch_id,
-                    'user_id' => Auth::id(),
+                    'user_id' => $userId ?? Auth::id(),
                     'type' => StockMovementType::In,
                     'quantity' => $quantity,
                     'previous_stock' => $previousStock,
@@ -126,8 +126,8 @@ class ReceivePurchaseAction
      *     update_product_cost?: bool,
      * } $data
      */
-    public function __invoke(Purchase $purchase, array $data = []): Purchase
+    public function __invoke(Purchase $purchase, array $data = [], ?int $userId = null): Purchase
     {
-        return $this->handle($purchase, $data);
+        return $this->handle($purchase, $data, $userId);
     }
 }

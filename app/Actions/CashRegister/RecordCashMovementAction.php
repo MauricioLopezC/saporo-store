@@ -21,9 +21,9 @@ class RecordCashMovementAction
      *     description: string,
      * } $data
      */
-    public function handle(CashRegister $cashRegister, array $data): CashMovement
+    public function handle(CashRegister $cashRegister, array $data, ?int $userId = null): CashMovement
     {
-        return DB::transaction(function () use ($cashRegister, $data): CashMovement {
+        return DB::transaction(function () use ($cashRegister, $data, $userId): CashMovement {
             $lockedRegister = CashRegister::query()
                 ->whereKey($cashRegister->getKey())
                 ->lockForUpdate()
@@ -44,7 +44,7 @@ class RecordCashMovementAction
             }
 
             return $lockedRegister->movements()->create([
-                'user_id' => Auth::id(),
+                'user_id' => $userId ?? Auth::id(),
                 'type' => $type,
                 'payment_method' => PaymentMethod::from($data['payment_method'] ?? PaymentMethod::Cash->value),
                 'amount' => $data['amount'],
@@ -61,8 +61,8 @@ class RecordCashMovementAction
      *     description: string,
      * } $data
      */
-    public function __invoke(CashRegister $cashRegister, array $data): CashMovement
+    public function __invoke(CashRegister $cashRegister, array $data, ?int $userId = null): CashMovement
     {
-        return $this->handle($cashRegister, $data);
+        return $this->handle($cashRegister, $data, $userId);
     }
 }

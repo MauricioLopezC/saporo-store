@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ReverseSaleCashMovementsAction
 {
-    public function handle(Sale $sale): void
+    public function handle(Sale $sale, ?int $userId = null): void
     {
         $sale->loadMissing('payments');
 
@@ -29,7 +29,7 @@ class ReverseSaleCashMovementsAction
 
         foreach ($sale->payments as $payment) {
             $cashRegister->movements()->create([
-                'user_id' => Auth::id() ?? $sale->user_id,
+                'user_id' => $userId ?? Auth::id() ?? $sale->user_id,
                 'type' => CashMovementType::SaleRefund,
                 'payment_method' => $payment->payment_method,
                 'amount' => $payment->amount,
@@ -39,8 +39,8 @@ class ReverseSaleCashMovementsAction
         }
     }
 
-    public function __invoke(Sale $sale): void
+    public function __invoke(Sale $sale, ?int $userId = null): void
     {
-        $this->handle($sale);
+        $this->handle($sale, $userId);
     }
 }
