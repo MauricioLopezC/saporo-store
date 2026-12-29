@@ -41,7 +41,7 @@ class CashRegisterController extends Controller
             : $branches->first()?->id;
 
         $selectedBranchId = $request->filled('branch_id')
-            ? (int) $request->input('branch_id')
+            ? $request->integer('branch_id')
             : $defaultBranchId;
 
         $activeRegister = null;
@@ -62,7 +62,7 @@ class CashRegisterController extends Controller
         $closedPaginator = CashRegister::query()
             ->closed()
             ->with(['branch:id,name', 'openedBy:id,name', 'closedBy:id,name'])
-            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', (int) $request->input('branch_id')))
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
             ->orderByDesc('closed_at')
             ->paginate(15)
             ->withQueryString();

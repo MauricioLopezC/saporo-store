@@ -34,7 +34,7 @@ class PurchaseController extends Controller
     {
         Gate::authorize('viewAny', Purchase::class);
 
-        $search = trim((string) $request->input('search', ''));
+        $search = $this->textInput($request, 'search');
 
         $paginator = Purchase::query()
             ->with('branch:id,name', 'supplier:id,name', 'user:id,name')
@@ -42,7 +42,7 @@ class PurchaseController extends Controller
                 fn ($sub) => $sub->where('purchase_number', 'like', "%{$search}%")
                     ->orWhere('invoice_number', 'like', "%{$search}%")
             ))
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $this->textInput($request, 'status')))
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
             ->when($request->filled('supplier_id'), fn ($q) => $q->where('supplier_id', $request->integer('supplier_id')))
             ->orderByDesc('created_at')

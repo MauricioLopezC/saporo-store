@@ -22,8 +22,10 @@ class UpdateBranchRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('sale_prefix')) {
-            $prefix = Str::upper(trim((string) $this->input('sale_prefix')));
+        $salePrefix = $this->input('sale_prefix');
+
+        if (is_string($salePrefix)) {
+            $prefix = Str::upper(trim($salePrefix));
             $this->merge([
                 'sale_prefix' => $prefix !== '' ? $prefix : null,
             ]);

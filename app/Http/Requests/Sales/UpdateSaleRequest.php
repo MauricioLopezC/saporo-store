@@ -8,6 +8,8 @@ use App\Enums\SaleStatus;
 use App\Models\CashRegister\CashRegister;
 use App\Models\Inventory\ProductStock;
 use App\Models\Sales\Sale;
+use App\Models\Sales\SaleItem;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -35,7 +37,7 @@ class UpdateSaleRequest extends FormRequest
                 'required',
                 'string',
                 'in:PENDING,COMPLETED,CANCELLED',
-                function ($attribute, $value, $fail) {
+                function (string $attribute, mixed $value, Closure $fail): void {
                     /** @var Sale $sale */
                     $sale = $this->route('sale');
 
@@ -59,7 +61,7 @@ class UpdateSaleRequest extends FormRequest
 
                     $quantitiesByProduct = $sale->items
                         ->groupBy('product_id')
-                        ->map(fn ($items) => (float) $items->sum('quantity'));
+                        ->map(fn ($items): float => $items->sum(fn (SaleItem $item): float => (float) $item->quantity));
 
                     if ($quantitiesByProduct->isEmpty()) {
                         return;
@@ -68,10 +70,11 @@ class UpdateSaleRequest extends FormRequest
                     $stocks = ProductStock::query()
                         ->where('branch_id', $sale->branch_id)
                         ->whereIn('product_id', $quantitiesByProduct->keys())
-                        ->pluck('stock', 'product_id');
+                        ->get(['product_id', 'stock'])
+                        ->keyBy('product_id');
 
                     foreach ($quantitiesByProduct as $productId => $totalQuantity) {
-                        $available = (float) ($stocks->get($productId) ?? 0);
+                        $available = (float) ($stocks->get($productId)->stock ?? 0);
 
                         if ($totalQuantity > $available) {
                             $item = $sale->items->firstWhere('product_id', $productId);
@@ -105,26 +108,25 @@ class UpdateSaleRequest extends FormRequest
                 $sale = $this->route('sale');
 
                 $payments = $this->input('payments');
+                $payments = is_array($payments) ? array_filter($payments, is_array(...)) : [];
 
-                if (is_array($payments)) {
-                    foreach ($payments as $index => $payment) {
-                        $method = $payment['payment_method'] ?? null;
-                        $amount = $payment['amount'] ?? null;
-                        $amountTendered = $payment['amount_tendered'] ?? null;
+                foreach ($payments as $index => $payment) {
+                    $method = $payment['payment_method'] ?? null;
+                    $amount = $payment['amount'] ?? null;
+                    $amountTendered = $payment['amount_tendered'] ?? null;
 
-                        if (
-                            $method === PaymentMethod::Cash->value
-                            && $amountTendered !== null
-                            && $amountTendered !== ''
-                            && is_numeric($amount)
-                            && is_numeric($amountTendered)
-                            && (float) $amountTendered < (float) $amount
-                        ) {
-                            $validator->errors()->add(
-                                "payments.{$index}.amount_tendered",
-                                'El monto recibido no puede ser menor al importe a pagar.'
-                            );
-                        }
+                    if (
+                        $method === PaymentMethod::Cash->value
+                        && $amountTendered !== null
+                        && $amountTendered !== ''
+                        && is_numeric($amount)
+                        && is_numeric($amountTendered)
+                        && (float) $amountTendered < (float) $amount
+                    ) {
+                        $validator->errors()->add(
+                            "payments.{$index}.amount_tendered",
+                            'El monto recibido no puede ser menor al importe a pagar.'
+                        );
                     }
                 }
 
@@ -143,9 +145,9 @@ class UpdateSaleRequest extends FormRequest
                 $tax = is_numeric($this->input('tax')) ? (float) $this->input('tax') : (float) $sale->tax;
                 $expectedTotal = round((float) $sale->subtotal - $discount + $tax, 2);
 
-                if (is_array($payments) && $payments !== []) {
+                if ($payments !== []) {
                     $paymentsSum = round(
-                        collect($payments)->sum(fn ($p): float => is_numeric($p['amount'] ?? null) ? (float) $p['amount'] : 0.0),
+                        collect($payments)->sum(fn (array $p): float => is_numeric($p['amount'] ?? null) ? (float) $p['amount'] : 0.0),
                         2
                     );
                 } elseif ($sale->payments()->exists()) {

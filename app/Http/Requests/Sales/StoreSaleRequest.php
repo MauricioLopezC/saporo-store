@@ -57,9 +57,10 @@ class StoreSaleRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $items = $this->input('items', []);
+                $items = $this->input('items');
+                $items = is_array($items) ? array_filter($items, is_array(...)) : [];
 
-                if (! is_array($items) || $items === []) {
+                if ($items === []) {
                     return;
                 }
 
@@ -95,28 +96,27 @@ class StoreSaleRequest extends FormRequest
                     }
                 }
 
-                $payments = $this->input('payments', []);
+                $payments = $this->input('payments');
+                $payments = is_array($payments) ? array_filter($payments, is_array(...)) : [];
                 $isCompleted = $this->input('status') === SaleStatus::Completed->value;
 
-                if (is_array($payments)) {
-                    foreach ($payments as $index => $payment) {
-                        $method = $payment['payment_method'] ?? null;
-                        $amount = $payment['amount'] ?? null;
-                        $amountTendered = $payment['amount_tendered'] ?? null;
+                foreach ($payments as $index => $payment) {
+                    $method = $payment['payment_method'] ?? null;
+                    $amount = $payment['amount'] ?? null;
+                    $amountTendered = $payment['amount_tendered'] ?? null;
 
-                        if (
-                            $method === PaymentMethod::Cash->value
-                            && $amountTendered !== null
-                            && $amountTendered !== ''
-                            && is_numeric($amount)
-                            && is_numeric($amountTendered)
-                            && (float) $amountTendered < (float) $amount
-                        ) {
-                            $validator->errors()->add(
-                                "payments.{$index}.amount_tendered",
-                                'El monto recibido no puede ser menor al importe a pagar.'
-                            );
-                        }
+                    if (
+                        $method === PaymentMethod::Cash->value
+                        && $amountTendered !== null
+                        && $amountTendered !== ''
+                        && is_numeric($amount)
+                        && is_numeric($amountTendered)
+                        && (float) $amountTendered < (float) $amount
+                    ) {
+                        $validator->errors()->add(
+                            "payments.{$index}.amount_tendered",
+                            'El monto recibido no puede ser menor al importe a pagar.'
+                        );
                     }
                 }
 
@@ -134,13 +134,13 @@ class StoreSaleRequest extends FormRequest
                     );
                 }
 
-                if (! is_array($payments) || $payments === []) {
+                if ($payments === []) {
                     $validator->errors()->add(
                         'payments',
                         'Debe registrar al menos un medio de pago para completar la venta.'
                     );
                 } else {
-                    $itemsSubtotal = collect($items)->sum(function ($item): float {
+                    $itemsSubtotal = collect($items)->sum(function (array $item): float {
                         $unitPrice = is_numeric($item['unit_price'] ?? null) ? (float) $item['unit_price'] : 0.0;
                         $itemDiscount = is_numeric($item['discount'] ?? null) ? (float) $item['discount'] : 0.0;
                         $quantity = is_numeric($item['quantity'] ?? null) ? (float) $item['quantity'] : 0.0;
@@ -153,7 +153,7 @@ class StoreSaleRequest extends FormRequest
                     $expectedTotal = round($itemsSubtotal - $discount + $tax, 2);
 
                     $paymentsSum = round(
-                        collect($payments)->sum(fn ($p): float => is_numeric($p['amount'] ?? null) ? (float) $p['amount'] : 0.0),
+                        collect($payments)->sum(fn (array $p): float => is_numeric($p['amount'] ?? null) ? (float) $p['amount'] : 0.0),
                         2
                     );
 
@@ -175,7 +175,8 @@ class StoreSaleRequest extends FormRequest
                 $stocks = ProductStock::query()
                     ->where('branch_id', (int) $this->input('branch_id'))
                     ->whereIn('product_id', $productIds)
-                    ->pluck('stock', 'product_id');
+                    ->get(['product_id', 'stock'])
+                    ->keyBy('product_id');
 
                 $accumulated = [];
 
@@ -188,7 +189,7 @@ class StoreSaleRequest extends FormRequest
                     }
 
                     $id = (int) $productId;
-                    $available = (float) ($stocks->get($id) ?? 0);
+                    $available = (float) ($stocks->get($id)->stock ?? 0);
                     $accumulated[$id] = ($accumulated[$id] ?? 0.0) + (float) $quantity;
 
                     if ($accumulated[$id] > $available) {

@@ -29,7 +29,7 @@ class ProductFactory extends Factory
             'description' => fake()->optional()->sentence(),
             'price' => fake()->randomFloat(2, 1, 10000),
             'cost' => fake()->optional()->randomFloat(2, 1, 5000),
-            'unit' => fake()->randomElement(ProductUnit::cases())->value,
+            'unit' => fake()->randomElement(ProductUnit::cases()),
             'category_id' => Category::factory(),
             'supplier_id' => Supplier::factory(),
             'is_active' => true,

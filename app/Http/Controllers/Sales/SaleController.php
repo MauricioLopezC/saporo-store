@@ -30,10 +30,12 @@ class SaleController extends Controller
     {
         Gate::authorize('viewAny', Sale::class);
 
+        $status = $this->textInput($request, 'status');
+
         $paginator = Sale::query()
             ->with('branch:id,name', 'customer:id,name', 'user:id,name', 'payments')
-            ->when($request->status, fn ($q) => $q->where('status', $request->status))
-            ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
+            ->when($status !== '', fn ($q) => $q->where('status', $status))
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
             ->orderByDesc('created_at')
             ->paginate(20)
             ->withQueryString();

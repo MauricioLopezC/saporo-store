@@ -26,12 +26,16 @@ class StockMovementController extends Controller
     {
         Gate::authorize('viewAny', StockMovement::class);
 
+        $type = $this->textInput($request, 'type');
+        $dateFrom = $this->textInput($request, 'date_from');
+        $dateTo = $this->textInput($request, 'date_to');
+
         $paginator = StockMovement::query()
             ->with('product:id,name,sku', 'branch:id,name', 'user:id,name')
-            ->when($request->type, fn ($q) => $q->where('type', $request->type))
-            ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
-            ->when($request->date_from, fn ($q) => $q->whereDate('created_at', '>=', $request->date_from))
-            ->when($request->date_to, fn ($q) => $q->whereDate('created_at', '<=', $request->date_to))
+            ->when($type !== '', fn ($q) => $q->where('type', $type))
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
+            ->when($dateFrom !== '', fn ($q) => $q->whereDate('created_at', '>=', $dateFrom))
+            ->when($dateTo !== '', fn ($q) => $q->whereDate('created_at', '<=', $dateTo))
             ->latest('created_at')
             ->paginate(20)
             ->withQueryString();

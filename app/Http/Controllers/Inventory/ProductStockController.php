@@ -34,7 +34,7 @@ class ProductStockController extends Controller
         $branchFilter = $request->filled('branch_id') ? $request->integer('branch_id') : null;
 
         $paginator = $getStockOverview->paginate([
-            'search' => (string) $request->input('search', ''),
+            'search' => $this->textInput($request, 'search'),
             'branch_id' => $branchFilter,
             'low_stock' => $request->boolean('low_stock'),
         ]);
