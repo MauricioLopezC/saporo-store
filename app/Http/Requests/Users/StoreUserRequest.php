@@ -25,6 +25,7 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             'role' => ['required', Rule::enum(UserRole::class)],
+            'default_branch_id' => ['nullable', 'integer', 'exists:branches,id'],
         ];
     }
 }

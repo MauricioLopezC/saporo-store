@@ -1,4 +1,5 @@
 import { useHttp } from '@inertiajs/react';
+import { MapPinIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { search as searchProducts } from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import { Input } from '@/components/ui/input';
@@ -6,12 +7,14 @@ import { Input } from '@/components/ui/input';
 interface ProductSearchSelectProps {
     selectedProduct: App.Data.Sales.SaleProductOptionData | null;
     onSelect: (product: App.Data.Sales.SaleProductOptionData) => void;
+    branchId?: number | '';
     required?: boolean;
 }
 
 export default function ProductSearchSelect({
     selectedProduct,
     onSelect,
+    branchId,
     required,
 }: ProductSearchSelectProps) {
     const [query, setQuery] = useState('');
@@ -48,8 +51,20 @@ export default function ProductSearchSelect({
 
     function runSearch(term: string) {
         const trimmed = term.trim();
+        const queryParams: Record<string, string | number> = {};
+
+        if (trimmed !== '') {
+            queryParams.q = trimmed;
+        }
+
+        if (branchId !== undefined && branchId !== '') {
+            queryParams.branch_id = Number(branchId);
+        }
+
         const url = searchProducts.url(
-            trimmed !== '' ? { query: { q: trimmed } } : undefined,
+            Object.keys(queryParams).length > 0
+                ? { query: queryParams }
+                : undefined,
         );
 
         searchHttp.cancel();
@@ -181,7 +196,7 @@ export default function ProductSearchSelect({
             />
 
             {open && (
-                <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border bg-background shadow-md">
+                <div className="absolute z-50 mt-1 max-h-64 w-full min-w-72 overflow-auto rounded-md border bg-background shadow-md">
                     {searchHttp.processing ? (
                         <div className="px-3 py-2 text-sm text-muted-foreground">
                             Buscando...
@@ -195,19 +210,50 @@ export default function ProductSearchSelect({
                             <button
                                 key={p.id}
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
+                                className="flex w-full flex-col gap-0.5 px-3 py-2 text-left text-sm hover:bg-accent"
                                 onMouseDown={() => selectProduct(p)}
                             >
-                                <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                                    {p.sku}
-                                </span>
-                                <span className="flex-1 truncate">
-                                    {p.name}
-                                </span>
-                                {p.barcode && (
-                                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                                        {p.barcode}
+                                <div className="flex w-full items-center gap-2">
+                                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                                        {p.sku}
                                     </span>
+                                    <span className="flex-1 truncate font-medium">
+                                        {p.name}
+                                    </span>
+                                    <span className="shrink-0 text-xs font-semibold tabular-nums">
+                                        ${Number(p.price).toFixed(2)}
+                                    </span>
+                                </div>
+                                {(p.available_stock !== null ||
+                                    p.location ||
+                                    p.barcode) && (
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                                        {p.available_stock !== null && (
+                                            <span
+                                                className={
+                                                    p.available_stock <= 0
+                                                        ? 'font-medium text-destructive'
+                                                        : 'text-emerald-700 dark:text-emerald-400'
+                                                }
+                                            >
+                                                Stock:{' '}
+                                                {Number(
+                                                    p.available_stock,
+                                                ).toLocaleString('es')}
+                                            </span>
+                                        )}
+                                        {p.location && (
+                                            <span className="inline-flex items-center gap-1">
+                                                <MapPinIcon className="size-3" />
+                                                {p.location}
+                                            </span>
+                                        )}
+                                        {p.barcode && (
+                                            <span className="font-mono">
+                                                {p.barcode}
+                                            </span>
+                                        )}
+                                    </div>
                                 )}
                             </button>
                         ))

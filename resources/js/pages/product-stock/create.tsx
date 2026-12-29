@@ -12,9 +12,11 @@ import { Label } from '@/components/ui/label';
 export default function ProductStockCreate({
     products,
     branches,
+    defaultBranchId,
 }: {
     products: App.Data.Shared.ProductOptionData[];
     branches: App.Data.Shared.OptionData[];
+    defaultBranchId: number | null;
 }) {
     return (
         <>
@@ -60,6 +62,11 @@ export default function ProductStockCreate({
                                 <select
                                     id="branch_id"
                                     name="branch_id"
+                                    defaultValue={
+                                        defaultBranchId !== null
+                                            ? String(defaultBranchId)
+                                            : ''
+                                    }
                                     required
                                     className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                                 >
@@ -102,6 +109,20 @@ export default function ProductStockCreate({
                                     required
                                 />
                                 <InputError message={errors.min_stock} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="location">
+                                    Ubicación en depósito / góndola
+                                </Label>
+                                <Input
+                                    id="location"
+                                    name="location"
+                                    type="text"
+                                    maxLength={100}
+                                    placeholder="Ej: Pasillo 2 - Estante B"
+                                />
+                                <InputError message={errors.location} />
                             </div>
 
                             <div className="flex gap-3 pt-2">

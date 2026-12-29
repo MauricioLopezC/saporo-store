@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Branches\Branch;
 use App\Models\Catalog\Category;
 use App\Models\Catalog\Product;
+use App\Models\Inventory\ProductStock;
 use App\Models\Suppliers\Supplier;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
@@ -149,4 +151,71 @@ test('search returns active matching products by name, sku, or barcode with limi
 
     Auth::logout();
     $this->getJson(route('products.search'))->assertUnauthorized();
+});
+
+test('search returns branch available stock, location, and prioritizes exact barcode match', function () {
+    $branch = Branch::factory()->create();
+    $otherBranch = Branch::factory()->create();
+
+    $partialMatch = Product::factory()->create([
+        'name' => 'A Tornillo 7791234',
+        'sku' => 'TOR-001',
+        'barcode' => '999779123400',
+        'is_active' => true,
+    ]);
+    $exactMatch = Product::factory()->create([
+        'name' => 'Z Martillo Galponero',
+        'sku' => 'MAR-001',
+        'barcode' => '7791234',
+        'is_active' => true,
+    ]);
+    $withoutStock = Product::factory()->create([
+        'name' => 'Destornillador 7791234',
+        'sku' => 'DES-001',
+        'barcode' => null,
+        'is_active' => true,
+    ]);
+
+    ProductStock::factory()->create([
+        'product_id' => $exactMatch->id,
+        'branch_id' => $branch->id,
+        'stock' => 14,
+        'location' => 'Pasillo 1 - Estante A',
+    ]);
+    ProductStock::factory()->create([
+        'product_id' => $exactMatch->id,
+        'branch_id' => $otherBranch->id,
+        'stock' => 99,
+        'location' => 'Otra Sucursal',
+    ]);
+    ProductStock::factory()->create([
+        'product_id' => $partialMatch->id,
+        'branch_id' => $branch->id,
+        'stock' => 5,
+        'location' => 'Góndola 2',
+    ]);
+
+    $response = $this->getJson(route('products.search', [
+        'q' => '7791234',
+        'branch_id' => $branch->id,
+    ]))->assertOk();
+
+    $data = $response->json();
+    expect($data)->toHaveCount(3)
+        ->and($data[0]['id'])->toBe($exactMatch->id)
+        ->and($data[0]['available_stock'])->toBe(14)
+        ->and($data[0]['location'])->toBe('Pasillo 1 - Estante A');
+
+    $noStockRow = collect($data)->firstWhere('id', $withoutStock->id);
+    expect($noStockRow['available_stock'])->toBe(0)
+        ->and($noStockRow['location'])->toBeNull();
+
+    $refreshed = $this->getJson(route('products.search', [
+        'branch_id' => $otherBranch->id,
+        'ids' => "{$exactMatch->id}",
+    ]))->assertOk()->json();
+
+    expect($refreshed)->toHaveCount(1)
+        ->and($refreshed[0]['available_stock'])->toBe(99)
+        ->and($refreshed[0]['location'])->toBe('Otra Sucursal');
 });

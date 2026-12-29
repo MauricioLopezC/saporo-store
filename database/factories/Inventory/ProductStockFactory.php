@@ -26,6 +26,7 @@ class ProductStockFactory extends Factory
             'branch_id' => Branch::factory(),
             'stock' => fake()->numberBetween(0, 500),
             'min_stock' => fake()->numberBetween(0, 20),
+            'location' => null,
         ];
     }
 }

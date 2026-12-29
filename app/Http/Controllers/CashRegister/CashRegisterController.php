@@ -32,9 +32,14 @@ class CashRegisterController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
+        $userDefaultBranchId = $request->user()?->default_branch_id;
+        $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
+            ? $userDefaultBranchId
+            : $branches->first()?->id;
+
         $selectedBranchId = $request->filled('branch_id')
             ? (int) $request->input('branch_id')
-            : $branches->first()?->id;
+            : $defaultBranchId;
 
         $activeRegister = null;
 

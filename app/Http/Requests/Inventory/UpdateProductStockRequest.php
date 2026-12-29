@@ -20,6 +20,7 @@ class UpdateProductStockRequest extends FormRequest
         return [
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
+            'location' => ['nullable', 'string', 'max:100'],
         ];
     }
 }

@@ -71,6 +71,9 @@ export default function UsersIndex({
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Rol
                                 </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Sucursal por defecto
+                                </th>
                                 <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                                     Acciones
                                 </th>
@@ -80,7 +83,7 @@ export default function UsersIndex({
                             {users.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={4}
+                                        colSpan={5}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         No hay usuarios registrados.
@@ -110,6 +113,9 @@ export default function UsersIndex({
                                         >
                                             {roleLabel(user.role)}
                                         </Badge>
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {user.default_branch?.name ?? '—'}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-2">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Sales;
 use App\Actions\Sales\CreateSaleAction;
 use App\Actions\Sales\DeleteSaleAction;
 use App\Actions\Sales\UpdateSaleAction;
+use App\Data\Branches\BranchData;
 use App\Data\Sales\SaleData;
 use App\Data\Shared\EnumOptionData;
 use App\Data\Shared\OptionData;
@@ -44,12 +45,17 @@ class SaleController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $userDefaultBranchId = $request->user()?->default_branch_id;
+        $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
+            ? $userDefaultBranchId
+            : null;
+
         return Inertia::render('sales/create', [
-            'branches' => OptionData::collect(
-                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
-            ),
+            'branches' => OptionData::collect($branches),
+            'defaultBranchId' => $defaultBranchId,
             'paymentMethods' => EnumOptionData::fromCases(PaymentMethod::cases()),
             'openCashRegisterBranchIds' => CashRegister::query()
                 ->open()
@@ -69,8 +75,11 @@ class SaleController extends Controller
 
     public function show(Sale $sale): Response
     {
+        $sale->load('branch', 'customer:id,name', 'user:id,name', 'items.product:id,name,sku', 'payments');
+
         return Inertia::render('sales/show', [
-            'sale' => SaleData::from($sale->load('branch:id,name', 'customer:id,name', 'user:id,name', 'items.product:id,name,sku', 'payments')),
+            'sale' => SaleData::from($sale),
+            'branch' => $sale->branch ? BranchData::from($sale->branch) : null,
         ]);
     }
 

@@ -13,10 +13,12 @@ import { Label } from '@/components/ui/label';
 export default function StockMovementCreate({
     products,
     branches,
+    defaultBranchId,
     types,
 }: {
     products: App.Data.Shared.ProductOptionData[];
     branches: App.Data.Shared.OptionData[];
+    defaultBranchId: number | null;
     types: App.Data.Shared.EnumOptionData[];
 }) {
     const [selectedType, setSelectedType] = useState('');
@@ -89,6 +91,11 @@ export default function StockMovementCreate({
                                 <select
                                     id="branch_id"
                                     name="branch_id"
+                                    defaultValue={
+                                        defaultBranchId !== null
+                                            ? String(defaultBranchId)
+                                            : ''
+                                    }
                                     required
                                     className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                                 >

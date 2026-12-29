@@ -43,12 +43,17 @@ class StockMovementController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $userDefaultBranchId = $request->user()?->default_branch_id;
+        $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
+            ? $userDefaultBranchId
+            : null;
+
         return Inertia::render('stock-movements/create', [
-            'branches' => OptionData::collect(
-                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
-            ),
+            'branches' => OptionData::collect($branches),
+            'defaultBranchId' => $defaultBranchId,
             'products' => ProductOptionData::collect(
                 Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku'])
             ),

@@ -146,6 +146,7 @@ export type ProductStockData = {
 id: number,
 stock: number,
 min_stock: number,
+location: string | null,
 product: App.Data.Shared.ProductOptionData,
 branch: App.Data.Shared.OptionData,
 };
@@ -203,6 +204,8 @@ sku: string,
 barcode: string | null,
 price: string,
 unit: App.Enums.ProductUnit,
+available_stock: number | null,
+location: string | null,
 };
 }
 namespace Shared {
@@ -237,6 +240,8 @@ id: number,
 name: string,
 email: string,
 role: App.Enums.UserRole,
+default_branch_id: number | null,
+default_branch?: App.Data.Shared.OptionData | null,
 email_verified_at: string | null,
 created_at: string | null,
 updated_at: string | null,

@@ -6,11 +6,13 @@ use App\Actions\Users\CreateUserAction;
 use App\Actions\Users\DeleteUserAction;
 use App\Actions\Users\UpdateUserAction;
 use App\Data\Shared\EnumOptionData;
+use App\Data\Shared\OptionData;
 use App\Data\Users\UserData;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
+use App\Models\Branches\Branch;
 use App\Models\Users\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -23,6 +25,7 @@ class UserController extends Controller
     public function index(): Response
     {
         $paginator = User::query()
+            ->with('defaultBranch:id,name')
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
@@ -37,6 +40,9 @@ class UserController extends Controller
     {
         return Inertia::render('users/create', [
             'roles' => EnumOptionData::fromCases(UserRole::cases()),
+            'branches' => OptionData::collect(
+                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+            ),
         ]);
     }
 
@@ -53,6 +59,9 @@ class UserController extends Controller
         return Inertia::render('users/edit', [
             'user' => UserData::from($user),
             'roles' => EnumOptionData::fromCases(UserRole::cases()),
+            'branches' => OptionData::collect(
+                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+            ),
         ]);
     }
 

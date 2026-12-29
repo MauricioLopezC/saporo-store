@@ -1,8 +1,17 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowLeftIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import {
+    ArrowLeftIcon,
+    PencilIcon,
+    PrinterIcon,
+    ReceiptTextIcon,
+    TrashIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
+import SaleReceiptPrint from '@/components/sale-receipt-print';
+import type { ReceiptPrintFormat } from '@/components/sale-receipt-print';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -18,9 +27,27 @@ const statusLabel: Record<string, string> = {
     CANCELLED: 'Cancelada',
 };
 
-export default function SalesShow({ sale }: { sale: App.Data.Sales.SaleData }) {
+export default function SalesShow({
+    sale,
+    branch,
+}: {
+    sale: App.Data.Sales.SaleData;
+    branch: App.Data.Branches.BranchData | null;
+}) {
+    const [printFormat, setPrintFormat] =
+        useState<ReceiptPrintFormat>('thermal');
     const items = sale.items ?? [];
     const payments = sale.payments ?? [];
+
+    function handlePrint(format: ReceiptPrintFormat) {
+        setPrintFormat(format);
+        requestAnimationFrame(() => {
+            setTimeout(() => {
+                window.print();
+            }, 50);
+        });
+    }
+
     function handleDelete() {
         if (confirm(`¿Eliminar la venta "${sale.sale_number}"?`)) {
             router.delete(SaleController.destroy.url(sale));
@@ -31,7 +58,13 @@ export default function SalesShow({ sale }: { sale: App.Data.Sales.SaleData }) {
         <>
             <Head title={sale.sale_number} />
 
-            <div className="space-y-6 p-6">
+            <SaleReceiptPrint
+                sale={sale}
+                branch={branch}
+                format={printFormat}
+            />
+
+            <div className="space-y-6 p-6 print:hidden">
                 <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                         <Button variant="ghost" size="icon" asChild>
@@ -67,7 +100,21 @@ export default function SalesShow({ sale }: { sale: App.Data.Sales.SaleData }) {
                             </p>
                         </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={() => handlePrint('thermal')}
+                        >
+                            <ReceiptTextIcon />
+                            Ticket 80mm
+                        </Button>
+                        <Button
+                            variant="outline"
+                            onClick={() => handlePrint('a4')}
+                        >
+                            <PrinterIcon />
+                            Imprimir A4
+                        </Button>
                         <Button variant="outline" asChild>
                             <Link href={SaleController.edit.url(sale)}>
                                 <PencilIcon />

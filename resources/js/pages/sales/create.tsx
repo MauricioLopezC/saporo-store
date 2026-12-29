@@ -1,7 +1,14 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { PlusIcon, TrashIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Head, Link, useForm, useHttp } from '@inertiajs/react';
+import {
+    AlertTriangleIcon,
+    MapPinIcon,
+    PlusIcon,
+    ScanBarcodeIcon,
+    TrashIcon,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
+import { search as searchProducts } from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
@@ -33,10 +40,12 @@ const emptyItem = (): SaleItemForm => ({
 
 export default function SalesCreate({
     branches,
+    defaultBranchId,
     paymentMethods,
     openCashRegisterBranchIds,
 }: {
     branches: App.Data.Shared.OptionData[];
+    defaultBranchId: number | null;
     paymentMethods: App.Data.Shared.EnumOptionData[];
     openCashRegisterBranchIds: number[];
 }) {
@@ -46,6 +55,22 @@ export default function SalesCreate({
         Record<number, App.Data.Sales.SaleProductOptionData>
     >({});
     const [isSinglePaymentAuto, setIsSinglePaymentAuto] = useState(true);
+    const [scanCode, setScanCode] = useState('');
+    const [scanFeedback, setScanFeedback] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
+
+    const scannerInputRef = useRef<HTMLInputElement>(null);
+
+    const scanHttp = useHttp<
+        Record<string, never>,
+        App.Data.Sales.SaleProductOptionData[]
+    >({});
+    const refreshStockHttp = useHttp<
+        Record<string, never>,
+        App.Data.Sales.SaleProductOptionData[]
+    >({});
 
     const { data, setData, post, processing, errors, transform } = useForm<{
         branch_id: number | '';
@@ -57,7 +82,7 @@ export default function SalesCreate({
         items: SaleItemForm[];
         payments: SalePaymentForm[];
     }>({
-        branch_id: '',
+        branch_id: defaultBranchId ?? '',
         customer_id: '',
         status: 'COMPLETED',
         discount: 0,
@@ -68,6 +93,45 @@ export default function SalesCreate({
     });
 
     const integerUnits = ['unidad', 'caja', 'docena', 'par'];
+
+    function handleBranchChange(nextValue: string) {
+        const nextBranchId: number | '' =
+            nextValue === '' ? '' : Number(nextValue);
+        setData('branch_id', nextBranchId);
+
+        const productIds = Object.keys(selectedProducts);
+
+        if (nextBranchId === '' || productIds.length === 0) {
+            return;
+        }
+
+        refreshStockHttp.cancel();
+        void refreshStockHttp
+            .get(
+                searchProducts.url({
+                    query: {
+                        branch_id: nextBranchId,
+                        ids: productIds.join(','),
+                    },
+                }),
+            )
+            .then((refreshed) => {
+                if (!refreshed) {
+                    return;
+                }
+
+                setSelectedProducts((prev) => {
+                    const next = { ...prev };
+
+                    for (const product of refreshed) {
+                        next[product.id] = product;
+                    }
+
+                    return next;
+                });
+            })
+            .catch(() => {});
+    }
 
     function addItem() {
         setData('items', [...data.items, emptyItem()]);
@@ -101,6 +165,107 @@ export default function SalesCreate({
         setData('items', updated);
     }
 
+    async function handleBarcodeScan() {
+        const trimmed = scanCode.trim();
+
+        if (trimmed === '') {
+            return;
+        }
+
+        setScanFeedback(null);
+        const queryParams: Record<string, string | number> = { q: trimmed };
+
+        if (data.branch_id !== '') {
+            queryParams.branch_id = Number(data.branch_id);
+        }
+
+        scanHttp.cancel();
+
+        try {
+            const results =
+                (await scanHttp.get(
+                    searchProducts.url({ query: queryParams }),
+                )) ?? [];
+            const lower = trimmed.toLowerCase();
+
+            const matched =
+                results.find(
+                    (p) =>
+                        p.barcode !== null && p.barcode.toLowerCase() === lower,
+                ) ??
+                results.find((p) => p.sku.toLowerCase() === lower) ??
+                null;
+
+            if (!matched) {
+                setScanFeedback({
+                    type: 'error',
+                    message: `No se encontró ningún producto con código o SKU "${trimmed}".`,
+                });
+                scannerInputRef.current?.select();
+
+                return;
+            }
+
+            setSelectedProducts((prev) => ({ ...prev, [matched.id]: matched }));
+
+            const existingIndex = data.items.findIndex(
+                (item) => item.product_id === matched.id,
+            );
+
+            if (existingIndex !== -1) {
+                const nextQty = Number(
+                    (data.items[existingIndex].quantity + 1).toFixed(3),
+                );
+                const updated = data.items.map((item, i) =>
+                    i === existingIndex ? { ...item, quantity: nextQty } : item,
+                );
+                setData('items', updated);
+                setScanFeedback({
+                    type: 'success',
+                    message: `+1 [${matched.sku}] ${matched.name} (cantidad: ${nextQty})`,
+                });
+            } else if (
+                data.items.length === 1 &&
+                data.items[0].product_id === ''
+            ) {
+                setData('items', [
+                    {
+                        product_id: matched.id,
+                        quantity: 1,
+                        unit_price: parseFloat(matched.price ?? '0'),
+                        discount: 0,
+                    },
+                ]);
+                setScanFeedback({
+                    type: 'success',
+                    message: `Agregado: [${matched.sku}] ${matched.name}`,
+                });
+            } else {
+                setData('items', [
+                    ...data.items,
+                    {
+                        product_id: matched.id,
+                        quantity: 1,
+                        unit_price: parseFloat(matched.price ?? '0'),
+                        discount: 0,
+                    },
+                ]);
+                setScanFeedback({
+                    type: 'success',
+                    message: `Agregado: [${matched.sku}] ${matched.name}`,
+                });
+            }
+
+            setScanCode('');
+            scannerInputRef.current?.focus();
+        } catch {
+            setScanFeedback({
+                type: 'error',
+                message: 'No se pudo buscar el código escaneado.',
+            });
+        }
+    }
+
     function updateItem(
         index: number,
         field: keyof SaleItemForm,
@@ -120,6 +285,51 @@ export default function SalesCreate({
     function itemSubtotal(item: SaleItemForm): number {
         return Math.max(0, (item.unit_price - item.discount) * item.quantity);
     }
+
+    const quantityByProduct = data.items.reduce<Record<number, number>>(
+        (acc, item) => {
+            if (item.product_id !== '') {
+                acc[item.product_id] =
+                    (acc[item.product_id] ?? 0) + (item.quantity || 0);
+            }
+
+            return acc;
+        },
+        {},
+    );
+
+    const insufficientStockProducts =
+        data.status === 'COMPLETED' && data.branch_id !== ''
+            ? Object.entries(quantityByProduct)
+                  .map(([productIdStr, requestedQty]) => {
+                      const product = selectedProducts[Number(productIdStr)];
+
+                      if (!product || product.available_stock === null) {
+                          return null;
+                      }
+
+                      if (requestedQty > product.available_stock) {
+                          return {
+                              product,
+                              requestedQty,
+                              availableStock: product.available_stock,
+                          };
+                      }
+
+                      return null;
+                  })
+                  .filter(
+                      (
+                          entry,
+                      ): entry is {
+                          product: App.Data.Sales.SaleProductOptionData;
+                          requestedQty: number;
+                          availableStock: number;
+                      } => entry !== null,
+                  )
+            : [];
+
+    const hasInsufficientStock = insufficientStockProducts.length > 0;
 
     const itemsSubtotal = data.items.reduce(
         (sum, item) => sum + itemSubtotal(item),
@@ -181,7 +391,7 @@ export default function SalesCreate({
                     description="Registra una venta con sus ítems"
                 />
 
-                <form onSubmit={submit} className="max-w-3xl space-y-6">
+                <form onSubmit={submit} className="max-w-4xl space-y-6">
                     {/* Cabecera */}
                     <div className="grid gap-5 sm:grid-cols-2">
                         <div className="grid gap-2">
@@ -190,7 +400,7 @@ export default function SalesCreate({
                                 id="branch_id"
                                 value={data.branch_id}
                                 onChange={(e) =>
-                                    setData('branch_id', Number(e.target.value))
+                                    handleBranchChange(e.target.value)
                                 }
                                 required
                                 className={selectClass}
@@ -252,6 +462,57 @@ export default function SalesCreate({
                         </div>
                     </div>
 
+                    {/* Escaneo rápido */}
+                    <div className="space-y-2 rounded-md border bg-muted/30 p-3">
+                        <Label
+                            htmlFor="barcode_scanner"
+                            className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                        >
+                            <ScanBarcodeIcon className="size-4" />
+                            Escaneo rápido (código de barras o SKU)
+                        </Label>
+                        <div className="flex gap-2">
+                            <Input
+                                ref={scannerInputRef}
+                                id="barcode_scanner"
+                                value={scanCode}
+                                onChange={(e) => setScanCode(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        void handleBarcodeScan();
+                                    }
+                                }}
+                                placeholder="Escanea un código de barras o escribe un SKU y presiona Enter..."
+                                autoComplete="off"
+                            />
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={
+                                    scanHttp.processing ||
+                                    scanCode.trim() === ''
+                                }
+                                onClick={() => void handleBarcodeScan()}
+                            >
+                                {scanHttp.processing
+                                    ? 'Buscando...'
+                                    : 'Agregar'}
+                            </Button>
+                        </div>
+                        {scanFeedback && (
+                            <p
+                                className={
+                                    scanFeedback.type === 'success'
+                                        ? 'text-xs text-emerald-700 dark:text-emerald-400'
+                                        : 'text-xs text-destructive'
+                                }
+                            >
+                                {scanFeedback.message}
+                            </p>
+                        )}
+                    </div>
+
                     {/* Ítems */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
@@ -296,145 +557,220 @@ export default function SalesCreate({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {data.items.map((item, index) => (
-                                        <tr key={index}>
-                                            <td className="px-3 py-2">
-                                                <ProductSearchSelect
-                                                    selectedProduct={
-                                                        item.product_id !== ''
-                                                            ? (selectedProducts[
-                                                                  item
-                                                                      .product_id
-                                                              ] ?? null)
-                                                            : null
-                                                    }
-                                                    onSelect={(product) =>
-                                                        selectProduct(
-                                                            index,
-                                                            product,
-                                                        )
-                                                    }
-                                                    required
-                                                />
-                                                <InputError
-                                                    message={
-                                                        (errors as any)[
-                                                            `items.${index}.product_id`
-                                                        ]
-                                                    }
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                <Input
-                                                    type="number"
-                                                    min={
-                                                        integerUnits.includes(
-                                                            selectedProducts[
-                                                                item.product_id as number
-                                                            ]?.unit ?? '',
-                                                        )
-                                                            ? '1'
-                                                            : '0.001'
-                                                    }
-                                                    step={
-                                                        integerUnits.includes(
-                                                            selectedProducts[
-                                                                item.product_id as number
-                                                            ]?.unit ?? '',
-                                                        )
-                                                            ? '1'
-                                                            : '0.001'
-                                                    }
-                                                    value={item.quantity}
-                                                    onChange={(e) =>
-                                                        updateItem(
-                                                            index,
-                                                            'quantity',
-                                                            parseFloat(
-                                                                e.target.value,
-                                                            ) || 0,
-                                                        )
-                                                    }
-                                                    required
-                                                    className="text-right"
-                                                />
-                                                <InputError
-                                                    message={
-                                                        (errors as any)[
-                                                            `items.${index}.quantity`
-                                                        ]
-                                                    }
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                <Input
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    value={item.unit_price}
-                                                    onChange={(e) =>
-                                                        updateItem(
-                                                            index,
-                                                            'unit_price',
-                                                            parseFloat(
-                                                                e.target.value,
-                                                            ) || 0,
-                                                        )
-                                                    }
-                                                    required
-                                                    className="text-right"
-                                                />
-                                                <InputError
-                                                    message={
-                                                        (errors as any)[
-                                                            `items.${index}.unit_price`
-                                                        ]
-                                                    }
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                <Input
-                                                    type="number"
-                                                    min="0"
-                                                    step="0.01"
-                                                    value={item.discount}
-                                                    onChange={(e) =>
-                                                        updateItem(
-                                                            index,
-                                                            'discount',
-                                                            parseFloat(
-                                                                e.target.value,
-                                                            ) || 0,
-                                                        )
-                                                    }
-                                                    className="text-right"
-                                                />
-                                            </td>
-                                            <td className="px-3 py-2 text-right font-medium tabular-nums">
-                                                ${itemSubtotal(item).toFixed(2)}
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-destructive hover:text-destructive"
-                                                    onClick={() =>
-                                                        removeItem(index)
-                                                    }
-                                                    disabled={
-                                                        data.items.length === 1
-                                                    }
-                                                >
-                                                    <TrashIcon className="h-4 w-4" />
-                                                </Button>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {data.items.map((item, index) => {
+                                        const selectedProduct =
+                                            item.product_id !== ''
+                                                ? (selectedProducts[
+                                                      item.product_id
+                                                  ] ?? null)
+                                                : null;
+                                        const totalRequested =
+                                            item.product_id !== ''
+                                                ? (quantityByProduct[
+                                                      item.product_id
+                                                  ] ?? 0)
+                                                : 0;
+                                        const exceedsStock =
+                                            data.status === 'COMPLETED' &&
+                                            data.branch_id !== '' &&
+                                            selectedProduct !== null &&
+                                            selectedProduct.available_stock !==
+                                                null &&
+                                            totalRequested >
+                                                selectedProduct.available_stock;
+
+                                        return (
+                                            <tr
+                                                key={index}
+                                                className={
+                                                    exceedsStock
+                                                        ? 'bg-destructive/5'
+                                                        : undefined
+                                                }
+                                            >
+                                                <td className="px-3 py-2 align-top">
+                                                    <ProductSearchSelect
+                                                        selectedProduct={
+                                                            selectedProduct
+                                                        }
+                                                        branchId={
+                                                            data.branch_id
+                                                        }
+                                                        onSelect={(product) =>
+                                                            selectProduct(
+                                                                index,
+                                                                product,
+                                                            )
+                                                        }
+                                                        required
+                                                    />
+                                                    {selectedProduct &&
+                                                        data.branch_id !== '' &&
+                                                        selectedProduct.available_stock !==
+                                                            null && (
+                                                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+                                                                <span
+                                                                    className={
+                                                                        exceedsStock
+                                                                            ? 'font-medium text-destructive'
+                                                                            : 'text-muted-foreground'
+                                                                    }
+                                                                >
+                                                                    {exceedsStock
+                                                                        ? `Stock insuficiente (disp: ${Number(selectedProduct.available_stock).toLocaleString('es')})`
+                                                                        : `Stock disponible: ${Number(selectedProduct.available_stock).toLocaleString('es')}`}
+                                                                </span>
+                                                                {selectedProduct.location && (
+                                                                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                                                                        <MapPinIcon className="size-3" />
+                                                                        {
+                                                                            selectedProduct.location
+                                                                        }
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    <InputError
+                                                        message={
+                                                            (errors as any)[
+                                                                `items.${index}.product_id`
+                                                            ]
+                                                        }
+                                                    />
+                                                </td>
+                                                <td className="px-3 py-2 align-top">
+                                                    <Input
+                                                        type="number"
+                                                        min={
+                                                            integerUnits.includes(
+                                                                selectedProduct?.unit ??
+                                                                    '',
+                                                            )
+                                                                ? '1'
+                                                                : '0.001'
+                                                        }
+                                                        step={
+                                                            integerUnits.includes(
+                                                                selectedProduct?.unit ??
+                                                                    '',
+                                                            )
+                                                                ? '1'
+                                                                : '0.001'
+                                                        }
+                                                        value={item.quantity}
+                                                        onChange={(e) =>
+                                                            updateItem(
+                                                                index,
+                                                                'quantity',
+                                                                parseFloat(
+                                                                    e.target
+                                                                        .value,
+                                                                ) || 0,
+                                                            )
+                                                        }
+                                                        required
+                                                        className={`text-right ${exceedsStock ? 'border-destructive focus-visible:ring-destructive' : ''}`}
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            (errors as any)[
+                                                                `items.${index}.quantity`
+                                                            ]
+                                                        }
+                                                    />
+                                                </td>
+                                                <td className="px-3 py-2 align-top">
+                                                    <Input
+                                                        type="number"
+                                                        min="0"
+                                                        step="0.01"
+                                                        value={item.unit_price}
+                                                        onChange={(e) =>
+                                                            updateItem(
+                                                                index,
+                                                                'unit_price',
+                                                                parseFloat(
+                                                                    e.target
+                                                                        .value,
+                                                                ) || 0,
+                                                            )
+                                                        }
+                                                        required
+                                                        className="text-right"
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            (errors as any)[
+                                                                `items.${index}.unit_price`
+                                                            ]
+                                                        }
+                                                    />
+                                                </td>
+                                                <td className="px-3 py-2 align-top">
+                                                    <Input
+                                                        type="number"
+                                                        min="0"
+                                                        step="0.01"
+                                                        value={item.discount}
+                                                        onChange={(e) =>
+                                                            updateItem(
+                                                                index,
+                                                                'discount',
+                                                                parseFloat(
+                                                                    e.target
+                                                                        .value,
+                                                                ) || 0,
+                                                            )
+                                                        }
+                                                        className="text-right"
+                                                    />
+                                                </td>
+                                                <td className="px-3 py-2 text-right align-top font-medium tabular-nums">
+                                                    $
+                                                    {itemSubtotal(item).toFixed(
+                                                        2,
+                                                    )}
+                                                </td>
+                                                <td className="px-3 py-2 align-top">
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() =>
+                                                            removeItem(index)
+                                                        }
+                                                        disabled={
+                                                            data.items
+                                                                .length === 1
+                                                        }
+                                                    >
+                                                        <TrashIcon className="h-4 w-4" />
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
                     </div>
+
+                    {hasInsufficientStock && (
+                        <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
+                            <div>
+                                <p className="font-medium">
+                                    Stock insuficiente en la sucursal
+                                    seleccionada
+                                </p>
+                                <p className="text-xs">
+                                    Ajusta las cantidades o guarda la venta como{' '}
+                                    <strong>Pendiente</strong> para continuar.
+                                </p>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Totales */}
                     <div className="ml-auto max-w-xs space-y-2 rounded-md border p-4">
@@ -533,7 +869,10 @@ export default function SalesCreate({
                     )}
 
                     <div className="flex gap-3">
-                        <Button type="submit" disabled={processing}>
+                        <Button
+                            type="submit"
+                            disabled={processing || hasInsufficientStock}
+                        >
                             {processing ? 'Guardando...' : 'Registrar venta'}
                         </Button>
                         <Button variant="outline" asChild>

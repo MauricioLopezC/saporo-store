@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Models\Branches\Branch;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -99,4 +100,31 @@ test('destroy prevents self deletion', function () {
         ->assertForbidden();
 
     $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
+});
+
+test('store and update persist user default branch', function () {
+    $branch = Branch::factory()->create(['is_active' => true]);
+
+    $this->post(route('users.store'), [
+        'name' => 'Cajero Central',
+        'email' => 'cajero@example.com',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+        'role' => UserRole::Employee->value,
+        'default_branch_id' => $branch->id,
+    ])->assertRedirect(route('users.index'));
+
+    $created = User::where('email', 'cajero@example.com')->firstOrFail();
+    expect($created->default_branch_id)->toBe($branch->id);
+
+    $otherBranch = Branch::factory()->create(['is_active' => true]);
+
+    $this->put(route('users.update', $created), [
+        'name' => 'Cajero Norte',
+        'email' => 'cajero@example.com',
+        'role' => UserRole::Employee->value,
+        'default_branch_id' => $otherBranch->id,
+    ])->assertRedirect(route('users.index'));
+
+    expect($created->fresh()->default_branch_id)->toBe($otherBranch->id);
 });

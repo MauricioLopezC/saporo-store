@@ -78,7 +78,7 @@ export default function ProductStockIndex({
                         <div className="relative w-64">
                             <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
-                                placeholder="Buscar por nombre o SKU..."
+                                placeholder="Buscar por nombre, SKU o ubicación..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="pl-9"
@@ -140,6 +140,9 @@ export default function ProductStockIndex({
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Sucursal
                                 </th>
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Ubicación
+                                </th>
                                 <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                                     Stock
                                 </th>
@@ -158,7 +161,7 @@ export default function ProductStockIndex({
                             {stocks.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={7}
+                                        colSpan={8}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         {search
@@ -177,6 +180,9 @@ export default function ProductStockIndex({
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {item.branch.name}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {item.location ?? '—'}
                                     </td>
                                     <td className="px-4 py-3 text-right tabular-nums">
                                         {item.stock}

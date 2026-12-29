@@ -70,6 +70,21 @@ export default function ProductStockEdit({
                                 <InputError message={errors.min_stock} />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="location">
+                                    Ubicación en depósito / góndola
+                                </Label>
+                                <Input
+                                    id="location"
+                                    name="location"
+                                    type="text"
+                                    maxLength={100}
+                                    defaultValue={stock.location ?? ''}
+                                    placeholder="Ej: Pasillo 2 - Estante B"
+                                />
+                                <InputError message={errors.location} />
+                            </div>
+
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing}>
                                     {processing

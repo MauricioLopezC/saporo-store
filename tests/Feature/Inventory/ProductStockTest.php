@@ -138,11 +138,47 @@ test('update modifies stock values', function () {
     $this->put(route('product-stock.update', $stock), [
         'stock' => 75,
         'min_stock' => 15,
+        'location' => 'Pasillo 2 - Estante B',
     ])->assertRedirect(route('product-stock.index'));
 
     $this->assertDatabaseHas('product_stock', [
         'id' => $stock->id,
         'stock' => 75,
         'min_stock' => 15,
+        'location' => 'Pasillo 2 - Estante B',
     ]);
+});
+
+test('store persists location and index filters by location', function () {
+    $product = Product::factory()->create();
+    $branch = Branch::factory()->create();
+
+    $this->post(route('product-stock.store'), [
+        'product_id' => $product->id,
+        'branch_id' => $branch->id,
+        'stock' => 25,
+        'min_stock' => 5,
+        'location' => 'Góndola 4 - Nivel 1',
+    ])->assertRedirect(route('product-stock.index'));
+
+    ProductStock::factory()->create(['location' => 'Depósito Sur']);
+
+    $this->get(route('product-stock.index', ['search' => 'Góndola 4']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('stocks.data', 1)
+            ->where('stocks.data.0.location', 'Góndola 4 - Nivel 1')
+        );
+});
+
+test('create preselects active user default branch', function () {
+    $branch = Branch::factory()->create(['is_active' => true]);
+    $this->user->update(['default_branch_id' => $branch->id]);
+
+    $this->get(route('product-stock.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('product-stock/create')
+            ->where('defaultBranchId', $branch->id)
+        );
 });

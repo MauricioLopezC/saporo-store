@@ -14,6 +14,7 @@ class UpdateUserAction
      *     email: string,
      *     password?: string|null,
      *     role: UserRole|string,
+     *     default_branch_id?: int|null,
      * } $data
      */
     public function handle(User $user, array $data): User
@@ -35,6 +36,7 @@ class UpdateUserAction
      *     email: string,
      *     password?: string|null,
      *     role: UserRole|string,
+     *     default_branch_id?: int|null,
      * } $data
      */
     public function __invoke(User $user, array $data): User

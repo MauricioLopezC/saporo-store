@@ -17,15 +17,25 @@ import {
 
 export default function UsersCreate({
     roles,
+    branches,
 }: {
     roles: App.Data.Shared.EnumOptionData[];
+    branches: App.Data.Shared.OptionData[];
 }) {
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm<{
+        name: string;
+        email: string;
+        password: string;
+        password_confirmation: string;
+        role: string;
+        default_branch_id: number | '';
+    }>({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
         role: 'employee',
+        default_branch_id: '',
     });
 
     function submit(e: React.FormEvent) {
@@ -90,6 +100,41 @@ export default function UsersCreate({
                             </SelectContent>
                         </Select>
                         <InputError message={errors.role} />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label>Sucursal por defecto</Label>
+                        <Select
+                            value={
+                                data.default_branch_id !== ''
+                                    ? String(data.default_branch_id)
+                                    : 'none'
+                            }
+                            onValueChange={(v) =>
+                                setData(
+                                    'default_branch_id',
+                                    v === 'none' ? '' : Number(v),
+                                )
+                            }
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Sin sucursal por defecto" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">
+                                    Sin sucursal por defecto
+                                </SelectItem>
+                                {branches.map((branch) => (
+                                    <SelectItem
+                                        key={branch.id}
+                                        value={String(branch.id)}
+                                    >
+                                        {branch.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <InputError message={errors.default_branch_id} />
                     </div>
 
                     <div className="grid gap-2">

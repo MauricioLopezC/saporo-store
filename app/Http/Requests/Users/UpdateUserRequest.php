@@ -25,6 +25,7 @@ class UpdateUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user)],
             'password' => ['nullable', 'string', Password::defaults(), 'confirmed'],
             'role' => ['required', Rule::enum(UserRole::class)],
+            'default_branch_id' => ['nullable', 'integer', 'exists:branches,id'],
         ];
     }
 }

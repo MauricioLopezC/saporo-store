@@ -13,6 +13,7 @@ class ProductStockData extends Data
         public int $id,
         public float $stock,
         public float $min_stock,
+        public ?string $location,
         public ProductOptionData $product,
         public OptionData $branch,
     ) {}
@@ -23,6 +24,7 @@ class ProductStockData extends Data
             id: $productStock->id,
             stock: (float) $productStock->stock,
             min_stock: (float) $productStock->min_stock,
+            location: $productStock->location,
             product: ProductOptionData::from($productStock->product),
             branch: OptionData::from($productStock->branch),
         );

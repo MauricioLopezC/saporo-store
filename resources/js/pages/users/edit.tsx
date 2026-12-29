@@ -18,14 +18,24 @@ import {
 export default function UsersEdit({
     user,
     roles,
+    branches,
 }: {
     user: App.Data.Users.UserData;
     roles: App.Data.Shared.EnumOptionData[];
+    branches: App.Data.Shared.OptionData[];
 }) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, put, processing, errors } = useForm<{
+        name: string;
+        email: string;
+        role: App.Enums.UserRole;
+        default_branch_id: number | '';
+        password: string;
+        password_confirmation: string;
+    }>({
         name: user.name,
         email: user.email,
         role: user.role,
+        default_branch_id: user.default_branch_id ?? '',
         password: '',
         password_confirmation: '',
     });
@@ -92,6 +102,41 @@ export default function UsersEdit({
                             </SelectContent>
                         </Select>
                         <InputError message={errors.role} />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label>Sucursal por defecto</Label>
+                        <Select
+                            value={
+                                data.default_branch_id !== ''
+                                    ? String(data.default_branch_id)
+                                    : 'none'
+                            }
+                            onValueChange={(v) =>
+                                setData(
+                                    'default_branch_id',
+                                    v === 'none' ? '' : Number(v),
+                                )
+                            }
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Sin sucursal por defecto" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">
+                                    Sin sucursal por defecto
+                                </SelectItem>
+                                {branches.map((branch) => (
+                                    <SelectItem
+                                        key={branch.id}
+                                        value={String(branch.id)}
+                                    >
+                                        {branch.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <InputError message={errors.default_branch_id} />
                     </div>
 
                     <div className="space-y-4 rounded-md border p-4">

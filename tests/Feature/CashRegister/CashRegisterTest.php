@@ -268,3 +268,16 @@ test('cancelling or deleting a completed sale records sale refund movements in t
             ->where('cashRegister.summary.total_refunds', '100.00')
         );
 });
+
+test('cash registers index defaults to authenticated user default branch', function () {
+    Branch::factory()->create(['name' => 'A Casa Central', 'is_active' => true]);
+    $userBranch = Branch::factory()->create(['name' => 'Z Sucursal Sur', 'is_active' => true]);
+    $this->user->update(['default_branch_id' => $userBranch->id]);
+
+    $this->get(route('cash-registers.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('cash-registers/index')
+            ->where('selectedBranchId', $userBranch->id)
+        );
+});

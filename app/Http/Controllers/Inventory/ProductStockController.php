@@ -25,10 +25,12 @@ class ProductStockController extends Controller
     {
         $paginator = ProductStock::query()
             ->with('product:id,name,sku', 'branch:id,name')
-            ->when($request->search, fn ($q) => $q->whereHas(
-                'product',
-                fn ($q) => $q->where('name', 'like', "%{$request->search}%")
-                    ->orWhere('sku', 'like', "%{$request->search}%")
+            ->when($request->search, fn ($q) => $q->where(
+                fn ($sub) => $sub->whereHas(
+                    'product',
+                    fn ($pq) => $pq->where('name', 'like', "%{$request->search}%")
+                        ->orWhere('sku', 'like', "%{$request->search}%")
+                )->orWhere('location', 'like', "%{$request->search}%")
             ))
             ->when($request->branch_id, fn ($q) => $q->where('branch_id', $request->branch_id))
             ->when($request->low_stock, fn ($q) => $q->whereColumn('stock', '<=', 'min_stock'))
@@ -45,15 +47,20 @@ class ProductStockController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $userDefaultBranchId = $request->user()?->default_branch_id;
+        $defaultBranchId = $userDefaultBranchId !== null && $branches->contains('id', $userDefaultBranchId)
+            ? $userDefaultBranchId
+            : null;
+
         return Inertia::render('product-stock/create', [
             'products' => ProductOptionData::collect(
                 Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku'])
             ),
-            'branches' => OptionData::collect(
-                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
-            ),
+            'branches' => OptionData::collect($branches),
+            'defaultBranchId' => $defaultBranchId,
         ]);
     }
 

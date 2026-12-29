@@ -22,6 +22,7 @@ class StoreProductStockRequest extends FormRequest
             'branch_id' => ['required', 'integer', 'exists:branches,id'],
             'stock' => ['required', 'integer', 'min:0'],
             'min_stock' => ['required', 'integer', 'min:0'],
+            'location' => ['nullable', 'string', 'max:100'],
         ];
     }
 }

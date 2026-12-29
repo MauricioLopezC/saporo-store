@@ -60,16 +60,33 @@ class ProductController extends Controller
     public function search(Request $request): JsonResponse
     {
         $q = trim((string) $request->input('q', ''));
+        $branchId = $request->filled('branch_id') ? $request->integer('branch_id') : null;
+        $ids = collect(explode(',', (string) $request->input('ids', '')))
+            ->map(fn (string $id) => trim($id))
+            ->filter(fn (string $id) => ctype_digit($id))
+            ->map(fn (string $id) => (int) $id)
+            ->unique()
+            ->values();
 
         $products = Product::query()
             ->where('is_active', true)
-            ->when($q !== '', fn ($query) => $query->where(
+            ->when($ids->isNotEmpty(), fn ($query) => $query->whereIn('id', $ids->all()))
+            ->when($ids->isEmpty() && $q !== '', fn ($query) => $query->where(
                 fn ($subQuery) => $subQuery->where('name', 'like', "%{$q}%")
                     ->orWhere('sku', 'like', "%{$q}%")
                     ->orWhere('barcode', 'like', "%{$q}%")
             ))
+            ->when($branchId !== null, fn ($query) => $query->with([
+                'productStock' => fn ($stockQuery) => $stockQuery
+                    ->where('branch_id', $branchId)
+                    ->select(['id', 'product_id', 'branch_id', 'stock', 'location']),
+            ]))
+            ->when($ids->isEmpty() && $q !== '', fn ($query) => $query->orderByRaw(
+                'CASE WHEN LOWER(barcode) = LOWER(?) THEN 0 WHEN LOWER(sku) = LOWER(?) THEN 1 ELSE 2 END',
+                [$q, $q],
+            ))
             ->orderBy('name')
-            ->limit(20)
+            ->limit($ids->isNotEmpty() ? $ids->count() : 20)
             ->get(['id', 'name', 'sku', 'barcode', 'price', 'unit']);
 
         return response()->json(SaleProductOptionData::collect($products));

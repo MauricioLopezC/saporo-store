@@ -21,8 +21,8 @@ Este documento sirve como referencia viva entre sesiones para mantener continuid
 - [x] **Bloque #1 — Medios de pago y Caja diaria**
   - [x] Parte 1A: Medios de pago en ventas (simples y mixtos) + fix reversa de stock al cancelar
   - [x] Parte 1B: Caja diaria (apertura, movimientos automáticos/manuales y cierre con arqueo)
-- [ ] **Bloque #2 — Operación rápida de mostrador (POS)** *(siguiente)*
-- [ ] **Bloque #3 — Compras a proveedores (`Purchases`)**
+- [x] **Bloque #2 — Operación rápida de mostrador (POS)**
+- [ ] **Bloque #3 — Compras a proveedores (`Purchases`)** *(siguiente)*
 - [ ] **Bloque #4 — Actualización masiva de precios e historial**
 - [ ] **Bloque #5 — Permisos reales por rol (`Admin` vs `Employee`)**
 
@@ -81,11 +81,11 @@ Nuevo dominio `CashRegister` (`app/Models/CashRegister`, `app/Actions/CashRegist
 
 **Rama sugerida:** `feat/pos-counter-workflow`
 
-- [ ] **Sucursal por defecto por usuario**: agregar `default_branch_id` (nullable FK a `branches`) en `users`, editable en gestión de usuarios, y preseleccionarla automáticamente en ventas, caja, stock y movimientos.
-- [ ] **Stock visible en tiempo real al vender**: incluir el stock disponible de la sucursal seleccionada en `products.search` y mostrarlo en `sales/create.tsx`, advirtiendo/bloqueando si la cantidad supera el stock disponible.
-- [ ] **Ubicación física en depósito/góndola**: agregar campo `location` (nullable `string(100)`, ej. `Pasillo 2 - Estante B`) en `product_stock` y mostrarlo en stock y búsqueda de mostrador.
-- [ ] **Escaneo rápido con lector de código de barras**: input principal en `sales/create.tsx` que al recibir código + `Enter` busca coincidencia exacta por `barcode` (o `sku`), suma `+1` si ya está en el carrito o agrega una nueva línea automáticamente.
-- [ ] **Impresión de comprobante / ticket**: botón de impresión en `sales/show.tsx` con vista limpia (`@media print` para ticket térmico 80mm y formato A4) con datos de sucursal, número de venta, ítems, totales, medios de pago y vuelto.
+- [x] **Sucursal por defecto por usuario**: agregar `default_branch_id` (nullable FK a `branches`) en `users`, editable en gestión de usuarios, y preseleccionarla automáticamente en ventas, caja, stock y movimientos.
+- [x] **Stock visible en tiempo real al vender**: incluir el stock disponible de la sucursal seleccionada en `products.search` y mostrarlo en `sales/create.tsx`, advirtiendo/bloqueando si la cantidad supera el stock disponible.
+- [x] **Ubicación física en depósito/góndola**: agregar campo `location` (nullable `string(100)`, ej. `Pasillo 2 - Estante B`) en `product_stock` y mostrarlo en stock y búsqueda de mostrador.
+- [x] **Escaneo rápido con lector de código de barras**: input principal en `sales/create.tsx` que al recibir código + `Enter` busca coincidencia exacta por `barcode` (o `sku`), suma `+1` si ya está en el carrito o agrega una nueva línea automáticamente.
+- [x] **Impresión de comprobante / ticket**: botón de impresión en `sales/show.tsx` con vista limpia (`@media print` para ticket térmico 80mm y formato A4) con datos de sucursal, número de venta, ítems, totales, medios de pago y vuelto.
 
 ---
 

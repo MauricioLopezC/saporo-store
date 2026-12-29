@@ -656,3 +656,29 @@ test('sale number uses branch prefix and independent sequences without collision
         ->and($defaultSaleA->sale_number)->toBe('VTA-000001')
         ->and($defaultSaleB->sale_number)->toBe('VTA-000002');
 });
+
+test('create preselects active user default branch and show includes branch details for printing', function () {
+    $branch = Branch::factory()->create([
+        'is_active' => true,
+        'address' => 'Av. Siempre Viva 742',
+        'phone' => '555-1234',
+    ]);
+    $this->user->update(['default_branch_id' => $branch->id]);
+
+    $this->get(route('sales.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('sales/create')
+            ->where('defaultBranchId', $branch->id)
+        );
+
+    $sale = Sale::factory()->create(['branch_id' => $branch->id]);
+
+    $this->get(route('sales.show', $sale))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('sales/show')
+            ->where('branch.address', 'Av. Siempre Viva 742')
+            ->where('branch.phone', '555-1234')
+        );
+});
