@@ -1,10 +1,13 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
+    ArrowUpRight,
     Package,
+    Plus,
     Receipt,
     ShoppingCart,
     TrendingUp,
+    Wallet,
 } from 'lucide-react';
 import {
     Bar,
@@ -17,12 +20,20 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import PurchaseController from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
 import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
 import { dashboard } from '@/routes';
@@ -76,26 +87,47 @@ export default function Dashboard({
             <Head title="Dashboard" />
 
             <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tight">
-                        Dashboard
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Resumen del negocio
-                    </p>
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            Dashboard
+                        </h1>
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                            Resumen operativo y comercial de Saporo Tienda
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={cashRegistersIndex.url()}>
+                                <Wallet aria-hidden="true" />
+                                Caja diaria
+                            </Link>
+                        </Button>
+                        <Button asChild>
+                            <Link href={SaleController.create.url()}>
+                                <Plus aria-hidden="true" />
+                                Nueva venta
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {/* KPI Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Card className="saporo-card-interactive relative overflow-hidden">
+                        <CardHeader className="flex flex-row items-center justify-between pb-1">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Ventas hoy
                             </CardTitle>
-                            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                <TrendingUp
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                            </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold tabular-nums">
+                            <div className="text-2xl font-bold tracking-tight tabular-nums">
                                 {formatPeso(kpis.ventas_hoy)}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -104,15 +136,20 @@ export default function Dashboard({
                         </CardContent>
                     </Card>
 
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Card className="saporo-card-interactive relative overflow-hidden">
+                        <CardHeader className="flex flex-row items-center justify-between pb-1">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Ventas del mes
                             </CardTitle>
-                            <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
+                                <ShoppingCart
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                            </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold tabular-nums">
+                            <div className="text-2xl font-bold tracking-tight tabular-nums">
                                 {formatPeso(kpis.ventas_mes)}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -121,15 +158,20 @@ export default function Dashboard({
                         </CardContent>
                     </Card>
 
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Card className="saporo-card-interactive relative overflow-hidden">
+                        <CardHeader className="flex flex-row items-center justify-between pb-1">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Ticket promedio
                             </CardTitle>
-                            <Receipt className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex size-8 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                                <Receipt
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                            </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold tabular-nums">
+                            <div className="text-2xl font-bold tracking-tight tabular-nums">
                                 {formatPeso(kpis.ticket_promedio)}
                             </div>
                             <p className="mt-1 text-xs text-muted-foreground">
@@ -138,18 +180,29 @@ export default function Dashboard({
                         </CardContent>
                     </Card>
 
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Card
+                        className={`saporo-card-interactive relative overflow-hidden ${kpis.stock_bajo_count > 0 ? 'ring-destructive/30' : ''}`}
+                    >
+                        <CardHeader className="flex flex-row items-center justify-between pb-1">
                             <CardTitle className="text-sm font-medium text-muted-foreground">
                                 Stock bajo
                             </CardTitle>
-                            <AlertTriangle
-                                className={`h-4 w-4 ${kpis.stock_bajo_count > 0 ? 'text-destructive' : 'text-muted-foreground'}`}
-                            />
+                            <div
+                                className={`flex size-8 items-center justify-center rounded-lg ${
+                                    kpis.stock_bajo_count > 0
+                                        ? 'bg-destructive/12 text-destructive'
+                                        : 'bg-secondary text-muted-foreground'
+                                }`}
+                            >
+                                <AlertTriangle
+                                    aria-hidden="true"
+                                    className="size-4"
+                                />
+                            </div>
                         </CardHeader>
                         <CardContent>
                             <div
-                                className={`text-2xl font-bold tabular-nums ${kpis.stock_bajo_count > 0 ? 'text-destructive' : ''}`}
+                                className={`text-2xl font-bold tracking-tight tabular-nums ${kpis.stock_bajo_count > 0 ? 'text-destructive' : ''}`}
                             >
                                 {kpis.stock_bajo_count}
                             </div>
@@ -159,9 +212,13 @@ export default function Dashboard({
                                         href={productStockIndex.url({
                                             query: { low_stock: '1' },
                                         })}
-                                        className="underline underline-offset-2"
+                                        className="inline-flex items-center gap-0.5 font-medium text-destructive underline underline-offset-2"
                                     >
                                         Ver productos afectados
+                                        <ArrowUpRight
+                                            aria-hidden="true"
+                                            className="size-3"
+                                        />
                                     </Link>
                                 ) : (
                                     'Todos en nivel correcto'
@@ -175,9 +232,12 @@ export default function Dashboard({
                 <div className="grid gap-4 lg:grid-cols-2">
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium">
+                            <CardTitle className="text-sm font-semibold">
                                 Ventas últimos 30 días
                             </CardTitle>
+                            <CardDescription className="text-xs">
+                                Evolución diaria de ingresos
+                            </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {ventas_por_dia.length === 0 ? (
@@ -245,7 +305,7 @@ export default function Dashboard({
                                         <Bar
                                             dataKey="total"
                                             fill="var(--color-total)"
-                                            radius={[3, 3, 0, 0]}
+                                            radius={[4, 4, 0, 0]}
                                         />
                                     </BarChart>
                                 </ChartContainer>
@@ -255,9 +315,12 @@ export default function Dashboard({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-sm font-medium">
-                                Ventas por categoría — mes actual
+                            <CardTitle className="text-sm font-semibold">
+                                Ventas por categoría
                             </CardTitle>
+                            <CardDescription className="text-xs">
+                                Participación del mes actual
+                            </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {ventas_por_categoria.length === 0 ? (
@@ -265,7 +328,7 @@ export default function Dashboard({
                                     Sin ventas este mes
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-6">
+                                <div className="flex flex-col items-center gap-6 sm:flex-row">
                                     <ChartContainer
                                         config={{}}
                                         className="h-48 w-48 shrink-0"
@@ -275,7 +338,7 @@ export default function Dashboard({
                                                 data={ventas_por_categoria}
                                                 dataKey="total"
                                                 nameKey="name"
-                                                innerRadius={50}
+                                                innerRadius={52}
                                                 outerRadius={80}
                                                 paddingAngle={2}
                                             >
@@ -301,7 +364,7 @@ export default function Dashboard({
                                             />
                                         </PieChart>
                                     </ChartContainer>
-                                    <ul className="flex-1 space-y-2 text-sm">
+                                    <ul className="w-full flex-1 space-y-2.5 text-sm">
                                         {ventas_por_categoria.map((cat, i) => (
                                             <li
                                                 key={cat.name}
@@ -309,7 +372,8 @@ export default function Dashboard({
                                             >
                                                 <div className="flex min-w-0 items-center gap-2">
                                                     <span
-                                                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                                        aria-hidden="true"
+                                                        className="size-2.5 shrink-0 rounded-full"
                                                         style={{
                                                             backgroundColor:
                                                                 CATEGORY_COLORS[
@@ -322,7 +386,7 @@ export default function Dashboard({
                                                         {cat.name}
                                                     </span>
                                                 </div>
-                                                <span className="shrink-0 font-medium tabular-nums">
+                                                <span className="shrink-0 font-semibold tabular-nums">
                                                     {totalCategoria > 0
                                                         ? Math.round(
                                                               (cat.total /
@@ -344,9 +408,12 @@ export default function Dashboard({
                 {/* Top 5 productos */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm font-medium">
-                            Top 5 productos más vendidos — mes actual
+                        <CardTitle className="text-sm font-semibold">
+                            Top 5 productos más vendidos
                         </CardTitle>
+                        <CardDescription className="text-xs">
+                            Unidades vendidas durante el mes actual
+                        </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {top_productos.length === 0 ? (
@@ -404,7 +471,7 @@ export default function Dashboard({
                                     <Bar
                                         dataKey="total_vendido"
                                         fill="var(--color-total_vendido)"
-                                        radius={[0, 3, 3, 0]}
+                                        radius={[0, 4, 4, 0]}
                                     />
                                 </BarChart>
                             </ChartContainer>
@@ -416,14 +483,18 @@ export default function Dashboard({
                 <div className="grid gap-4 lg:grid-cols-2">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-medium">
+                            <CardTitle className="text-sm font-semibold">
                                 Últimas ventas
                             </CardTitle>
                             <Link
                                 href={SaleController.index.url()}
-                                className="text-xs text-muted-foreground underline underline-offset-2"
+                                className="inline-flex items-center gap-0.5 text-xs font-medium text-primary hover:underline"
                             >
                                 Ver todas
+                                <ArrowUpRight
+                                    aria-hidden="true"
+                                    className="size-3"
+                                />
                             </Link>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -432,71 +503,80 @@ export default function Dashboard({
                                     Sin ventas registradas
                                 </div>
                             ) : (
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b bg-muted/50">
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
-                                                N° venta
-                                            </th>
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
-                                                Cliente
-                                            </th>
-                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">
-                                                Total
-                                            </th>
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
-                                                Estado
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y">
-                                        {ultimas_ventas.map((venta) => (
-                                            <tr
-                                                key={venta.id}
-                                                className="hover:bg-muted/30"
-                                            >
-                                                <td className="px-4 py-2">
-                                                    <Link
-                                                        href={SaleController.show.url(
-                                                            venta.id,
-                                                        )}
-                                                        className="font-mono text-xs font-medium hover:underline"
-                                                    >
-                                                        {venta.sale_number}
-                                                    </Link>
-                                                </td>
-                                                <td className="px-4 py-2 text-muted-foreground">
-                                                    {venta.customer}
-                                                </td>
-                                                <td className="px-4 py-2 text-right font-medium tabular-nums">
-                                                    {formatPeso(venta.total)}
-                                                </td>
-                                                <td className="px-4 py-2">
-                                                    <Badge
-                                                        variant={
-                                                            statusVariants[
-                                                                venta.status
-                                                            ] ?? 'outline'
-                                                        }
-                                                        className="text-xs"
-                                                    >
-                                                        {venta.status_label}
-                                                    </Badge>
-                                                </td>
+                                <div
+                                    tabIndex={0}
+                                    role="region"
+                                    aria-label="Últimas ventas"
+                                    className="saporo-table-scroll"
+                                >
+                                    <table className="w-full text-sm">
+                                        <thead>
+                                            <tr className="border-y bg-muted/60">
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    N° venta
+                                                </th>
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    Cliente
+                                                </th>
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    Total
+                                                </th>
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    Estado
+                                                </th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody className="divide-y">
+                                            {ultimas_ventas.map((venta) => (
+                                                <tr
+                                                    key={venta.id}
+                                                    className="transition-colors hover:bg-muted/40"
+                                                >
+                                                    <td className="px-4 py-2.5 whitespace-nowrap">
+                                                        <Link
+                                                            href={SaleController.show.url(
+                                                                venta.id,
+                                                            )}
+                                                            className="font-mono text-xs font-semibold text-primary hover:underline"
+                                                        >
+                                                            {venta.sale_number}
+                                                        </Link>
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-muted-foreground">
+                                                        {venta.customer}
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums">
+                                                        {formatPeso(
+                                                            venta.total,
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-2.5">
+                                                        <Badge
+                                                            variant={
+                                                                statusVariants[
+                                                                    venta.status
+                                                                ] ?? 'outline'
+                                                            }
+                                                            className="text-xs"
+                                                        >
+                                                            {venta.status_label}
+                                                        </Badge>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </CardContent>
                     </Card>
 
                     <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                            <CardTitle className="text-sm font-medium">
+                        <CardHeader className="flex flex-row items-center justify-between gap-2">
+                            <CardTitle className="text-sm font-semibold">
                                 Alertas de stock bajo
                             </CardTitle>
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                                 {canManagePurchases &&
                                     alertas_stock.length > 0 && (
                                         <Link
@@ -514,7 +594,7 @@ export default function Dashboard({
                                     )}
                                 <Link
                                     href={stockMovementsIndex.url()}
-                                    className="text-xs text-muted-foreground underline underline-offset-2"
+                                    className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
                                 >
                                     Registrar movimiento
                                 </Link>
@@ -523,88 +603,103 @@ export default function Dashboard({
                         <CardContent className="p-0">
                             {alertas_stock.length === 0 ? (
                                 <div className="px-6 py-8 text-center text-sm text-muted-foreground">
-                                    <Package className="mx-auto mb-2 h-6 w-6 text-muted-foreground/50" />
+                                    <Package
+                                        aria-hidden="true"
+                                        className="mx-auto mb-2 size-6 text-muted-foreground/50"
+                                    />
                                     Todos los productos en nivel correcto
                                 </div>
                             ) : (
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b bg-muted/50">
-                                            <th className="px-4 py-2 text-left font-medium text-muted-foreground">
-                                                Producto
-                                            </th>
-                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">
-                                                Stock
-                                            </th>
-                                            <th className="px-4 py-2 text-right font-medium text-muted-foreground">
-                                                Mínimo
-                                            </th>
-                                            <th className="px-4 py-2"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y">
-                                        {alertas_stock.map((alerta) => (
-                                            <tr
-                                                key={`${alerta.branch_id}-${alerta.product_id}`}
-                                                className="hover:bg-muted/30"
-                                            >
-                                                <td className="px-4 py-2">
-                                                    <div className="font-medium">
-                                                        {alerta.name}
-                                                    </div>
-                                                    <div className="font-mono text-xs text-muted-foreground">
-                                                        {alerta.sku} ·{' '}
-                                                        {alerta.branch}
-                                                    </div>
-                                                </td>
-                                                <td className="px-4 py-2 text-right font-medium text-destructive tabular-nums">
-                                                    {alerta.stock}
-                                                </td>
-                                                <td className="px-4 py-2 text-right text-muted-foreground tabular-nums">
-                                                    {alerta.min_stock}
-                                                </td>
-                                                <td className="px-4 py-2 text-right">
-                                                    <div className="flex items-center justify-end gap-2">
-                                                        {alerta.stock === 0 && (
-                                                            <Badge
-                                                                variant="destructive"
-                                                                className="text-xs"
-                                                            >
-                                                                Crítico
-                                                            </Badge>
-                                                        )}
-                                                        {canManagePurchases && (
-                                                            <Link
-                                                                href={PurchaseController.create.url(
-                                                                    {
-                                                                        query: {
-                                                                            from_low_stock:
-                                                                                '1',
-                                                                            branch_id:
-                                                                                alerta.branch_id,
-                                                                            ...(alerta.supplier_id
-                                                                                ? {
-                                                                                      supplier_id:
-                                                                                          alerta.supplier_id,
-                                                                                  }
-                                                                                : {
-                                                                                      product_id:
-                                                                                          alerta.product_id,
-                                                                                  }),
-                                                                        },
-                                                                    },
-                                                                )}
-                                                                className="text-xs font-medium text-primary hover:underline"
-                                                            >
-                                                                Reponer
-                                                            </Link>
-                                                        )}
-                                                    </div>
-                                                </td>
+                                <div
+                                    tabIndex={0}
+                                    role="region"
+                                    aria-label="Alertas de stock bajo"
+                                    className="saporo-table-scroll"
+                                >
+                                    <table className="w-full text-sm">
+                                        <thead>
+                                            <tr className="border-y bg-muted/60">
+                                                <th className="px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    Producto
+                                                </th>
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    Stock
+                                                </th>
+                                                <th className="px-4 py-2.5 text-right text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                                    Mínimo
+                                                </th>
+                                                <th className="px-4 py-2.5">
+                                                    <span className="sr-only">
+                                                        Acciones
+                                                    </span>
+                                                </th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody className="divide-y">
+                                            {alertas_stock.map((alerta) => (
+                                                <tr
+                                                    key={`${alerta.branch_id}-${alerta.product_id}`}
+                                                    className="transition-colors hover:bg-muted/40"
+                                                >
+                                                    <td className="px-4 py-2.5">
+                                                        <div className="font-medium">
+                                                            {alerta.name}
+                                                        </div>
+                                                        <div className="font-mono text-xs text-muted-foreground">
+                                                            {alerta.sku} ·{' '}
+                                                            {alerta.branch}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-right font-semibold text-destructive tabular-nums">
+                                                        {alerta.stock}
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-right text-muted-foreground tabular-nums">
+                                                        {alerta.min_stock}
+                                                    </td>
+                                                    <td className="px-4 py-2.5 text-right">
+                                                        <div className="flex items-center justify-end gap-2">
+                                                            {alerta.stock ===
+                                                                0 && (
+                                                                <Badge
+                                                                    variant="destructive"
+                                                                    className="text-xs"
+                                                                >
+                                                                    Crítico
+                                                                </Badge>
+                                                            )}
+                                                            {canManagePurchases && (
+                                                                <Link
+                                                                    href={PurchaseController.create.url(
+                                                                        {
+                                                                            query: {
+                                                                                from_low_stock:
+                                                                                    '1',
+                                                                                branch_id:
+                                                                                    alerta.branch_id,
+                                                                                ...(alerta.supplier_id
+                                                                                    ? {
+                                                                                          supplier_id:
+                                                                                              alerta.supplier_id,
+                                                                                      }
+                                                                                    : {
+                                                                                          product_id:
+                                                                                              alerta.product_id,
+                                                                                      }),
+                                                                            },
+                                                                        },
+                                                                    )}
+                                                                    className="text-xs font-medium text-primary hover:underline"
+                                                                >
+                                                                    Reponer
+                                                                </Link>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </CardContent>
                     </Card>

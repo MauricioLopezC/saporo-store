@@ -38,7 +38,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 
 const footerNavItems: NavItem[] = [];
 
@@ -46,89 +46,109 @@ export function AppSidebar() {
     const { auth, lowStockCount } = usePage().props;
     const can = auth.can;
 
-    const mainNavItems: NavItem[] = [
+    const navGroups: NavGroup[] = [
         {
-            title: 'Dashboard',
-            href: dashboard(),
-            icon: LayoutGrid,
+            label: 'General',
+            items: [
+                {
+                    title: 'Dashboard',
+                    href: dashboard(),
+                    icon: LayoutGrid,
+                },
+            ],
         },
         {
-            title: 'Clientes',
-            href: customersIndex.url(),
-            icon: Users,
+            label: 'Operaciones',
+            items: [
+                {
+                    title: 'Ventas',
+                    href: salesIndex.url(),
+                    icon: ShoppingCart,
+                },
+                {
+                    title: 'Caja diaria',
+                    href: cashRegistersIndex.url(),
+                    icon: Wallet,
+                },
+                {
+                    title: 'Clientes',
+                    href: customersIndex.url(),
+                    icon: Users,
+                },
+                ...(can?.managePurchases
+                    ? [
+                          {
+                              title: 'Compras',
+                              href: purchasesIndex.url(),
+                              icon: ClipboardList,
+                          },
+                      ]
+                    : []),
+                ...(can?.manageSuppliers
+                    ? [
+                          {
+                              title: 'Proveedores',
+                              href: suppliersIndex.url(),
+                              icon: Truck,
+                          },
+                      ]
+                    : []),
+            ],
         },
         {
-            title: 'Productos',
-            href: productsIndex.url(),
-            icon: Package,
+            label: 'Catálogo e inventario',
+            items: [
+                {
+                    title: 'Productos',
+                    href: productsIndex.url(),
+                    icon: Package,
+                },
+                {
+                    title: 'Categorías',
+                    href: categoriesIndex.url(),
+                    icon: Tag,
+                },
+                {
+                    title: 'Inventario',
+                    href: productStockIndex.url(),
+                    icon: Warehouse,
+                    badge: lowStockCount,
+                },
+                {
+                    title: 'Movimientos',
+                    href: stockMovementsIndex.url(),
+                    icon: TrendingUp,
+                },
+            ],
         },
         {
-            title: 'Categorías',
-            href: categoriesIndex.url(),
-            icon: Tag,
+            label: 'Administración',
+            items: [
+                ...(can?.manageBranches
+                    ? [
+                          {
+                              title: 'Sucursales',
+                              href: branchesIndex.url(),
+                              icon: Building2,
+                          },
+                      ]
+                    : []),
+                ...(can?.manageUsers
+                    ? [
+                          {
+                              title: 'Usuarios',
+                              href: usersIndex.url(),
+                              icon: ShieldCheck,
+                          },
+                      ]
+                    : []),
+            ],
         },
-        {
-            title: 'Ventas',
-            href: salesIndex.url(),
-            icon: ShoppingCart,
-        },
-        {
-            title: 'Caja diaria',
-            href: cashRegistersIndex.url(),
-            icon: Wallet,
-        },
-        ...(can?.manageSuppliers
-            ? [
-                  {
-                      title: 'Proveedores',
-                      href: suppliersIndex.url(),
-                      icon: Truck,
-                  },
-              ]
-            : []),
-        ...(can?.managePurchases
-            ? [
-                  {
-                      title: 'Compras',
-                      href: purchasesIndex.url(),
-                      icon: ClipboardList,
-                  },
-              ]
-            : []),
-        {
-            title: 'Inventario',
-            href: productStockIndex.url(),
-            icon: Warehouse,
-            badge: lowStockCount,
-        },
-        {
-            title: 'Movimientos',
-            href: stockMovementsIndex.url(),
-            icon: TrendingUp,
-        },
-        ...(can?.manageBranches
-            ? [
-                  {
-                      title: 'Sucursales',
-                      href: branchesIndex.url(),
-                      icon: Building2,
-                  },
-              ]
-            : []),
-        ...(can?.manageUsers
-            ? [
-                  {
-                      title: 'Usuarios',
-                      href: usersIndex.url(),
-                      icon: ShieldCheck,
-                  },
-              ]
-            : []),
     ];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+            <SidebarHeader className="pb-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
@@ -141,7 +161,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain groups={navGroups} />
             </SidebarContent>
 
             <SidebarFooter>
