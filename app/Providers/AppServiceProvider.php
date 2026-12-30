@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -48,6 +49,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->registerPolicies();
+        $this->configurePassport();
+    }
+
+    /**
+     * Configure Passport OAuth 2.1 behavior for the MCP server.
+     */
+    protected function configurePassport(): void
+    {
+        Passport::authorizationView('mcp.authorize');
     }
 
     /**
