@@ -135,7 +135,7 @@ test('search returns active matching products by name, sku, or barcode with limi
         'is_active' => true,
     ]);
 
-    $this->getJson(route('products.search', ['q' => 'TAL-001']))
+    $this->getJson(route('products.search', ['q' => 'tal-001']))
         ->assertOk()
         ->assertJsonCount(1)
         ->assertJsonPath('0.sku', 'TAL-001');
@@ -145,7 +145,7 @@ test('search returns active matching products by name, sku, or barcode with limi
         ->assertJsonCount(1)
         ->assertJsonPath('0.barcode', '7790001112223');
 
-    $this->getJson(route('products.search', ['q' => 'Tornillo']))
+    $this->getJson(route('products.search', ['q' => 'tornillo']))
         ->assertOk()
         ->assertJsonCount(20);
 

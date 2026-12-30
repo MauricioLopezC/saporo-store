@@ -24,9 +24,9 @@ class SearchCustomersAction
         return Customer::query()
             ->when($activeOnly, fn ($query) => $query->where('is_active', true))
             ->when($q !== '', fn ($query) => $query->where(
-                fn ($subQuery) => $subQuery->where('name', 'like', "%{$q}%")
-                    ->orWhere('email', 'like', "%{$q}%")
-                    ->orWhere('phone', 'like', "%{$q}%")
+                fn ($subQuery) => $subQuery->whereLike('name', "%{$q}%")
+                    ->orWhereLike('email', "%{$q}%")
+                    ->orWhereLike('phone', "%{$q}%")
             ))
             ->orderBy('name')
             ->limit($limit)

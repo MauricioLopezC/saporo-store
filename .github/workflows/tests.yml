@@ -30,6 +30,22 @@ jobs:
       matrix:
         php-version: ['8.4', '8.5']
 
+    # Same version and credentials as compose.yaml and .env.example.
+    services:
+      pgsql:
+        image: postgres:18
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_USER: saporo
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U saporo -d testing"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

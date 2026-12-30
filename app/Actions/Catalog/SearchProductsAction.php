@@ -38,9 +38,9 @@ class SearchProductsAction
             ->when($supplierId !== null && $ids->isEmpty(), fn ($query) => $query->where('supplier_id', $supplierId))
             ->when($categoryId !== null && $ids->isEmpty(), fn ($query) => $query->where('category_id', $categoryId))
             ->when($ids->isEmpty() && $q !== '', fn ($query) => $query->where(
-                fn ($subQuery) => $subQuery->where('name', 'like', "%{$q}%")
-                    ->orWhere('sku', 'like', "%{$q}%")
-                    ->orWhere('barcode', 'like', "%{$q}%")
+                fn ($subQuery) => $subQuery->whereLike('name', "%{$q}%")
+                    ->orWhereLike('sku', "%{$q}%")
+                    ->orWhereLike('barcode', "%{$q}%")
             ))
             ->when($branchId !== null, fn ($query) => $query->with([
                 'productStock' => fn ($stockQuery) => $stockQuery

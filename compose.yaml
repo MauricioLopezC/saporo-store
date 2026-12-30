@@ -1,0 +1,31 @@
+# Postgres for local development. The app itself runs on the host (`composer dev`).
+name: saporo-store
+
+services:
+  pgsql:
+    image: postgres:18
+    ports:
+      - '127.0.0.1:${DB_PORT:-5434}:5432'
+    environment:
+      POSTGRES_DB: '${DB_DATABASE:-saporo_store}'
+      POSTGRES_USER: '${DB_USERNAME:-saporo}'
+      POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+    volumes:
+      - pgsql-data:/var/lib/postgresql
+    configs:
+      - source: create-testing-database
+        target: /docker-entrypoint-initdb.d/create-testing-database.sql
+    healthcheck:
+      # Over TCP, so it only passes once the init scripts have finished.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+configs:
+  # The test suite wipes its database, so it never shares the development one.
+  create-testing-database:
+    content: 'CREATE DATABASE testing;'
+
+volumes:
+  pgsql-data:

@@ -29,9 +29,9 @@ class GetProductStockOverviewAction
             ->when($search !== '', fn ($q) => $q->where(
                 fn ($sub) => $sub->whereHas(
                     'product',
-                    fn ($pq) => $pq->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                )->orWhere('location', 'like', "%{$search}%")
+                    fn ($pq) => $pq->whereLike('name', "%{$search}%")
+                        ->orWhereLike('sku', "%{$search}%")
+                )->orWhereLike('location', "%{$search}%")
             ))
             ->when($branchId !== null, fn ($q) => $q->where('branch_id', $branchId))
             ->when($lowStock, fn ($q) => $q->whereColumn('stock', '<=', 'min_stock'))
