@@ -105,28 +105,28 @@ App\Mcp\Servers\StoreServer  (instructions + tools + prompts)
 ---
 
 ### Fase 1 — Instalación de `laravel/mcp` y Autenticación OAuth 2.1 (`laravel/passport`)
-- [ ] **1.1 Instalar paquetes:**
+- [x] **1.1 Instalar paquetes:**
   - `composer require laravel/mcp laravel/passport`
   - Ejecutar `php artisan passport:install` y `php artisan passport:keys`.
   - Publicar rutas de IA y vistas OAuth:
     - `php artisan vendor:publish --tag=ai-routes`
     - `php artisan vendor:publish --tag=mcp-views`
-- [ ] **1.2 Configurar `User` y guard `api`:**
+- [x] **1.2 Configurar `User` y guard `api`:**
   - En `app/Models/Users/User.php`: implementar `Laravel\Passport\Contracts\OAuthenticatable` y agregar trait `Laravel\Passport\HasApiTokens`.
   - En `config/auth.php`: agregar guard `'api' => ['driver' => 'passport', 'provider' => 'users']`.
-- [ ] **1.3 Registrar rutas MCP y OAuth 2.1:**
+- [x] **1.3 Registrar rutas MCP y OAuth 2.1:**
   - En `routes/ai.php`:
     - Registrar `Mcp::oauthRoutes()` envuelto en middleware de rate limiting (ej. `throttle:20,1`) para proteger el endpoint de Dynamic Client Registration (DCR) contra abuso.
     - Registrar `Mcp::web('/mcp/store', StoreServer::class)->middleware('auth:api')`.
   - Verificar que `bootstrap/app.php` cargue `routes/ai.php` correctamente (según requiera `laravel/mcp`).
-- [ ] **1.4 Crear `App\Mcp\Servers\StoreServer`:**
+- [x] **1.4 Crear `App\Mcp\Servers\StoreServer`:**
   - Configurar `$name = 'Saporo Store MCP'`, `$version = '1.0.0'`.
   - Redactar `$instructions` detalladas indicando al agente:
     1. Consultar siempre `get_store_context` al iniciar una sesión de carga.
     2. Ejecutar siempre cargas masivas primero con `dry_run: true`, presentar un resumen al usuario y pedir confirmación explícita antes de ejecutar con `dry_run: false`.
     3. Respetar los límites de tamaño de lote (máximo 100 registros por llamada) dividiendo lotes más grandes en múltiples llamadas.
     4. No inventar precios, costos ni cantidades si son ilegibles en una foto o documento; marcarlos y preguntar al usuario.
-- [ ] **1.5 Personalizar vista de consentimiento OAuth (opcional pero recomendado):**
+- [x] **1.5 Personalizar vista de consentimiento OAuth (opcional pero recomendado):**
   - Adaptar la vista publicada de consentimiento OAuth para que muestre claramente el nombre de la ferretería y el usuario que está autorizando al asistente de IA.
 
 ---
@@ -152,30 +152,30 @@ Todas las Actions de lote devolverán un DTO estructurado estándar (`App\Data\S
 
 > **Regla de oro:** Si `dry_run === true`, **no se realiza ninguna escritura en base de datos**. Si `dry_run === false` y existen errores de validación en el lote, por defecto se aborta atómicamente (modo estricto) o se soporta `skip_invalid: bool` según convenga por entidad.
 
-- [ ] **2.1 `App\Actions\Catalog\BulkUpsertCategoriesAction`**
+- [x] **2.1 `App\Actions\Catalog\BulkUpsertCategoriesAction`**
   - Match por `name` (case-insensitive, trim).
   - Internamente reutiliza `CreateCategoryAction` y `UpdateCategoryAction`.
-- [ ] **2.2 `App\Actions\Suppliers\BulkUpsertSuppliersAction`**
+- [x] **2.2 `App\Actions\Suppliers\BulkUpsertSuppliersAction`**
   - Match por `email` (si viene) o `name` (case-insensitive).
   - Internamente reutiliza `CreateSupplierAction` y `UpdateSupplierAction`.
-- [ ] **2.3 `App\Actions\Customers\BulkUpsertCustomersAction`**
+- [x] **2.3 `App\Actions\Customers\BulkUpsertCustomersAction`**
   - Match por `email` o `name` (case-insensitive).
   - Internamente reutiliza `CreateCustomerAction` y `UpdateCustomerAction`.
   - Detecta duplicados dentro del mismo lote.
-- [ ] **2.4 `App\Actions\Catalog\BulkUpsertProductsAction`**
+- [x] **2.4 `App\Actions\Catalog\BulkUpsertProductsAction`**
   - Match en orden de prioridad: `sku` → `barcode` → (opcionalmente `name` exacto si el caller activa `match_by_name`).
   - Permite resolver `category_id` o `category_name` (validando que exista la categoría o reportando qué categorías faltan crear primero) y `supplier_id` o `supplier_name`.
   - Soporta opcionalmente `initial_stock` + `min_stock` + `location` para una `branch_id` dada, delegando en `UpsertProductStockAction` al confirmar.
   - Internamente reutiliza `CreateProductAction` (con autogeneración de SKU) y `UpdateProductAction` (con registro automático en `PriceChange` atribuido al `$userId`).
-- [ ] **2.5 `App\Actions\Inventory\BulkUpsertProductStockAction`**
+- [x] **2.5 `App\Actions\Inventory\BulkUpsertProductStockAction`**
   - Identifica productos por `product_id`, `sku` o `barcode` para una `branch_id`.
   - Internamente reutiliza `UpsertProductStockAction`.
-- [ ] **2.6 `App\Actions\Inventory\BulkApplyStockMovementsAction`**
+- [x] **2.6 `App\Actions\Inventory\BulkApplyStockMovementsAction`**
   - Registra entradas o ajustes masivos (`StockMovementType::In` / `Adjustment`) con motivo compartido o por fila.
   - Internamente reutiliza `ApplyStockMovementAction` con `$userId` explícito.
-- [ ] **2.7 `App\Actions\Purchases\ImportSupplierPurchaseAction` (opcional en v1 o v1.1)**
+- [x] **2.7 `App\Actions\Purchases\ImportSupplierPurchaseAction` (opcional en v1 o v1.1)**
   - Permite simular (`dry_run: true`) y crear (`dry_run: false`) una compra completa a partir de una factura/remito de proveedor, resolviendo productos por `sku`/`barcode`/`product_id`, delegando en `CreatePurchaseAction` y opcionalmente `ReceivePurchaseAction` (con `update_product_cost`).
-- [ ] **2.8 Tests Pest para todas las Bulk Actions:**
+- [x] **2.8 Tests Pest para todas las Bulk Actions:**
   - Confirmar que `dry_run: true` no muta la DB.
   - Confirmar detección de errores por fila, duplicados intra-lote y atomicidad en `dry_run: false`.
   - Confirmar registro de `user_id` en `PriceChange` y `StockMovement`.
@@ -211,24 +211,24 @@ Cada Tool valida su esquema con `JsonSchema`, autoriza contra las Policies de La
 ### Fase 4 — MCP Prompts (`app/Mcp/Prompts/`)
 
 Prompts reutilizables para que el usuario (o vos en migraciones asistidas) dispare flujos guiados desde ChatGPT/Claude:
-- [ ] **4.1 `ImportCatalogPrompt`:** Guía al LLM para extraer productos desde fotos de cuadernos, listas impresas o planillas → llamar a `get_store_context` → proponer/crear categorías y proveedores faltantes → correr `bulk_upsert_products` con `dry_run: true` → mostrar tabla de revisión → pedir confirmación → ejecutar con `dry_run: false`.
-- [ ] **4.2 `ImportCustomersPrompt`:** Guía para normalizar nombres, teléfonos y emails desde notas/planillas → verificar existentes con `search_customers` → `bulk_upsert_customers(dry_run: true)` → confirmar → aplicar.
-- [ ] **4.3 `ImportSupplierInvoicePrompt`:** Guía para leer una factura/remito de proveedor → identificar proveedor → detectar productos nuevos vs. existentes → crear faltantes → simular y registrar la compra con actualización de stock y costos.
+- [x] **4.1 `ImportCatalogPrompt`:** Guía al LLM para extraer productos desde fotos de cuadernos, listas impresas o planillas → llamar a `get_store_context` → proponer/crear categorías y proveedores faltantes → correr `bulk_upsert_products` con `dry_run: true` → mostrar tabla de revisión → pedir confirmación → ejecutar con `dry_run: false`.
+- [x] **4.2 `ImportCustomersPrompt`:** Guía para normalizar nombres, teléfonos y emails desde notas/planillas → verificar existentes con `search_customers` → `bulk_upsert_customers(dry_run: true)` → confirmar → aplicar.
+- [x] **4.3 `ImportSupplierInvoicePrompt`:** Guía para leer una factura/remito de proveedor → identificar proveedor → detectar productos nuevos vs. existentes → crear faltantes → simular y registrar la compra con actualización de stock y costos.
 
 ---
 
 ### Fase 5 — Testing, Seguridad y Verificación End-to-End
 
-- [ ] **5.1 Tests Pest de MCP (`tests/Feature/Mcp/`):**
+- [x] **5.1 Tests Pest de MCP (`tests/Feature/Mcp/`):**
   - Autenticación: requests sin token OAuth devuelven `401`.
   - Autorización: usuario con rol no-Admin recibe error de autorización en tools restringidas (`bulk_upsert_products`, `bulk_update_prices`, etc.) y no ve `cost` si no tiene permiso `viewCost`.
   - Flujo `dry_run: true` vs. `dry_run: false` en cada tool masiva.
   - Manejo de `ValidationException`: errores claros que el LLM puede autocorregir.
   - Límite máximo de ítems por lote (rechaza > 100 ítems con mensaje claro indicando que divida en bloques).
-- [ ] **5.2 Verificación OAuth 2.1:**
+- [x] **5.2 Verificación OAuth 2.1:**
   - Probar discovery endpoints (`.well-known/oauth-protected-resource`, `.well-known/oauth-authorization-server`).
   - Probar conexión real con **MCP Inspector** (`npx @modelcontextprotocol/inspector`) y/o un cliente OAuth 2.1 (ChatGPT / Claude).
-- [ ] **5.3 Calidad de código:**
+- [x] **5.3 Calidad de código:**
   - Ejecutar `vendor/bin/pint --dirty --format agent`.
   - Ejecutar la suite completa con `php artisan test --compact`.
 
