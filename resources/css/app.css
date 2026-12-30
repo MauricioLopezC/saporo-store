@@ -1,11 +1,6 @@
 @import 'tailwindcss';
-
 @import 'tw-animate-css';
-
-@import 'tw-animate-css';
-
 @import 'shadcn/tailwind.css';
-
 @import '@fontsource-variable/inter';
 
 @source '../views';
@@ -13,147 +8,143 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
-
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
-
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
-
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
-}
-
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.148 0.004 228.8);
+    color-scheme: light;
+    --in-oklab: ;
+
+    /* Saporo Tienda — Light Palette (OKLCH, high contrast & crisp surfaces) */
+    --background: oklch(0.985 0.004 205);
+    --foreground: oklch(0.175 0.012 220);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.148 0.004 228.8);
+    --card-foreground: oklch(0.175 0.012 220);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.148 0.004 228.8);
-    --primary: oklch(0.511 0.096 186.391);
-    --primary-foreground: oklch(0.984 0.014 180.72);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.963 0.002 197.1);
-    --muted-foreground: oklch(0.56 0.021 213.5);
-    --accent: oklch(0.963 0.002 197.1);
-    --accent-foreground: oklch(0.218 0.008 223.9);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.925 0.005 214.3);
-    --input: oklch(0.925 0.005 214.3);
-    --ring: oklch(0.723 0.014 214.4);
-    --chart-1: oklch(0.646 0.155 210);
-    --chart-2: oklch(0.648 0.15 140);
-    --chart-3: oklch(0.78 0.165 55);
-    --chart-4: oklch(0.638 0.2 20);
-    --chart-5: oklch(0.6 0.185 290);
+    --popover-foreground: oklch(0.175 0.012 220);
+
+    /* Primary: Petrol Teal (4.5:1+ with primary-foreground) */
+    --primary: oklch(0.47 0.105 188);
+    --primary-foreground: oklch(0.988 0.008 185);
+
+    /* Secondary & Neutral Surfaces */
+    --secondary: oklch(0.955 0.008 205);
+    --secondary-foreground: oklch(0.24 0.016 215);
+    --muted: oklch(0.958 0.006 205);
+    --muted-foreground: oklch(0.46 0.02 215);
+    --accent: oklch(0.945 0.018 188);
+    --accent-foreground: oklch(0.26 0.055 188);
+
+    /* Semantic & Status */
+    --destructive: oklch(0.545 0.215 26);
+    --destructive-foreground: oklch(0.985 0.006 26);
+    --warning: oklch(0.68 0.16 68);
+    --warning-foreground: oklch(0.24 0.05 60);
+
+    /* Borders & Inputs (3:1+ non-text contrast friendly) */
+    --border: oklch(0.89 0.009 210);
+    --input: oklch(0.84 0.012 210);
+    --ring: oklch(0.47 0.105 188);
+
+    /* Charts — Harmonized Petrol, Emerald, Amber, Terracotta, Indigo */
+    --chart-1: oklch(0.55 0.13 188);
+    --chart-2: oklch(0.6 0.145 152);
+    --chart-3: oklch(0.73 0.155 68);
+    --chart-4: oklch(0.62 0.185 26);
+    --chart-5: oklch(0.58 0.15 270);
+
     --radius: 0.625rem;
-    --sidebar: oklch(0.987 0.002 197.1);
-    --sidebar-foreground: oklch(0.148 0.004 228.8);
-    --sidebar-primary: oklch(0.6 0.118 184.704);
-    --sidebar-primary-foreground: oklch(0.984 0.014 180.72);
-    --sidebar-accent: oklch(0.963 0.002 197.1);
-    --sidebar-accent-foreground: oklch(0.218 0.008 223.9);
-    --sidebar-border: oklch(0.925 0.005 214.3);
-    --sidebar-ring: oklch(0.723 0.014 214.4);
+
+    /* Sidebar */
+    --sidebar: oklch(0.972 0.006 202);
+    --sidebar-foreground: oklch(0.21 0.014 218);
+    --sidebar-primary: oklch(0.47 0.105 188);
+    --sidebar-primary-foreground: oklch(0.988 0.008 185);
+    --sidebar-accent: oklch(0.935 0.022 188);
+    --sidebar-accent-foreground: oklch(0.25 0.06 188);
+    --sidebar-border: oklch(0.9 0.009 208);
+    --sidebar-ring: oklch(0.47 0.105 188);
+
+    /* Scrollbar (≥3:1 thumb vs track contrast) */
+    --scrollbar-thumb: oklch(0.6 0.018 210);
+    --scrollbar-track: oklch(0.955 0.005 205);
+
+    /* Elevation shadows */
+    --shadow-card:
+        0 1px 2px oklch(0.2 0.015 215 / 0.05),
+        0 4px 12px -2px oklch(0.2 0.015 215 / 0.04);
+    --shadow-card-hover:
+        0 2px 4px oklch(0.2 0.015 215 / 0.06),
+        0 10px 24px -4px oklch(0.2 0.015 215 / 0.08);
 }
 
 .dark {
-    --background: oklch(0.148 0.004 228.8);
-    --foreground: oklch(0.987 0.002 197.1);
-    --card: oklch(0.218 0.008 223.9);
-    --card-foreground: oklch(0.987 0.002 197.1);
-    --popover: oklch(0.218 0.008 223.9);
-    --popover-foreground: oklch(0.987 0.002 197.1);
-    --primary: oklch(0.437 0.078 188.216);
-    --primary-foreground: oklch(0.984 0.014 180.72);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.275 0.011 216.9);
-    --muted-foreground: oklch(0.723 0.014 214.4);
-    --accent: oklch(0.275 0.011 216.9);
-    --accent-foreground: oklch(0.987 0.002 197.1);
-    --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.56 0.021 213.5);
-    --chart-1: oklch(0.72 0.155 210);
-    --chart-2: oklch(0.72 0.15 140);
-    --chart-3: oklch(0.82 0.165 55);
-    --chart-4: oklch(0.71 0.2 20);
-    --chart-5: oklch(0.68 0.185 290);
-    --sidebar: oklch(0.218 0.008 223.9);
-    --sidebar-foreground: oklch(0.987 0.002 197.1);
-    --sidebar-primary: oklch(0.704 0.14 182.503);
-    --sidebar-primary-foreground: oklch(0.277 0.046 192.524);
-    --sidebar-accent: oklch(0.275 0.011 216.9);
-    --sidebar-accent-foreground: oklch(0.987 0.002 197.1);
+    color-scheme: dark;
+
+    /* Saporo Tienda — Dark Palette (Deep slate-petrol surfaces) */
+    --background: oklch(0.148 0.008 215);
+    --foreground: oklch(0.965 0.005 205);
+    --card: oklch(0.195 0.01 215);
+    --card-foreground: oklch(0.965 0.005 205);
+    --popover: oklch(0.205 0.011 215);
+    --popover-foreground: oklch(0.965 0.005 205);
+
+    /* Primary: Luminous Teal */
+    --primary: oklch(0.67 0.125 186);
+    --primary-foreground: oklch(0.145 0.025 190);
+
+    --secondary: oklch(0.255 0.012 215);
+    --secondary-foreground: oklch(0.95 0.006 205);
+    --muted: oklch(0.245 0.012 215);
+    --muted-foreground: oklch(0.74 0.015 210);
+    --accent: oklch(0.275 0.032 188);
+    --accent-foreground: oklch(0.93 0.035 186);
+
+    --destructive: oklch(0.68 0.19 24);
+    --destructive-foreground: oklch(0.16 0.02 24);
+    --warning: oklch(0.78 0.15 72);
+    --warning-foreground: oklch(0.18 0.04 65);
+
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 18%);
+    --ring: oklch(0.67 0.125 186);
+
+    --chart-1: oklch(0.7 0.135 186);
+    --chart-2: oklch(0.72 0.145 152);
+    --chart-3: oklch(0.8 0.15 70);
+    --chart-4: oklch(0.71 0.185 24);
+    --chart-5: oklch(0.72 0.15 270);
+
+    --sidebar: oklch(0.172 0.009 215);
+    --sidebar-foreground: oklch(0.955 0.006 205);
+    --sidebar-primary: oklch(0.67 0.125 186);
+    --sidebar-primary-foreground: oklch(0.145 0.025 190);
+    --sidebar-accent: oklch(0.255 0.028 188);
+    --sidebar-accent-foreground: oklch(0.93 0.035 186);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.56 0.021 213.5);
+    --sidebar-ring: oklch(0.67 0.125 186);
+
+    --scrollbar-thumb: oklch(0.56 0.018 210);
+    --scrollbar-track: oklch(0.195 0.01 215);
+
+    --shadow-card:
+        0 1px 2px oklch(0 0 0 / 0.25), 0 6px 16px -4px oklch(0 0 0 / 0.3);
+    --shadow-card-hover:
+        0 2px 6px oklch(0 0 0 / 0.3), 0 12px 28px -6px oklch(0 0 0 / 0.42);
 }
 
-@layer base {
-    * {
-        @apply border-border outline-ring/50;
-    }
-
-    body {
-        @apply bg-background text-foreground;
-    }
-    html {
-        @apply font-sans;
+@supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+        --in-oklab: in oklab;
     }
 }
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Inter Variable', sans-serif;
+    --font-heading:
+        'Instrument Sans', 'Inter Variable', ui-sans-serif, system-ui,
+        sans-serif;
+    --font-sans:
+        'Inter Variable', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -170,6 +161,9 @@
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-warning: var(--warning);
+    --color-destructive-foreground: var(--destructive-foreground);
     --color-destructive: var(--destructive);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
@@ -185,6 +179,7 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -192,6 +187,160 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    html {
+        @apply font-sans;
+        accent-color: var(--primary);
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        line-height: 1.5;
+        text-align: start;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-heading);
+        text-wrap: balance;
+    }
+
+    th {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    ::selection {
+        background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+        color: var(--foreground);
+    }
+
+    /* Refine native selects & inputs across pages without overriding framework controls */
+    input:not([type='range']):not([type='checkbox']):not(
+            [type='radio']
+        ):user-invalid,
+    select:user-invalid,
+    textarea:user-invalid {
+        border-color: var(--destructive);
+    }
+}
+
+/* Legacy WebKit scrollbar fallback when scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+    html::-webkit-scrollbar,
+    .saporo-scroll::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+    }
+
+    html::-webkit-scrollbar-thumb,
+    .saporo-scroll::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 6px;
+        border: 2px solid var(--scrollbar-track);
+    }
+
+    html::-webkit-scrollbar-track,
+    .saporo-scroll::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+    }
+}
+
+/* Saporo Tienda Identity Utilities */
+@layer components {
+    .saporo-card {
+        box-shadow: var(--shadow-card);
+    }
+
+    .saporo-card-interactive {
+        box-shadow: var(--shadow-card);
+        transition:
+            box-shadow 180ms ease,
+            border-color 180ms ease,
+            transform 180ms ease;
+    }
+
+    .saporo-card-interactive:hover {
+        box-shadow: var(--shadow-card-hover);
+    }
+
+    .saporo-brand-mark {
+        background: linear-gradient(
+            135deg var(--in-oklab),
+            var(--primary),
+            color-mix(in oklab, var(--primary) 72%, oklch(0.28 0.08 210))
+        );
+        box-shadow:
+            0 1px 2px oklch(0.2 0.05 190 / 0.25),
+            inset 0 1px 0 oklch(1 0 0 / 0.2);
+    }
+
+    .saporo-ambient-bg {
+        background-image:
+            radial-gradient(
+                ellipse 70% 45% at 50% -10%,
+                color-mix(in oklab, var(--primary) 13%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                circle,
+                color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+                transparent 1px
+            );
+        background-size:
+            100% 100%,
+            24px 24px;
+    }
+
+    .saporo-table-scroll {
+        overflow-x: auto;
+        max-inline-size: 100%;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    .saporo-table-scroll thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+    }
+}
+
+@supports (corner-shape: squircle) {
+    .saporo-brand-mark {
+        corner-shape: squircle;
+    }
+}
+
+/* Forced Colors / Windows High Contrast support */
+@media (forced-colors: active) {
+    .saporo-card,
+    .saporo-card-interactive,
+    .saporo-brand-mark {
+        box-shadow: none;
+        border: 1px solid CanvasText;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saporo-card-interactive {
+        transition: none;
+    }
 }
 
 @media print {
