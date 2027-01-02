@@ -2,9 +2,15 @@
 
 use App\Actions\Inventory\ProcessSaleStockOutAction;
 use App\Actions\Sales\CreateSaleAction;
+use App\Actions\Sales\DeleteSaleAction;
+use App\Actions\Sales\UpdateSaleAction;
+use App\Enums\CashMovementType;
 use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
+use App\Enums\StockMovementReason;
+use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
+use App\Models\CashRegister\CashMovement;
 use App\Models\CashRegister\CashRegister;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
@@ -217,8 +223,8 @@ test('update pending to completed triggers stock out', function () {
     expect($sale->fresh()->payments->first()->payment_method)->toBe(PaymentMethod::DebitCard);
 });
 
-test('destroy soft deletes a sale', function () {
-    $sale = Sale::factory()->create();
+test('destroy soft deletes a pending sale', function () {
+    $sale = Sale::factory()->pending()->create();
 
     $this->delete(route('sales.destroy', $sale))
         ->assertRedirect(route('sales.index'));
@@ -226,32 +232,21 @@ test('destroy soft deletes a sale', function () {
     $this->assertSoftDeleted($sale);
 });
 
-test('destroy completed sale reverses stock and creates stock movement', function () {
-    $branch = Branch::factory()->create();
-    $product = Product::factory()->create();
-    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
+test('destroy rejects completed and cancelled sales even for admins', function () {
+    $completedSale = Sale::factory()->create(['status' => SaleStatus::Completed]);
+    $cancelledSale = Sale::factory()->cancelled()->create();
 
-    $sale = Sale::factory()->create(['branch_id' => $branch->id, 'status' => 'COMPLETED']);
-    $sale->items()->create([
-        'product_id' => $product->id,
-        'quantity' => 3,
-        'unit_price' => 10,
-        'discount' => 0,
-        'subtotal' => 30,
-    ]);
+    $this->delete(route('sales.destroy', $completedSale))->assertForbidden();
+    $this->delete(route('sales.destroy', $cancelledSale))->assertForbidden();
 
-    $this->delete(route('sales.destroy', $sale))
-        ->assertRedirect(route('sales.index'));
+    expect($completedSale->fresh()->trashed())->toBeFalse()
+        ->and($cancelledSale->fresh()->trashed())->toBeFalse();
 
-    $this->assertSoftDeleted($sale);
-    expect(ProductStock::first()->stock)->toBe('8.000');
-    expect(StockMovement::count())->toBe(1);
+    expect(fn () => app(DeleteSaleAction::class)->handle($completedSale, $this->user->id))
+        ->toThrow(ValidationException::class, 'No se puede eliminar una venta completada o anulada. Utilizá la anulación.');
 
-    $movement = StockMovement::first();
-    expect($movement->type->value)->toBe('IN');
-    expect($movement->previous_stock)->toBe('5.000');
-    expect($movement->current_stock)->toBe('8.000');
-    expect($movement->reason)->toContain('Reversión venta');
+    expect(fn () => app(DeleteSaleAction::class)->handle($cancelledSale, $this->user->id))
+        ->toThrow(ValidationException::class, 'No se puede eliminar una venta completada o anulada. Utilizá la anulación.');
 });
 
 test('destroy pending sale does not create stock movement', function () {
@@ -692,3 +687,169 @@ test('show and edit keep showing items of deleted products', function (string $r
     $this->get(route($routeName, $item->sale_id))
         ->assertInertia(fn ($page) => $page->where('sale.items.0.product.name', 'Leche Entera'));
 })->with(['sales.show', 'sales.edit']);
+
+test('update rejects modifying discount, tax, or payments on completed and cancelled sales while keeping total intact', function () {
+    $completedSale = Sale::factory()->create([
+        'status' => SaleStatus::Completed,
+        'subtotal' => 200,
+        'discount' => 10,
+        'tax' => 20,
+        'total' => 210,
+        'notes' => 'Original',
+    ]);
+    $completedSale->payments()->create([
+        'payment_method' => PaymentMethod::Cash,
+        'amount' => 210,
+    ]);
+
+    $this->put(route('sales.update', $completedSale), [
+        'status' => SaleStatus::Completed->value,
+        'discount' => 50,
+        'tax' => 35,
+        'notes' => 'Intento de cambio',
+        'payments' => [
+            ['payment_method' => PaymentMethod::DebitCard->value, 'amount' => 185],
+        ],
+    ])->assertSessionHasErrors(['discount', 'tax', 'payments']);
+
+    $completedSale->refresh();
+    expect($completedSale->discount)->toBe('10.00')
+        ->and($completedSale->tax)->toBe('20.00')
+        ->and($completedSale->total)->toBe('210.00')
+        ->and($completedSale->notes)->toBe('Original');
+
+    // Editing only notes on completed sale is allowed
+    $this->put(route('sales.update', $completedSale), [
+        'status' => SaleStatus::Completed->value,
+        'discount' => 10,
+        'tax' => 20,
+        'notes' => 'Nota actualizada',
+    ])->assertRedirect(route('sales.show', $completedSale));
+
+    expect($completedSale->fresh()->notes)->toBe('Nota actualizada')
+        ->and($completedSale->fresh()->total)->toBe('210.00');
+
+    // Cancelled sale also rejects financial changes and status changes, but allows notes
+    $cancelledSale = Sale::factory()->cancelled()->create([
+        'subtotal' => 100,
+        'discount' => 5,
+        'tax' => 0,
+        'total' => 95,
+    ]);
+
+    $this->put(route('sales.update', $cancelledSale), [
+        'status' => SaleStatus::Cancelled->value,
+        'discount' => 15,
+        'tax' => 10,
+        'notes' => 'Cambio inválido',
+    ])->assertSessionHasErrors(['discount', 'tax']);
+
+    expect($cancelledSale->fresh()->total)->toBe('95.00');
+
+    $this->put(route('sales.update', $cancelledSale), [
+        'status' => SaleStatus::Cancelled->value,
+        'notes' => 'Observación de anulación',
+    ])->assertRedirect(route('sales.show', $cancelledSale));
+
+    expect($cancelledSale->fresh()->notes)->toBe('Observación de anulación')
+        ->and($cancelledSale->fresh()->total)->toBe('95.00');
+});
+
+test('cancelling a completed sale with payments without an open cash register fails and rolls back stock and status', function () {
+    $branch = Branch::factory()->create();
+    $product = Product::factory()->create(['price' => 50]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
+
+    $sale = Sale::factory()->create([
+        'branch_id' => $branch->id,
+        'status' => SaleStatus::Completed,
+        'subtotal' => 100,
+        'discount' => 0,
+        'tax' => 0,
+        'total' => 100,
+    ]);
+    $sale->items()->create([
+        'product_id' => $product->id,
+        'quantity' => 2,
+        'unit_price' => 50,
+        'discount' => 0,
+        'subtotal' => 100,
+    ]);
+    $sale->payments()->create([
+        'payment_method' => PaymentMethod::Cash,
+        'amount' => 100,
+    ]);
+
+    // Via HTTP request validation
+    $this->put(route('sales.update', $sale), [
+        'status' => SaleStatus::Cancelled->value,
+        'notes' => 'Sin caja abierta',
+    ])->assertSessionHasErrors('status');
+
+    expect($sale->fresh()->status)->toBe(SaleStatus::Completed)
+        ->and(ProductStock::first()->stock)->toBe('5.000')
+        ->and(StockMovement::count())->toBe(0)
+        ->and(CashMovement::count())->toBe(0);
+
+    // Directly via UpdateSaleAction (verifies transaction rollback on ReverseSaleCashMovementsAction failure)
+    expect(fn () => app(UpdateSaleAction::class)->handle($sale, [
+        'status' => SaleStatus::Cancelled->value,
+        'notes' => 'Sin caja abierta',
+    ], $this->user->id))->toThrow(
+        ValidationException::class,
+        'No hay una caja abierta para esta sucursal. Abrí una caja para registrar la devolución de la venta.'
+    );
+
+    expect($sale->fresh()->status)->toBe(SaleStatus::Completed)
+        ->and(ProductStock::first()->stock)->toBe('5.000')
+        ->and(StockMovement::count())->toBe(0)
+        ->and(CashMovement::count())->toBe(0);
+});
+
+test('cancelling a completed sale with payments and an open cash register reverses stock and records cash refund', function () {
+    $branch = Branch::factory()->create();
+    $register = CashRegister::factory()->create(['branch_id' => $branch->id]);
+    $product = Product::factory()->create(['price' => 50]);
+    ProductStock::factory()->create(['product_id' => $product->id, 'branch_id' => $branch->id, 'stock' => 5]);
+
+    $sale = Sale::factory()->create([
+        'branch_id' => $branch->id,
+        'status' => SaleStatus::Completed,
+        'subtotal' => 150,
+        'discount' => 0,
+        'tax' => 0,
+        'total' => 150,
+    ]);
+    $sale->items()->create([
+        'product_id' => $product->id,
+        'quantity' => 3,
+        'unit_price' => 50,
+        'discount' => 0,
+        'subtotal' => 150,
+    ]);
+    $sale->payments()->create([
+        'payment_method' => PaymentMethod::Cash,
+        'amount' => 150,
+    ]);
+
+    $this->put(route('sales.update', $sale), [
+        'status' => SaleStatus::Cancelled->value,
+        'notes' => 'Devolución aprobada',
+    ])->assertRedirect(route('sales.show', $sale));
+
+    expect($sale->fresh()->status)->toBe(SaleStatus::Cancelled)
+        ->and(ProductStock::first()->stock)->toBe('8.000');
+
+    $stockMovement = StockMovement::first();
+    expect($stockMovement)->not->toBeNull()
+        ->and($stockMovement->type)->toBe(StockMovementType::In)
+        ->and($stockMovement->reason_code)->toBe(StockMovementReason::SaleReversal)
+        ->and($stockMovement->previous_stock)->toBe('5.000')
+        ->and($stockMovement->current_stock)->toBe('8.000');
+
+    $cashMovement = CashMovement::where('cash_register_id', $register->id)->first();
+    expect($cashMovement)->not->toBeNull()
+        ->and($cashMovement->type)->toBe(CashMovementType::SaleRefund)
+        ->and($cashMovement->amount)->toBe('150.00')
+        ->and($cashMovement->sale_id)->toBe($sale->id);
+});

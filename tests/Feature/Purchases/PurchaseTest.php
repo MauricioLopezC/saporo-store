@@ -4,6 +4,7 @@ use App\Enums\ProductUnit;
 use App\Enums\PurchaseStatus;
 use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
+use App\Models\Catalog\PriceChange;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
@@ -263,7 +264,82 @@ test('receiving a purchase preserves product cost when update_product_cost is fa
         'update_product_cost' => false,
     ])->assertRedirect(route('purchases.show', $purchase));
 
-    expect((float) $product->fresh()->cost)->toBe(100.0);
+    expect((float) $product->fresh()->cost)->toBe(100.0)
+        ->and(PriceChange::count())->toBe(0);
+});
+
+test('receiving a purchase with update_product_cost records price change audit when cost changes', function () {
+    $branch = Branch::factory()->create();
+    $supplier = Supplier::factory()->create();
+    $product = Product::factory()->create([
+        'supplier_id' => $supplier->id,
+        'price' => 350.50,
+        'cost' => 100.00,
+    ]);
+
+    $purchase = Purchase::factory()->ordered()->create([
+        'purchase_number' => 'CMP-000601',
+        'branch_id' => $branch->id,
+        'supplier_id' => $supplier->id,
+        'user_id' => $this->user->id,
+    ]);
+    PurchaseItem::factory()->create([
+        'purchase_id' => $purchase->id,
+        'product_id' => $product->id,
+        'quantity' => 5,
+        'unit_cost' => 145.75,
+        'subtotal' => 728.75,
+    ]);
+
+    $this->post(route('purchases.receive', $purchase), [
+        'update_product_cost' => true,
+    ])->assertRedirect(route('purchases.show', $purchase));
+
+    expect((float) $product->fresh()->cost)->toBe(145.75)
+        ->and(PriceChange::count())->toBe(1);
+
+    $priceChange = PriceChange::query()->firstOrFail();
+
+    expect($priceChange->product_id)->toBe($product->id)
+        ->and($priceChange->user_id)->toBe($this->user->id)
+        ->and($priceChange->previous_price)->toBe('350.50')
+        ->and($priceChange->new_price)->toBe('350.50')
+        ->and($priceChange->previous_cost)->toBe('100.00')
+        ->and($priceChange->new_cost)->toBe('145.75')
+        ->and($priceChange->percentage)->toBeNull()
+        ->and($priceChange->batch_id)->toBeNull()
+        ->and($priceChange->reason)->toBe('Recepción compra CMP-000601');
+});
+
+test('receiving a purchase with update_product_cost skips price change audit when cost is unchanged', function () {
+    $branch = Branch::factory()->create();
+    $supplier = Supplier::factory()->create();
+    $product = Product::factory()->create([
+        'supplier_id' => $supplier->id,
+        'price' => 350.00,
+        'cost' => 120.50,
+    ]);
+
+    $purchase = Purchase::factory()->ordered()->create([
+        'purchase_number' => 'CMP-000602',
+        'branch_id' => $branch->id,
+        'supplier_id' => $supplier->id,
+        'user_id' => $this->user->id,
+    ]);
+    PurchaseItem::factory()->create([
+        'purchase_id' => $purchase->id,
+        'product_id' => $product->id,
+        'quantity' => 4,
+        'unit_cost' => 120.50,
+        'subtotal' => 482.00,
+    ]);
+
+    $this->post(route('purchases.receive', $purchase), [
+        'update_product_cost' => true,
+    ])->assertRedirect(route('purchases.show', $purchase));
+
+    expect((float) $product->fresh()->cost)->toBe(120.50)
+        ->and(PriceChange::count())->toBe(0);
 });
 
 test('received purchases cannot be edited or deleted, while draft purchases can be deleted', function () {

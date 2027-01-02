@@ -86,7 +86,7 @@ export default function ProductStockCreate({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="stock">Stock actual</Label>
+                                <Label htmlFor="stock">Stock inicial</Label>
                                 <Input
                                     id="stock"
                                     name="stock"
@@ -96,6 +96,11 @@ export default function ProductStockCreate({
                                     defaultValue="0"
                                     required
                                 />
+                                <p className="text-xs text-muted-foreground">
+                                    Si es mayor a 0, se generará automáticamente
+                                    un movimiento de entrada inicial en el
+                                    kárdex.
+                                </p>
                                 <InputError message={errors.stock} />
                             </div>
 

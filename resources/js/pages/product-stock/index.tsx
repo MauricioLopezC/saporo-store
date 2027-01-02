@@ -1,13 +1,15 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
+    ArrowUpDownIcon,
     ClipboardListIcon,
-    PencilIcon,
+    Settings2Icon,
     PlusIcon,
     SearchIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ProductStockController from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { index as stockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
+import StockMovementController from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import PurchaseController from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -257,10 +259,42 @@ export default function ProductStockIndex({
                                     </td>
                                     {canManageProductStock && (
                                         <td className="px-4 py-3">
-                                            <div className="flex items-center justify-end gap-2">
+                                            <div className="flex items-center justify-end gap-1">
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    title="Registrar movimiento"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={StockMovementController.create.url(
+                                                            {
+                                                                query: {
+                                                                    product_id:
+                                                                        item
+                                                                            .product
+                                                                            .id,
+                                                                    branch_id:
+                                                                        item
+                                                                            .branch
+                                                                            .id,
+                                                                },
+                                                            },
+                                                        )}
+                                                    >
+                                                        <ArrowUpDownIcon
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                        <span className="sr-only">
+                                                            Registrar movimiento
+                                                        </span>
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    title="Configurar"
                                                     asChild
                                                 >
                                                     <Link
@@ -268,9 +302,12 @@ export default function ProductStockIndex({
                                                             item.id,
                                                         )}
                                                     >
-                                                        <PencilIcon />
+                                                        <Settings2Icon
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
                                                         <span className="sr-only">
-                                                            Editar
+                                                            Configurar
                                                         </span>
                                                     </Link>
                                                 </Button>

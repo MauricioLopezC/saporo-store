@@ -123,13 +123,14 @@ class BulkApplyStockMovementsAction
                 }
             }
 
-            if ($product !== null && ! array_key_exists($product->id, $simulatedStocks)) {
-                $errors[] = "No existe registro de stock para el producto en la sucursal #{$branch->id}.";
+            $type = $this->parseMovementType($row['type'] ?? null);
+            if ($type === null || ! $type->allowsManualCreation()) {
+                $errors[] = 'El tipo de movimiento debe ser IN, ADJUSTMENT u OUT.';
+                $type = null;
             }
 
-            $type = $this->parseMovementType($row['type'] ?? null);
-            if ($type === null) {
-                $errors[] = 'El tipo de movimiento debe ser IN, ADJUSTMENT u OUT.';
+            if ($product !== null && $type !== null && ! $type->isPositive() && ! array_key_exists($product->id, $simulatedStocks)) {
+                $errors[] = "No existe registro de stock para el producto en la sucursal #{$branch->id}.";
             }
 
             $quantity = $this->parseFloat($row['quantity'] ?? null);
@@ -149,6 +150,19 @@ class BulkApplyStockMovementsAction
                 $errors[] = 'El motivo no puede superar los 255 caracteres.';
             }
 
+            $previousStock = $product !== null ? ($simulatedStocks[$product->id] ?? 0.0) : 0.0;
+            $delta = 0.0;
+            $currentStock = $previousStock;
+
+            if ($errors === [] && $product !== null && $type !== null && $quantity !== null) {
+                $delta = round($type === StockMovementType::Out ? -abs($quantity) : $quantity, 3);
+                $currentStock = round($previousStock + $delta, 3);
+
+                if ($currentStock < 0) {
+                    $errors[] = "Stock insuficiente. Disponible: {$previousStock}";
+                }
+            }
+
             if ($errors !== []) {
                 $resultItems[] = [
                     'index' => $index,
@@ -164,19 +178,8 @@ class BulkApplyStockMovementsAction
                 continue;
             }
 
-            $previousStock = $simulatedStocks[$product->id];
-            $actionQuantity = $type === StockMovementType::Out ? -abs($quantity) : $quantity;
-
-            if ($type === StockMovementType::In) {
-                $currentStock = $previousStock + $actionQuantity;
-            } else {
-                if ($previousStock + $actionQuantity < 0) {
-                    $warnings[] = 'El stock resultante se ajustará a 0 (no puede ser negativo).';
-                }
-                $currentStock = max(0.0, $previousStock + $actionQuantity);
-            }
-
             $simulatedStocks[$product->id] = $currentStock;
+            $actionQuantity = $type === StockMovementType::Adjustment ? $delta : abs($quantity);
 
             $resultItems[] = [
                 'index' => $index,
@@ -187,8 +190,8 @@ class BulkApplyStockMovementsAction
                 'changes' => [
                     'product_id' => $product->id,
                     'type' => $type->value,
-                    'quantity' => abs($quantity),
-                    'delta' => $actionQuantity,
+                    'quantity' => round(abs($delta), 3),
+                    'delta' => $delta,
                     'previous_stock' => $previousStock,
                     'current_stock' => $currentStock,
                     'reason' => $reason,

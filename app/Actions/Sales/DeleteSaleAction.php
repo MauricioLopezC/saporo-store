@@ -2,28 +2,25 @@
 
 namespace App\Actions\Sales;
 
-use App\Actions\CashRegister\ReverseSaleCashMovementsAction;
-use App\Actions\Inventory\ReverseSaleStockOutAction;
 use App\Enums\SaleStatus;
 use App\Models\Sales\Sale;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DeleteSaleAction
 {
-    public function __construct(
-        private readonly ReverseSaleStockOutAction $reverseStockOut,
-        private readonly ReverseSaleCashMovementsAction $reverseSaleCashMovements,
-    ) {}
-
     public function handle(Sale $sale, ?int $userId = null): bool
     {
-        return DB::transaction(function () use ($sale, $userId) {
-            if ($sale->status === SaleStatus::Completed) {
-                $this->reverseStockOut->handle($sale->loadMissing('items'), $userId);
-                $this->reverseSaleCashMovements->handle($sale->loadMissing('payments'), $userId);
+        return DB::transaction(function () use ($sale): bool {
+            $lockedSale = Sale::query()->lockForUpdate()->findOrFail($sale->id);
+
+            if ($lockedSale->status !== SaleStatus::Pending) {
+                throw ValidationException::withMessages([
+                    'sale' => 'No se puede eliminar una venta completada o anulada. Utilizá la anulación.',
+                ]);
             }
 
-            return (bool) $sale->delete();
+            return (bool) $lockedSale->delete();
         });
     }
 

@@ -110,6 +110,57 @@ class UpdateSaleRequest extends FormRequest
                 $payments = $this->input('payments');
                 $payments = is_array($payments) ? array_filter($payments, is_array(...)) : [];
 
+                if ($sale->status === SaleStatus::Completed || $sale->status === SaleStatus::Cancelled) {
+                    $statusLabel = $sale->status === SaleStatus::Completed ? 'completada' : 'anulada';
+
+                    $rawDiscount = $this->input('discount');
+                    if (
+                        $rawDiscount !== null
+                        && $rawDiscount !== ''
+                        && is_numeric($rawDiscount)
+                        && abs(round((float) $rawDiscount, 2) - round((float) $sale->discount, 2)) > 0.009
+                    ) {
+                        $validator->errors()->add(
+                            'discount',
+                            "No se puede modificar el descuento de una venta {$statusLabel}."
+                        );
+                    }
+
+                    $rawTax = $this->input('tax');
+                    if (
+                        $rawTax !== null
+                        && $rawTax !== ''
+                        && is_numeric($rawTax)
+                        && abs(round((float) $rawTax, 2) - round((float) $sale->tax, 2)) > 0.009
+                    ) {
+                        $validator->errors()->add(
+                            'tax',
+                            "No se puede modificar el impuesto de una venta {$statusLabel}."
+                        );
+                    }
+
+                    if ($this->input('payments') !== null && $this->paymentsDifferFromSale($sale, $payments)) {
+                        $validator->errors()->add(
+                            'payments',
+                            "No se pueden modificar los pagos de una venta {$statusLabel}."
+                        );
+                    }
+
+                    if (
+                        $sale->status === SaleStatus::Completed
+                        && $this->input('status') === SaleStatus::Cancelled->value
+                        && $sale->payments()->exists()
+                        && ! CashRegister::query()->open()->forBranch($sale->branch_id)->exists()
+                    ) {
+                        $validator->errors()->add(
+                            'status',
+                            'No hay una caja abierta para esta sucursal. Abrí una caja para registrar la devolución de la venta.'
+                        );
+                    }
+
+                    return;
+                }
+
                 foreach ($payments as $index => $payment) {
                     $method = $payment['payment_method'] ?? null;
                     $amount = $payment['amount'] ?? null;
@@ -172,5 +223,41 @@ class UpdateSaleRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /**
+     * @param  array<int|string, array<string, mixed>>  $payments
+     */
+    private function paymentsDifferFromSale(Sale $sale, array $payments): bool
+    {
+        $sale->loadMissing('payments');
+
+        $existing = $sale->payments
+            ->map(fn ($payment): array => [
+                'payment_method' => $payment->payment_method->value,
+                'amount' => round((float) $payment->amount, 2),
+                'amount_tendered' => $payment->amount_tendered !== null ? round((float) $payment->amount_tendered, 2) : null,
+                'reference' => $payment->reference !== null && trim($payment->reference) !== '' ? trim($payment->reference) : null,
+            ])
+            ->values()
+            ->all();
+
+        $incoming = array_values(array_map(static function (array $payment): array {
+            $amountTendered = $payment['amount_tendered'] ?? null;
+            $reference = isset($payment['reference']) && trim((string) $payment['reference']) !== ''
+                ? trim((string) $payment['reference'])
+                : null;
+
+            return [
+                'payment_method' => (string) ($payment['payment_method'] ?? ''),
+                'amount' => is_numeric($payment['amount'] ?? null) ? round((float) $payment['amount'], 2) : null,
+                'amount_tendered' => $amountTendered !== null && $amountTendered !== '' && is_numeric($amountTendered)
+                    ? round((float) $amountTendered, 2)
+                    : null,
+                'reference' => $reference,
+            ];
+        }, $payments));
+
+        return $existing !== $incoming;
     }
 }

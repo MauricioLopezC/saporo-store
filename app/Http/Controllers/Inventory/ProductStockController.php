@@ -72,7 +72,7 @@ class ProductStockController extends Controller
     {
         Gate::authorize('create', ProductStock::class);
 
-        $upsertProductStock->handle($request->validated());
+        $upsertProductStock->handle($request->validated(), $request->user()?->id);
 
         return to_route('product-stock.index')
             ->with('success', 'Stock registrado correctamente.');

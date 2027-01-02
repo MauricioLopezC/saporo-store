@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\ProductUnit;
 use App\Enums\PurchaseStatus;
 use App\Enums\SaleStatus;
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
 use App\Enums\UserRole;
 use Spatie\LaravelData\Data;
@@ -19,7 +20,7 @@ class EnumOptionData extends Data
         public string $label,
     ) {}
 
-    public static function fromEnum(CashMovementType|CashRegisterStatus|PaymentMethod|ProductUnit|PurchaseStatus|SaleStatus|StockMovementType|UserRole $enum): self
+    public static function fromEnum(CashMovementType|CashRegisterStatus|PaymentMethod|ProductUnit|PurchaseStatus|SaleStatus|StockMovementReason|StockMovementType|UserRole $enum): self
     {
         return new self(
             value: $enum->value,
@@ -28,7 +29,7 @@ class EnumOptionData extends Data
     }
 
     /**
-     * @param  array<int, CashMovementType|CashRegisterStatus|PaymentMethod|ProductUnit|PurchaseStatus|SaleStatus|StockMovementType|UserRole>  $cases
+     * @param  array<int, CashMovementType|CashRegisterStatus|PaymentMethod|ProductUnit|PurchaseStatus|SaleStatus|StockMovementReason|StockMovementType|UserRole>  $cases
      * @return array<int, self>
      */
     public static function fromCases(array $cases): array

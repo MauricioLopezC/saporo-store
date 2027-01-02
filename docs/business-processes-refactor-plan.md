@@ -122,10 +122,10 @@ Cada fase está diseñada para completarse en **una sesión independiente** con 
    - Exponer `delta`, `reason_code`, `reason_code_label`, `reference_type`, `reference_id`.
 
 #### Criterios de Aceptación y Tests (Fase 1)
-- [ ] Un movimiento `OUT` o `ADJUSTMENT` negativo que excede el stock disponible lanza `ValidationException` y no modifica `product_stock`.
-- [ ] Un movimiento `IN` para un producto sin fila previa en `product_stock` crea el registro y aplica el saldo correctamente.
-- [ ] Todo movimiento generado (manual, venta, reversión, compra) cumple `previous_stock + delta === current_stock` y guarda `reference_type` + `reason_code`.
-- [ ] Suite de tests de inventario, ventas, compras y MCP en verde + `vendor/bin/pint --dirty --format agent`.
+- [x] Un movimiento `OUT` o `ADJUSTMENT` negativo que excede el stock disponible lanza `ValidationException` y no modifica `product_stock`.
+- [x] Un movimiento `IN` para un producto sin fila previa en `product_stock` crea el registro y aplica el saldo correctamente.
+- [x] Todo movimiento generado (manual, venta, reversión, compra) cumple `previous_stock + delta === current_stock` y guarda `reference_type` + `reason_code`.
+- [x] Suite de tests de inventario, ventas, compras y MCP en verde + `vendor/bin/pint --dirty --format agent`.
 
 ---
 
@@ -163,11 +163,11 @@ Cada fase está diseñada para completarse en **una sesión independiente** con 
    - En `dry_run: true`, previsualizar explícitamente qué movimiento de stock se generaría (`delta`, `type`, `previous_stock -> current_stock`).
 
 #### Criterios de Aceptación y Tests (Fase 2)
-- [ ] Enviar `stock` en `PUT /product-stock/{id}` no altera la columna `stock` (solo actualiza `min_stock` y `location`).
-- [ ] Crear un `ProductStock` nuevo con stock inicial `10` crea el registro con `stock = 10` **y** un `StockMovement` (`IN`, `INITIAL_STOCK`, `0 -> 10`).
-- [ ] Intentar crear un `ProductStock` duplicado vía `POST /product-stock` no pisa el stock existente.
-- [ ] `BulkSetStockTool` (MCP) genera movimientos de stock auditados para cada diferencia o alta inicial, y su `dry_run` reporta los deltas.
-- [ ] Actualizar tests existentes de `ProductStockTest` y `BulkSetStockToolTest` + `pnpm run build` y `vendor/bin/pint --dirty --format agent`.
+- [x] Enviar `stock` en `PUT /product-stock/{id}` no altera la columna `stock` (solo actualiza `min_stock` y `location`).
+- [x] Crear un `ProductStock` nuevo con stock inicial `10` crea el registro con `stock = 10` **y** un `StockMovement` (`IN`, `INITIAL_STOCK`, `0 -> 10`).
+- [x] Intentar crear un `ProductStock` duplicado vía `POST /product-stock` no pisa el stock existente.
+- [x] `BulkSetStockTool` (MCP) genera movimientos de stock auditados para cada diferencia o alta inicial, y su `dry_run` reporta los deltas.
+- [x] Actualizar tests existentes de `ProductStockTest` y `BulkSetStockToolTest` + `pnpm run build` y `vendor/bin/pint --dirty --format agent`.
 
 ---
 
@@ -226,11 +226,11 @@ Revisar `StockMovementPolicy` y `StockTransferPolicy` (y compartir capabilities 
 *(Si en el negocio preferís que `IN` manual sea solo de `admin` y que empleados solo reciban vía compras o solo registren `OUT`/transferencias, ajustar esta tabla en `StockMovementPolicy` antes de implementar).*
 
 #### Criterios de Aceptación y Tests (Fase 3)
-- [ ] Registrar una salida `OUT` descuenta stock, valida stock suficiente y guarda `delta` negativo + `reason_code`.
-- [ ] Una transferencia entre Sucursal A y Sucursal B descuenta en A y suma en B atómicamente, creando ambos movimientos (`TRANSFER_OUT` y `TRANSFER_IN`) vinculados a `StockTransfer`.
-- [ ] Si falla cualquier ítem de la transferencia por stock insuficiente, hace rollback completo sin alterar ninguna sucursal.
-- [ ] No permite transferir de una sucursal a sí misma.
-- [ ] Un empleado puede registrar los movimientos habilitados, pero recibe `403` si intenta enviar `type = ADJUSTMENT`.
+- [x] Registrar una salida `OUT` descuenta stock, valida stock suficiente y guarda `delta` negativo + `reason_code`.
+- [x] Una transferencia entre Sucursal A y Sucursal B descuenta en A y suma en B atómicamente, creando ambos movimientos (`TRANSFER_OUT` y `TRANSFER_IN`) vinculados a `StockTransfer`.
+- [x] Si falla cualquier ítem de la transferencia por stock insuficiente, hace rollback completo sin alterar ninguna sucursal.
+- [x] No permite transferir de una sucursal a sí misma.
+- [x] Un empleado puede registrar los movimientos habilitados, pero recibe `403` si intenta enviar `type = ADJUSTMENT`.
 
 ---
 
@@ -264,10 +264,10 @@ Revisar `StockMovementPolicy` y `StockTransferPolicy` (y compartir capabilities 
    - Mostrar variación con signo (`delta`) y link clickeable al documento origen + link al producto (`products.show`) desde el nombre del artículo.
 
 #### Criterios de Aceptación y Tests (Fase 4)
-- [ ] `GET /products/{product}` devuelve el stock por sucursal y el kárdex paginado con filtros funcionando correctamente (`branch_id`, `type`, `date_from`, `date_to`).
-- [ ] El resumen del período del kárdex coincide con la suma de los movimientos filtrados.
-- [ ] `GET /stock-movements` filtra correctamente por producto (nombre/SKU o `product_id`) y enlaza al documento origen sin N+1.
-- [ ] Compilación frontend (`pnpm run build`) sin errores de TypeScript.
+- [x] `GET /products/{product}` devuelve el stock por sucursal y el kárdex paginado con filtros funcionando correctamente (`branch_id`, `type`, `date_from`, `date_to`).
+- [x] El resumen del período del kárdex coincide con la suma de los movimientos filtrados.
+- [x] `GET /stock-movements` filtra correctamente por producto (nombre/SKU o `product_id`) y enlaza al documento origen sin N+1.
+- [x] Compilación frontend (`pnpm run build`) sin errores de TypeScript.
 
 ---
 
@@ -303,10 +303,10 @@ Revisar `StockMovementPolicy` y `StockTransferPolicy` (y compartir capabilities 
    - Ocultar el botón de eliminar para ventas `COMPLETED` (dejarlo solo para `PENDING`), promoviendo el flujo de anulación.
 
 #### Criterios de Aceptación y Tests (Fase 5)
-- [ ] Intentar modificar `discount` o `tax` en una venta `COMPLETED` falla con error de validación y el `total` permanece intacto.
-- [ ] Intentar eliminar (`DELETE`) una venta `COMPLETED` (incluso siendo admin) es rechazado (`403` / `ValidationException`).
-- [ ] Anular una venta `COMPLETED` sin caja abierta falla con error de validación y hace rollback (ni el estado ni el stock cambian).
-- [ ] Anular una venta `COMPLETED` con caja abierta revierte stock (`IN`, `SALE_REVERSAL`), registra `CashMovement` (`SaleRefund`) y cambia estado a `CANCELLED`.
+- [x] Intentar modificar `discount` o `tax` en una venta `COMPLETED` falla con error de validación y el `total` permanece intacto.
+- [x] Intentar eliminar (`DELETE`) una venta `COMPLETED` (incluso siendo admin) es rechazado (`403` / `ValidationException`).
+- [x] Anular una venta `COMPLETED` sin caja abierta falla con error de validación y hace rollback (ni el estado ni el stock cambian).
+- [x] Anular una venta `COMPLETED` con caja abierta revierte stock (`IN`, `SALE_REVERSAL`), registra `CashMovement` (`SaleRefund`) y cambia estado a `CANCELLED`.
 
 ---
 
@@ -329,9 +329,9 @@ Revisar `StockMovementPolicy` y `StockTransferPolicy` (y compartir capabilities 
        - `batch_id`: `null`
 
 #### Criterios de Aceptación y Tests (Fase 6)
-- [ ] Recibir una compra con `update_product_cost = true` cuando el costo varía crea un registro en `price_changes` con `previous_cost`, `new_cost`, usuario y motivo con el número de compra.
-- [ ] Si `update_product_cost = true` pero el costo es idéntico al actual, no crea registros redundantes en `price_changes`.
-- [ ] Si `update_product_cost = false`, no modifica `product->cost` ni crea `PriceChange`.
+- [x] Recibir una compra con `update_product_cost = true` cuando el costo varía crea un registro en `price_changes` con `previous_cost`, `new_cost`, usuario y motivo con el número de compra.
+- [x] Si `update_product_cost = true` pero el costo es idéntico al actual, no crea registros redundantes en `price_changes`.
+- [x] Si `update_product_cost = false`, no modifica `product->cost` ni crea `PriceChange`.
 
 ---
 

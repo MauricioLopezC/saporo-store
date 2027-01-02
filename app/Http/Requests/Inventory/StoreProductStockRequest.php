@@ -7,6 +7,7 @@ use App\Concerns\ValidatesUnitQuantities;
 use App\Models\Inventory\ProductStock;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
@@ -29,11 +30,27 @@ class StoreProductStockRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'product_id' => [
+                'required',
+                'integer',
+                'exists:products,id',
+                Rule::unique('product_stock', 'product_id')
+                    ->where('branch_id', $this->input('branch_id')),
+            ],
             'branch_id' => ['required', 'integer', 'exists:branches,id'],
             'stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],
             'min_stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],
             'location' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'product_id.unique' => 'Este producto ya tiene stock configurado en esta sucursal. Configurá su stock mínimo o registrá un movimiento de stock.',
         ];
     }
 

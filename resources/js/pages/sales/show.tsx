@@ -35,9 +35,10 @@ export default function SalesShow({
     branch: App.Data.Branches.BranchData | null;
 }) {
     const { auth } = usePage().props;
-    const canModifySale =
+    const canEditSale =
         sale.status === 'PENDING' ||
         Boolean(auth.can?.cancelOrDeleteCompletedSales);
+    const canDeleteSale = sale.status === 'PENDING';
     const [printFormat, setPrintFormat] =
         useState<ReceiptPrintFormat>('thermal');
     const items = sale.items ?? [];
@@ -119,22 +120,22 @@ export default function SalesShow({
                             <PrinterIcon />
                             Imprimir A4
                         </Button>
-                        {canModifySale && (
-                            <>
-                                <Button variant="outline" asChild>
-                                    <Link href={SaleController.edit.url(sale)}>
-                                        <PencilIcon />
-                                        Editar
-                                    </Link>
-                                </Button>
-                                <Button
-                                    variant="destructive"
-                                    onClick={handleDelete}
-                                >
-                                    <TrashIcon />
-                                    Eliminar
-                                </Button>
-                            </>
+                        {canEditSale && (
+                            <Button variant="outline" asChild>
+                                <Link href={SaleController.edit.url(sale)}>
+                                    <PencilIcon />
+                                    Editar
+                                </Link>
+                            </Button>
+                        )}
+                        {canDeleteSale && (
+                            <Button
+                                variant="destructive"
+                                onClick={handleDelete}
+                            >
+                                <TrashIcon />
+                                Eliminar
+                            </Button>
                         )}
                     </div>
                 </div>

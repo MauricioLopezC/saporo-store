@@ -1,10 +1,13 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { PlusIcon } from 'lucide-react';
+import { PlusIcon, SearchIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import ProductController from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import StockMovementController, {
     index as movementsIndex,
 } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 const typeVariants: Record<
     string,
@@ -13,17 +16,22 @@ const typeVariants: Record<
     IN: 'default',
     OUT: 'destructive',
     ADJUSTMENT: 'secondary',
+    TRANSFER_OUT: 'outline',
+    TRANSFER_IN: 'outline',
 };
 
 const typeLabels: Record<string, string> = {
     IN: 'Entrada',
     OUT: 'Salida',
     ADJUSTMENT: 'Ajuste',
+    TRANSFER_OUT: 'Transferencia salida',
+    TRANSFER_IN: 'Transferencia entrada',
 };
 
 export default function StockMovementsIndex({
     movements,
     branches,
+    users = [],
     types,
     filters,
 }: {
@@ -32,8 +40,12 @@ export default function StockMovementsIndex({
         App.Data.Inventory.StockMovementData
     >;
     branches: App.Data.Shared.OptionData[];
+    users?: App.Data.Shared.OptionData[];
     types: App.Data.Shared.EnumOptionData[];
     filters: {
+        search?: string;
+        product_id?: string;
+        user_id?: string;
         type?: string;
         branch_id?: string;
         date_from?: string;
@@ -42,6 +54,30 @@ export default function StockMovementsIndex({
 }) {
     const { auth, flash } = usePage().props;
     const canCreateStockMovements = Boolean(auth.can?.createStockMovements);
+    const [search, setSearch] = useState(filters.search ?? '');
+    const isFirstRender = useRef(true);
+
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+
+            return;
+        }
+
+        if (search === (filters.search ?? '')) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            router.get(
+                movementsIndex.url(),
+                { ...filters, search: search || undefined },
+                { preserveState: true, replace: true },
+            );
+        }, 300);
+
+        return () => clearTimeout(timeout);
+    }, [search, filters]);
 
     function handleFilter(key: string, value: string) {
         router.get(
@@ -58,7 +94,7 @@ export default function StockMovementsIndex({
             <div className="space-y-6 p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
+                        <h1 className="font-heading text-xl font-semibold tracking-tight">
                             Movimientos de stock
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -70,7 +106,10 @@ export default function StockMovementsIndex({
                     {canCreateStockMovements && (
                         <Button asChild>
                             <Link href={StockMovementController.create.url()}>
-                                <PlusIcon />
+                                <PlusIcon
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
                                 Nuevo movimiento
                             </Link>
                         </Button>
@@ -78,9 +117,23 @@ export default function StockMovementsIndex({
                 </div>
 
                 <div className="flex flex-wrap gap-3">
+                    <div className="relative w-60">
+                        <SearchIcon
+                            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true"
+                        />
+                        <Input
+                            placeholder="Buscar producto o SKU..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+
                     <select
                         value={filters.type ?? ''}
                         onChange={(e) => handleFilter('type', e.target.value)}
+                        aria-label="Filtrar por tipo"
                         className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     >
                         <option value="">Todos los tipos</option>
@@ -96,6 +149,7 @@ export default function StockMovementsIndex({
                         onChange={(e) =>
                             handleFilter('branch_id', e.target.value)
                         }
+                        aria-label="Filtrar por sucursal"
                         className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     >
                         <option value="">Todas las sucursales</option>
@@ -106,12 +160,29 @@ export default function StockMovementsIndex({
                         ))}
                     </select>
 
+                    <select
+                        value={filters.user_id ?? ''}
+                        onChange={(e) =>
+                            handleFilter('user_id', e.target.value)
+                        }
+                        aria-label="Filtrar por usuario"
+                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+                    >
+                        <option value="">Todos los usuarios</option>
+                        {users.map((u) => (
+                            <option key={u.id} value={u.id}>
+                                {u.name}
+                            </option>
+                        ))}
+                    </select>
+
                     <input
                         type="date"
                         value={filters.date_from ?? ''}
                         onChange={(e) =>
                             handleFilter('date_from', e.target.value)
                         }
+                        aria-label="Fecha desde"
                         className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     />
 
@@ -121,17 +192,23 @@ export default function StockMovementsIndex({
                         onChange={(e) =>
                             handleFilter('date_to', e.target.value)
                         }
+                        aria-label="Fecha hasta"
                         className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     />
                 </div>
 
-                {(flash as any).success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
-                        {(flash as any).success}
+                {(flash as { success?: string }).success && (
+                    <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
+                        {(flash as { success?: string }).success}
                     </div>
                 )}
 
-                <div className="rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Listado de movimientos de stock"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
@@ -147,14 +224,17 @@ export default function StockMovementsIndex({
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Tipo
                                 </th>
-                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                                    Cantidad
+                                <th className="px-4 py-3 text-left font-medium text-muted-foreground">
+                                    Documento
                                 </th>
                                 <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                                    Stock anterior
+                                    Variación
                                 </th>
                                 <th className="px-4 py-3 text-right font-medium text-muted-foreground">
-                                    Stock nuevo
+                                    Anterior
+                                </th>
+                                <th className="px-4 py-3 text-right font-medium text-muted-foreground">
+                                    Nuevo
                                 </th>
                                 <th className="px-4 py-3 text-left font-medium text-muted-foreground">
                                     Motivo
@@ -168,7 +248,7 @@ export default function StockMovementsIndex({
                             {movements.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={9}
+                                        colSpan={10}
                                         className="px-4 py-10 text-center text-muted-foreground"
                                     >
                                         No hay movimientos de stock.
@@ -180,11 +260,11 @@ export default function StockMovementsIndex({
                                     key={movement.id}
                                     className="hover:bg-muted/30"
                                 >
-                                    <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">
+                                    <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                                         {movement.created_at
                                             ? new Date(
                                                   movement.created_at,
-                                              ).toLocaleString('es-MX', {
+                                              ).toLocaleString('es-AR', {
                                                   year: 'numeric',
                                                   month: '2-digit',
                                                   day: '2-digit',
@@ -194,9 +274,14 @@ export default function StockMovementsIndex({
                                             : '—'}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <div className="font-medium">
+                                        <Link
+                                            href={ProductController.show.url(
+                                                movement.product.id,
+                                            )}
+                                            className="font-medium hover:underline"
+                                        >
                                             {movement.product.name}
-                                        </div>
+                                        </Link>
                                         <div className="font-mono text-xs text-muted-foreground">
                                             {movement.product.sku}
                                         </div>
@@ -215,8 +300,31 @@ export default function StockMovementsIndex({
                                                 movement.type}
                                         </Badge>
                                     </td>
-                                    <td className="px-4 py-3 text-right tabular-nums">
-                                        {movement.quantity}
+                                    <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
+                                        {movement.reference_label &&
+                                        movement.reference_url ? (
+                                            <Link
+                                                href={movement.reference_url}
+                                                className="text-primary hover:underline"
+                                            >
+                                                {movement.reference_label}
+                                            </Link>
+                                        ) : (
+                                            <span className="text-muted-foreground">
+                                                —
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td
+                                        className={`px-4 py-3 text-right font-medium tabular-nums ${
+                                            movement.delta >= 0
+                                                ? 'text-primary'
+                                                : 'text-destructive'
+                                        }`}
+                                    >
+                                        {movement.delta > 0
+                                            ? `+${movement.delta}`
+                                            : movement.delta}
                                     </td>
                                     <td className="px-4 py-3 text-right text-muted-foreground tabular-nums">
                                         {movement.previous_stock}
@@ -225,7 +333,9 @@ export default function StockMovementsIndex({
                                         {movement.current_stock}
                                     </td>
                                     <td className="max-w-[200px] truncate px-4 py-3 text-muted-foreground">
-                                        {movement.reason ?? '—'}
+                                        {movement.reason ??
+                                            movement.reason_code_label ??
+                                            '—'}
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {movement.user.name}

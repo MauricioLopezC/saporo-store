@@ -4,6 +4,7 @@ use App\Actions\Inventory\BulkApplyStockMovementsAction;
 use App\Actions\Inventory\BulkUpsertProductStockAction;
 use App\Actions\Purchases\ImportSupplierPurchaseAction;
 use App\Enums\PurchaseStatus;
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Product;
@@ -42,7 +43,7 @@ describe('BulkUpsertProductStockAction', function () {
             ['product_id' => $productNew->id, 'quantity' => 15, 'min_stock' => 5, 'location' => 'C3'],
             ['sku' => 'sku-upd-02', 'quantity' => 12],
             ['barcode' => '7790001112223', 'quantity' => 10, 'min_stock' => 3, 'location' => 'B2'],
-        ], dryRun: true);
+        ], dryRun: true, defaultReason: 'Conteo físico inicial');
 
         expect($result->dry_run)->toBeTrue()
             ->and($result->hasErrors())->toBeFalse()
@@ -55,13 +56,18 @@ describe('BulkUpsertProductStockAction', function () {
             ])
             ->and($result->items[0]['status'])->toBe('create')
             ->and($result->items[0]['match_by'])->toBe('product_id')
+            ->and($result->items[0]['changes']['movement']['delta'])->toBe(15.0)
+            ->and($result->items[0]['changes']['movement']['type'])->toBe('IN')
             ->and($result->items[1]['status'])->toBe('update')
             ->and($result->items[1]['match_by'])->toBe('sku')
-            ->and($result->items[1]['changes'])->toBe(['stock' => ['from' => 5.0, 'to' => 12.0]])
+            ->and($result->items[1]['changes']['stock'])->toBe(['from' => 5.0, 'to' => 12.0])
+            ->and($result->items[1]['changes']['movement']['delta'])->toBe(7.0)
+            ->and($result->items[1]['changes']['movement']['type'])->toBe('ADJUSTMENT')
             ->and($result->items[2]['status'])->toBe('unchanged')
             ->and($result->items[2]['match_by'])->toBe('barcode');
 
         expect(ProductStock::query()->count())->toBe(2)
+            ->and(StockMovement::query()->count())->toBe(0)
             ->and((float) ProductStock::query()->where('product_id', $productExisting->id)->value('stock'))->toBe(5.0);
     });
 
@@ -84,7 +90,7 @@ describe('BulkUpsertProductStockAction', function () {
             ['sku' => 'DUP-01', 'quantity' => 20],
             ['sku' => 'UNKNOWN-SKU', 'quantity' => 5],
             ['product_id' => $product->id, 'quantity' => -1, 'min_stock' => -2],
-        ], dryRun: false, skipInvalid: false);
+        ], dryRun: false, skipInvalid: false, defaultReason: 'Conteo físico');
 
         expect($validationResult->hasErrors())->toBeTrue()
             ->and($validationResult->meta['aborted'])->toBeTrue()
@@ -96,7 +102,8 @@ describe('BulkUpsertProductStockAction', function () {
             ->and(ProductStock::query()->count())->toBe(0);
     });
 
-    test('persists stock when dry_run is false and supports skip_invalid', function () {
+    test('persists stock via audited movements when dry_run is false and supports skip_invalid', function () {
+        $user = User::factory()->admin()->create();
         $branch = Branch::factory()->create();
         $productA = Product::factory()->create(['sku' => 'PROD-A']);
         $productB = Product::factory()->create(['barcode' => '7799999000011']);
@@ -111,11 +118,18 @@ describe('BulkUpsertProductStockAction', function () {
 
         $action = app(BulkUpsertProductStockAction::class);
 
-        $result = $action->handle($branch->id, [
-            ['sku' => 'PROD-A', 'quantity' => 25.5, 'min_stock' => 5, 'location' => 'Pasillo 2'],
-            ['barcode' => '7799999000011', 'quantity' => 18],
-            ['sku' => 'NO-EXISTE', 'quantity' => 3],
-        ], dryRun: false, skipInvalid: true);
+        $result = $action->handle(
+            branchId: $branch->id,
+            items: [
+                ['sku' => 'PROD-A', 'quantity' => 25.5, 'min_stock' => 5, 'location' => 'Pasillo 2'],
+                ['barcode' => '7799999000011', 'quantity' => 18],
+                ['sku' => 'NO-EXISTE', 'quantity' => 3],
+            ],
+            dryRun: false,
+            skipInvalid: true,
+            defaultReason: 'Relevamiento de inventario',
+            userId: $user->id,
+        );
 
         expect($result->dry_run)->toBeFalse()
             ->and($result->meta['aborted'])->toBeFalse()
@@ -129,6 +143,8 @@ describe('BulkUpsertProductStockAction', function () {
 
         $stockA = ProductStock::query()->where('product_id', $productA->id)->where('branch_id', $branch->id)->first();
         $stockB = ProductStock::query()->where('product_id', $productB->id)->where('branch_id', $branch->id)->first();
+        $movementA = StockMovement::query()->where('product_id', $productA->id)->first();
+        $movementB = StockMovement::query()->where('product_id', $productB->id)->first();
 
         expect($stockA)->not->toBeNull()
             ->and((float) $stockA->stock)->toBe(25.5)
@@ -137,7 +153,19 @@ describe('BulkUpsertProductStockAction', function () {
             ->and($stockB)->not->toBeNull()
             ->and((float) $stockB->stock)->toBe(18.0)
             ->and((float) $stockB->min_stock)->toBe(2.0)
-            ->and($stockB->location)->toBe('Estante 1');
+            ->and($stockB->location)->toBe('Estante 1')
+            ->and($movementA)->not->toBeNull()
+            ->and($movementA->type)->toBe(StockMovementType::In)
+            ->and($movementA->reason_code)->toBe(StockMovementReason::InitialStock)
+            ->and((float) $movementA->delta)->toBe(25.5)
+            ->and($movementA->user_id)->toBe($user->id)
+            ->and($movementB)->not->toBeNull()
+            ->and($movementB->type)->toBe(StockMovementType::Adjustment)
+            ->and($movementB->reason_code)->toBe(StockMovementReason::PhysicalCount)
+            ->and((float) $movementB->previous_stock)->toBe(4.0)
+            ->and((float) $movementB->delta)->toBe(14.0)
+            ->and((float) $movementB->current_stock)->toBe(18.0)
+            ->and($movementB->user_id)->toBe($user->id);
     });
 });
 
@@ -165,20 +193,21 @@ describe('BulkApplyStockMovementsAction', function () {
         );
 
         expect($result->dry_run)->toBeTrue()
-            ->and($result->hasErrors())->toBeFalse()
-            ->and($result->summary['to_create'])->toBe(2)
+            ->and($result->hasErrors())->toBeTrue()
+            ->and($result->summary['to_create'])->toBe(1)
+            ->and($result->summary['errors'])->toBe(1)
             ->and($result->items[0]['changes']['previous_stock'])->toBe(10.0)
             ->and($result->items[0]['changes']['current_stock'])->toBe(15.0)
+            ->and($result->items[0]['changes']['delta'])->toBe(5.0)
             ->and($result->items[0]['changes']['reason'])->toBe('Carga inicial')
-            ->and($result->items[1]['changes']['previous_stock'])->toBe(15.0)
-            ->and($result->items[1]['changes']['current_stock'])->toBe(0.0)
-            ->and($result->items[1]['warnings'])->not->toBeEmpty();
+            ->and($result->items[1]['status'])->toBe('error')
+            ->and($result->items[1]['errors'][0])->toContain('Stock insuficiente');
 
         expect(StockMovement::query()->count())->toBe(0)
             ->and((float) ProductStock::query()->where('product_id', $product->id)->value('stock'))->toBe(10.0);
     });
 
-    test('validates missing stock record, invalid type, zero or negative in quantity, and missing reason', function () {
+    test('validates missing stock record for non-positive types, invalid type, zero or negative in quantity, and missing reason', function () {
         $branch = Branch::factory()->create();
         $productWithStock = Product::factory()->create(['sku' => 'HAS-STK']);
         $productWithoutStock = Product::factory()->create(['sku' => 'NO-STK']);
@@ -194,7 +223,7 @@ describe('BulkApplyStockMovementsAction', function () {
         $result = $action->handle(
             branchId: $branch->id,
             items: [
-                ['sku' => 'NO-STK', 'type' => 'in', 'quantity' => 5, 'reason' => 'Entrada'],
+                ['sku' => 'NO-STK', 'type' => 'out', 'quantity' => 5, 'reason' => 'Salida sin stock'],
                 ['sku' => 'HAS-STK', 'type' => 'invalid', 'quantity' => 5, 'reason' => 'Bad type'],
                 ['sku' => 'HAS-STK', 'type' => 'in', 'quantity' => -3, 'reason' => 'Negative in'],
                 ['sku' => 'HAS-STK', 'type' => 'adjustment', 'quantity' => 0, 'reason' => 'Zero'],

@@ -8,15 +8,20 @@ use App\Actions\Catalog\SearchProductsAction;
 use App\Actions\Catalog\UpdateProductAction;
 use App\Data\Catalog\PriceChangeData;
 use App\Data\Catalog\ProductData;
+use App\Data\Inventory\StockMovementData;
 use App\Data\Sales\SaleProductOptionData;
 use App\Data\Shared\EnumOptionData;
 use App\Data\Shared\OptionData;
 use App\Enums\ProductUnit;
+use App\Enums\StockMovementType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\StoreProductRequest;
 use App\Http\Requests\Catalog\UpdateProductRequest;
+use App\Models\Branches\Branch;
 use App\Models\Catalog\Category;
 use App\Models\Catalog\Product;
+use App\Models\Inventory\ProductStock;
+use App\Models\Inventory\StockMovement;
 use App\Models\Suppliers\Supplier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -109,7 +114,7 @@ class ProductController extends Controller
             ->with('success', 'Producto creado correctamente.');
     }
 
-    public function show(Product $product): Response
+    public function show(Request $request, Product $product): Response
     {
         Gate::authorize('view', $product);
 
@@ -120,9 +125,62 @@ class ProductController extends Controller
             ->limit(50)
             ->get();
 
+        $stocks = ProductStock::query()
+            ->where('product_id', $product->id)
+            ->with('branch:id,name')
+            ->get()
+            ->sortBy(fn (ProductStock $stock): string => $stock->branch->name)
+            ->values()
+            ->map(fn (ProductStock $stock): array => [
+                'id' => $stock->id,
+                'branch' => OptionData::from($stock->branch),
+                'stock' => (float) $stock->stock,
+                'min_stock' => (float) $stock->min_stock,
+                'location' => $stock->location,
+                'is_low_stock' => (float) $stock->stock <= (float) $stock->min_stock,
+            ]);
+
+        $type = $this->textInput($request, 'type');
+        $dateFrom = $this->textInput($request, 'date_from');
+        $dateTo = $this->textInput($request, 'date_to');
+
+        $kardexQuery = StockMovement::query()
+            ->where('product_id', $product->id)
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
+            ->when($type !== '', fn ($q) => $q->where('type', $type))
+            ->when($dateFrom !== '', fn ($q) => $q->whereDate('created_at', '>=', $dateFrom))
+            ->when($dateTo !== '', fn ($q) => $q->whereDate('created_at', '<=', $dateTo));
+
+        $totals = (clone $kardexQuery)
+            ->selectRaw('COALESCE(SUM(CASE WHEN delta > 0 THEN delta ELSE 0 END), 0) as total_in')
+            ->selectRaw('COALESCE(SUM(CASE WHEN delta < 0 THEN ABS(delta) ELSE 0 END), 0) as total_out')
+            ->first();
+
+        $totalIn = round((float) ($totals?->total_in ?? 0), 3);
+        $totalOut = round((float) ($totals?->total_out ?? 0), 3);
+
+        $kardexPaginator = $kardexQuery
+            ->with(['product:id,name,sku', 'branch:id,name', 'user:id,name', 'reference'])
+            ->latest('created_at')
+            ->latest('id')
+            ->paginate(20, ['*'], 'kardex_page')
+            ->withQueryString();
+
         return Inertia::render('products/show', [
             'product' => ProductData::from($product->load('category:id,name', 'supplier:id,name')),
             'priceChanges' => PriceChangeData::collect($priceChanges),
+            'stocks' => $stocks,
+            'kardex' => StockMovementData::collect($kardexPaginator, PaginatedDataCollection::class),
+            'kardexSummary' => [
+                'total_in' => $totalIn,
+                'total_out' => $totalOut,
+                'net_change' => round($totalIn - $totalOut, 3),
+            ],
+            'branches' => OptionData::collect(
+                Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+            ),
+            'movementTypes' => EnumOptionData::fromCases(StockMovementType::cases()),
+            'kardexFilters' => $request->only('branch_id', 'type', 'date_from', 'date_to'),
         ]);
     }
 

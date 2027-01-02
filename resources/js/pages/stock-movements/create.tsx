@@ -1,5 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
-import { Form } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import StockMovementController, {
     index as movementsIndex,
@@ -14,16 +13,31 @@ export default function StockMovementCreate({
     products,
     branches,
     defaultBranchId,
+    defaultProductId,
     types,
+    reasonsByType,
 }: {
     products: App.Data.Shared.ProductOptionData[];
     branches: App.Data.Shared.OptionData[];
     defaultBranchId: number | null;
+    defaultProductId: number | null;
     types: App.Data.Shared.EnumOptionData[];
+    reasonsByType: Record<string, App.Data.Shared.EnumOptionData[]>;
 }) {
-    const [selectedType, setSelectedType] = useState('');
+    const [selectedType, setSelectedType] = useState(types[0]?.value ?? '');
+    const availableReasons = reasonsByType[selectedType] ?? [];
+    const [selectedReasonCode, setSelectedReasonCode] = useState(
+        availableReasons[0]?.value ?? '',
+    );
 
     const isAdjustment = selectedType === 'ADJUSTMENT';
+    const isOtherReason = selectedReasonCode === 'OTHER';
+
+    function handleTypeChange(nextType: string) {
+        setSelectedType(nextType);
+        const nextReasons = reasonsByType[nextType] ?? [];
+        setSelectedReasonCode(nextReasons[0]?.value ?? '');
+    }
 
     return (
         <>
@@ -32,7 +46,7 @@ export default function StockMovementCreate({
             <div className="space-y-6 p-6">
                 <Heading
                     title="Nuevo movimiento de stock"
-                    description="Registra una entrada de mercancía o un ajuste manual de inventario"
+                    description="Registrá una entrada, salida por merma o ajuste manual de inventario"
                 />
 
                 <Form
@@ -49,7 +63,7 @@ export default function StockMovementCreate({
                                     required
                                     value={selectedType}
                                     onChange={(e) =>
-                                        setSelectedType(e.target.value)
+                                        handleTypeChange(e.target.value)
                                     }
                                     className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                                 >
@@ -64,10 +78,42 @@ export default function StockMovementCreate({
                             </div>
 
                             <div className="grid gap-2">
+                                <Label htmlFor="reason_code">Motivo</Label>
+                                <select
+                                    id="reason_code"
+                                    name="reason_code"
+                                    required
+                                    value={selectedReasonCode}
+                                    onChange={(e) =>
+                                        setSelectedReasonCode(e.target.value)
+                                    }
+                                    className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+                                >
+                                    <option value="">
+                                        Selecciona un motivo
+                                    </option>
+                                    {availableReasons.map((reason) => (
+                                        <option
+                                            key={reason.value}
+                                            value={reason.value}
+                                        >
+                                            {reason.label}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError message={errors.reason_code} />
+                            </div>
+
+                            <div className="grid gap-2">
                                 <Label htmlFor="product_id">Producto</Label>
                                 <select
                                     id="product_id"
                                     name="product_id"
+                                    defaultValue={
+                                        defaultProductId !== null
+                                            ? String(defaultProductId)
+                                            : ''
+                                    }
                                     required
                                     className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                                 >
@@ -130,7 +176,7 @@ export default function StockMovementCreate({
                                     step="0.001"
                                     min={isAdjustment ? undefined : '0.001'}
                                     placeholder={
-                                        isAdjustment ? 'Ej: -5 o 10' : 'Ej: 100'
+                                        isAdjustment ? 'Ej: -5 o 10' : 'Ej: 10'
                                     }
                                     required
                                 />
@@ -138,14 +184,21 @@ export default function StockMovementCreate({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="reason">Motivo</Label>
+                                <Label htmlFor="reason">
+                                    Observaciones / Detalle
+                                    {!isOtherReason && (
+                                        <span className="ml-1 text-xs text-muted-foreground">
+                                            (opcional)
+                                        </span>
+                                    )}
+                                </Label>
                                 <Input
                                     id="reason"
                                     name="reason"
                                     type="text"
-                                    placeholder="Ej: Compra a proveedor, Conteo físico, etc."
+                                    placeholder="Ej: Rotura en depósito, Remito N° 123, etc."
                                     maxLength={255}
-                                    required
+                                    required={isOtherReason}
                                 />
                                 <InputError message={errors.reason} />
                             </div>

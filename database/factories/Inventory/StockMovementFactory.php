@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Inventory;
 
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Product;
@@ -23,12 +24,15 @@ class StockMovementFactory extends Factory
      */
     public function definition(): array
     {
-        $previousStock = fake()->numberBetween(0, 500);
+        $previousStock = fake()->numberBetween(50, 500);
         $quantity = fake()->numberBetween(1, 50);
-        $type = fake()->randomElement(StockMovementType::cases());
-        $currentStock = $type === StockMovementType::Out
-            ? max(0, $previousStock - $quantity)
-            : $previousStock + $quantity;
+        $type = fake()->randomElement([
+            StockMovementType::In,
+            StockMovementType::Out,
+            StockMovementType::Adjustment,
+        ]);
+        $delta = $type->isNegative() ? -$quantity : $quantity;
+        $currentStock = $previousStock + $delta;
 
         return [
             'product_id' => Product::factory(),
@@ -36,9 +40,12 @@ class StockMovementFactory extends Factory
             'user_id' => User::factory(),
             'type' => $type,
             'quantity' => $quantity,
+            'delta' => $delta,
             'previous_stock' => $previousStock,
             'current_stock' => $currentStock,
             'reason' => fake()->optional()->sentence(),
+            'reason_code' => StockMovementReason::Other,
+            'reference_type' => null,
             'reference_id' => null,
         ];
     }

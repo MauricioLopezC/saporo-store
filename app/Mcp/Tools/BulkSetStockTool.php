@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 
 #[Name('bulk_set_stock')]
-#[Description('Simula (dry_run: true por defecto) o aplica (dry_run: false) la asignación masiva de stock absoluto, stock mínimo y ubicación por sucursal (máximo 100 ítems por llamada).')]
+#[Description('Simula (dry_run: true por defecto) o aplica (dry_run: false) la asignación masiva de stock por sucursal generando movimientos de stock auditados por cada alta inicial o diferencia (máximo 100 ítems por llamada).')]
 class BulkSetStockTool extends Tool
 {
     public function __construct(
@@ -33,8 +33,11 @@ class BulkSetStockTool extends Tool
                 ->description('ID de la sucursal donde se actualizará el stock.')
                 ->min(1)
                 ->required(),
+            'default_reason' => $schema->string()
+                ->description('Motivo por defecto para los movimientos generados (obligatorio si algún ítem inicializa o modifica stock y no trae su propio reason). Ej: "Conteo físico inicial".')
+                ->max(255),
             'dry_run' => $schema->boolean()
-                ->description('Si es true (por defecto), solo previsualiza los cambios sin modificar la base de datos. Usar false solo tras confirmación explícita del usuario.')
+                ->description('Si es true (por defecto), solo previsualiza los cambios y movimientos sin modificar la base de datos. Usar false solo tras confirmación explícita del usuario.')
                 ->default(true),
             'skip_invalid' => $schema->boolean()
                 ->description('Si es true y dry_run es false, aplica las filas válidas omitiendo las que tengan errores. Por defecto es false (aborta todo el lote ante cualquier error).')
@@ -49,7 +52,7 @@ class BulkSetStockTool extends Tool
                     'barcode' => $schema->string()
                         ->description('Código de barras del producto (prioridad 3 si no se envía product_id ni sku).'),
                     'quantity' => $schema->number()
-                        ->description('Stock absoluto a establecer (>= 0).')
+                        ->description('Stock objetivo a establecer (>= 0).')
                         ->min(0)
                         ->required(),
                     'min_stock' => $schema->number()
@@ -57,6 +60,9 @@ class BulkSetStockTool extends Tool
                         ->min(0),
                     'location' => $schema->string()
                         ->description('Ubicación física en depósito o góndola (opcional).'),
+                    'reason' => $schema->string()
+                        ->description('Motivo del movimiento para este ítem (sobrescribe default_reason).')
+                        ->max(255),
                 ]))
                 ->required(),
         ];
@@ -86,6 +92,8 @@ class BulkSetStockTool extends Tool
         /**
          * @var array{
          *     branch_id: int|numeric-string,
+         *     default_reason?: string|null,
+         *     reason?: string|null,
          *     dry_run?: bool,
          *     skip_invalid?: bool,
          *     items: array<int, array<string, mixed>>,
@@ -93,6 +101,8 @@ class BulkSetStockTool extends Tool
          */
         $validated = $request->validate([
             'branch_id' => ['required', 'integer', 'min:1'],
+            'default_reason' => ['nullable', 'string', 'max:255'],
+            'reason' => ['nullable', 'string', 'max:255'],
             'dry_run' => ['sometimes', 'boolean'],
             'skip_invalid' => ['sometimes', 'boolean'],
             'items' => ['required', 'array', 'min:1'],
@@ -111,11 +121,15 @@ class BulkSetStockTool extends Tool
             ? (bool) $validated['skip_invalid']
             : false;
 
+        $defaultReason = $validated['default_reason'] ?? $validated['reason'] ?? null;
+
         $result = $this->bulkUpsertProductStock->handle(
             branchId: (int) $validated['branch_id'],
             items: array_values($validated['items']),
             dryRun: $dryRun,
             skipInvalid: $skipInvalid,
+            defaultReason: is_string($defaultReason) ? $defaultReason : null,
+            userId: $user->id,
         );
 
         /** @var array<string, mixed> $structured */

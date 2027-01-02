@@ -3,6 +3,8 @@
 namespace App\Actions\Inventory;
 
 use App\Data\Shared\BulkOperationResultData;
+use App\Enums\StockMovementReason;
+use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
@@ -12,14 +14,20 @@ use Illuminate\Support\Facades\DB;
 class BulkUpsertProductStockAction
 {
     public function __construct(
-        private readonly UpsertProductStockAction $upsertProductStock,
+        private readonly ApplyStockMovementAction $applyStockMovement,
     ) {}
 
     /**
      * @param  array<int, array<string, mixed>>  $items
      */
-    public function handle(int $branchId, array $items, bool $dryRun = true, bool $skipInvalid = false): BulkOperationResultData
-    {
+    public function handle(
+        int $branchId,
+        array $items,
+        bool $dryRun = true,
+        bool $skipInvalid = false,
+        ?string $defaultReason = null,
+        ?int $userId = null,
+    ): BulkOperationResultData {
         $branch = Branch::query()->find($branchId);
 
         if ($branch === null) {
@@ -67,6 +75,10 @@ class BulkUpsertProductStockAction
         }
 
         $normalizedItems = array_values($items);
+        $trimmedDefaultReason = $defaultReason !== null && trim($defaultReason) !== ''
+            ? trim($defaultReason)
+            : null;
+
         [$productsById, $productsBySku, $productsByBarcode] = $this->preloadProducts($normalizedItems);
 
         $resolvedProductIds = [];
@@ -88,7 +100,19 @@ class BulkUpsertProductStockAction
 
         $seenProducts = [];
         $resultItems = [];
-        /** @var array<int, array{product_id: int, stock: float, min_stock: float, location: ?string}> $executableRows */
+        /**
+         * @var array<int, array{
+         *     product_id: int,
+         *     exists: bool,
+         *     target_stock: float,
+         *     delta: float,
+         *     min_stock: float,
+         *     location: ?string,
+         *     reason: ?string,
+         *     movement_type: ?StockMovementType,
+         *     reason_code: ?StockMovementReason,
+         * }> $executableRows
+         */
         $executableRows = [];
 
         foreach ($normalizedItems as $index => $row) {
@@ -138,6 +162,23 @@ class BulkUpsertProductStockAction
                 }
             }
 
+            $rowReason = $this->parseNonEmptyString($row['reason'] ?? null);
+            $reason = $rowReason ?? $trimmedDefaultReason;
+            if ($reason !== null && mb_strlen($reason) > 255) {
+                $errors[] = 'El motivo no puede superar los 255 caracteres.';
+            }
+
+            /** @var ProductStock|null $existing */
+            $existing = $product !== null ? $existingStocks->get($product->id) : null;
+            $previousStock = $existing !== null ? (float) $existing->stock : 0.0;
+            $targetStock = $quantity !== null ? round($quantity, 3) : 0.0;
+            $delta = round($targetStock - $previousStock, 3);
+            $requiresMovement = ($existing === null && $targetStock > 0) || ($existing !== null && $delta !== 0.0);
+
+            if ($errors === [] && $requiresMovement && $reason === null) {
+                $errors[] = 'El motivo es obligatorio cuando se inicializa o modifica el stock.';
+            }
+
             if ($errors !== []) {
                 $resultItems[] = [
                     'index' => $index,
@@ -153,9 +194,6 @@ class BulkUpsertProductStockAction
                 continue;
             }
 
-            /** @var ProductStock|null $existing */
-            $existing = $existingStocks->get($product->id);
-
             $resolvedMinStock = $hasMinStockKey && $parsedMinStock !== null
                 ? $parsedMinStock
                 : ($existing !== null ? (float) $existing->min_stock : 0.0);
@@ -164,21 +202,48 @@ class BulkUpsertProductStockAction
                 ? $parsedLocation
                 : ($existing?->location);
 
+            $movementType = null;
+            $reasonCode = null;
+            $movementPreview = null;
+
+            if ($requiresMovement) {
+                if ($existing === null) {
+                    $movementType = StockMovementType::In;
+                    $reasonCode = StockMovementReason::InitialStock;
+                } else {
+                    $movementType = StockMovementType::Adjustment;
+                    $reasonCode = StockMovementReason::PhysicalCount;
+                }
+
+                $movementPreview = [
+                    'type' => $movementType->value,
+                    'delta' => $delta,
+                    'previous_stock' => $previousStock,
+                    'current_stock' => $targetStock,
+                    'reason_code' => $reasonCode->value,
+                    'reason' => $reason,
+                ];
+            }
+
             if ($existing === null) {
                 $status = 'create';
                 $changes = [
-                    'stock' => $quantity,
+                    'stock' => $targetStock,
                     'min_stock' => $resolvedMinStock,
                     'location' => $resolvedLocation,
                 ];
+
+                if ($movementPreview !== null) {
+                    $changes['movement'] = $movementPreview;
+                }
             } else {
                 $changes = [];
-                $existingStock = (float) $existing->stock;
                 $existingMinStock = (float) $existing->min_stock;
                 $existingLocation = $existing->location;
 
-                if (round($existingStock, 3) !== round($quantity, 3)) {
-                    $changes['stock'] = ['from' => $existingStock, 'to' => $quantity];
+                if ($delta !== 0.0) {
+                    $changes['stock'] = ['from' => $previousStock, 'to' => $targetStock];
+                    $changes['movement'] = $movementPreview;
                 }
 
                 if (round($existingMinStock, 3) !== round($resolvedMinStock, 3)) {
@@ -206,9 +271,14 @@ class BulkUpsertProductStockAction
             if ($status === 'create' || $status === 'update') {
                 $executableRows[$index] = [
                     'product_id' => $product->id,
-                    'stock' => $quantity,
+                    'exists' => $existing !== null,
+                    'target_stock' => $targetStock,
+                    'delta' => $delta,
                     'min_stock' => $resolvedMinStock,
                     'location' => $resolvedLocation,
+                    'reason' => $reason,
+                    'movement_type' => $movementType,
+                    'reason_code' => $reasonCode,
                 ];
             }
         }
@@ -245,17 +315,55 @@ class BulkUpsertProductStockAction
         }
 
         /** @var array<int, int> $entityIds */
-        $entityIds = DB::transaction(function () use ($branch, $executableRows): array {
+        $entityIds = DB::transaction(function () use ($branch, $executableRows, $userId): array {
             $ids = [];
 
             foreach ($executableRows as $index => $rowData) {
-                $productStock = $this->upsertProductStock->handle([
-                    'product_id' => $rowData['product_id'],
-                    'branch_id' => $branch->id,
-                    'stock' => $rowData['stock'],
-                    'min_stock' => $rowData['min_stock'],
-                    'location' => $rowData['location'],
-                ]);
+                $productStock = ProductStock::query()
+                    ->where('product_id', $rowData['product_id'])
+                    ->where('branch_id', $branch->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($productStock === null) {
+                    $productStock = ProductStock::create([
+                        'product_id' => $rowData['product_id'],
+                        'branch_id' => $branch->id,
+                        'stock' => 0,
+                        'min_stock' => $rowData['min_stock'],
+                        'location' => $rowData['location'],
+                    ]);
+
+                    if ($rowData['target_stock'] > 0) {
+                        $this->applyStockMovement->handle([
+                            'product_id' => $rowData['product_id'],
+                            'branch_id' => $branch->id,
+                            'type' => StockMovementType::In,
+                            'quantity' => $rowData['target_stock'],
+                            'reason' => $rowData['reason'] ?? 'Stock inicial',
+                            'reason_code' => StockMovementReason::InitialStock,
+                        ], $userId);
+                    }
+                } else {
+                    $productStock->update([
+                        'min_stock' => $rowData['min_stock'],
+                        'location' => $rowData['location'],
+                    ]);
+
+                    $currentStock = (float) $productStock->stock;
+                    $delta = round($rowData['target_stock'] - $currentStock, 3);
+
+                    if ($delta !== 0.0) {
+                        $this->applyStockMovement->handle([
+                            'product_id' => $rowData['product_id'],
+                            'branch_id' => $branch->id,
+                            'type' => StockMovementType::Adjustment,
+                            'quantity' => $delta,
+                            'reason' => $rowData['reason'] ?? 'Conteo físico / Inventario',
+                            'reason_code' => StockMovementReason::PhysicalCount,
+                        ], $userId);
+                    }
+                }
 
                 $ids[$index] = $productStock->id;
             }
@@ -283,9 +391,15 @@ class BulkUpsertProductStockAction
     /**
      * @param  array<int, array<string, mixed>>  $items
      */
-    public function __invoke(int $branchId, array $items, bool $dryRun = true, bool $skipInvalid = false): BulkOperationResultData
-    {
-        return $this->handle($branchId, $items, $dryRun, $skipInvalid);
+    public function __invoke(
+        int $branchId,
+        array $items,
+        bool $dryRun = true,
+        bool $skipInvalid = false,
+        ?string $defaultReason = null,
+        ?int $userId = null,
+    ): BulkOperationResultData {
+        return $this->handle($branchId, $items, $dryRun, $skipInvalid, $defaultReason, $userId);
     }
 
     /**

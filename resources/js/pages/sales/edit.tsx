@@ -1,4 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { AlertTriangleIcon, InfoIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { index as cashRegistersIndex } from '@/actions/App/Http/Controllers/CashRegister/CashRegisterController';
 import SaleController, {
@@ -47,12 +48,18 @@ export default function SalesEdit({
         payments: initialPayments,
     });
 
-    const total = parseFloat(sale.subtotal) - data.discount + data.tax;
+    const isPending = sale.status === 'PENDING';
+    const isCompleted = sale.status === 'COMPLETED';
+    const isCancelled = sale.status === 'CANCELLED';
+    const hasPayments = (sale.payments?.length ?? 0) > 0;
+    const total = isPending
+        ? parseFloat(sale.subtotal) - data.discount + data.tax
+        : parseFloat(sale.total);
     const roundedTotal = Number(Math.max(0, total).toFixed(2));
     const isCompletingPending =
-        sale.status === 'PENDING' && data.status === 'COMPLETED';
+        isPending && data.status === 'COMPLETED';
     const isCancellingCompleted =
-        sale.status === 'COMPLETED' && data.status === 'CANCELLED';
+        isCompleted && data.status === 'CANCELLED';
 
     const availableStatuses = statuses.filter((s) => {
         if (sale.status === 'CANCELLED') {
@@ -92,9 +99,13 @@ export default function SalesEdit({
         e.preventDefault();
         transform((formData) => ({
             status: formData.status,
-            discount: formData.discount,
-            tax: formData.tax,
             notes: formData.notes,
+            ...(isPending
+                ? {
+                      discount: formData.discount,
+                      tax: formData.tax,
+                  }
+                : {}),
             ...(isCompletingPending
                 ? {
                       payments: formData.payments.map((payment) => ({
@@ -168,12 +179,71 @@ export default function SalesEdit({
                         </div>
                     </div>
 
-                    {isCancellingCompleted && (
-                        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
-                            Al cancelar esta venta completada se revertirá
-                            automáticamente el stock descontado en la sucursal.
+                    {isCompleted && (
+                        <div className="flex items-start gap-2.5 rounded-md border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+                            <InfoIcon
+                                className="mt-0.5 size-4 shrink-0 text-foreground"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Esta venta está completada. Solo podés editar
+                                las observaciones o anular la venta; el
+                                descuento, los impuestos y los medios de pago no
+                                se pueden modificar.
+                            </span>
                         </div>
                     )}
+
+                    {isCancelled && (
+                        <div className="flex items-start gap-2.5 rounded-md border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+                            <InfoIcon
+                                className="mt-0.5 size-4 shrink-0 text-foreground"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Esta venta está anulada. Solo podés editar las
+                                observaciones.
+                            </span>
+                        </div>
+                    )}
+
+                    {isCancellingCompleted && (
+                        <div className="flex items-start gap-2.5 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-900/20 dark:text-amber-300">
+                            <AlertTriangleIcon
+                                className="mt-0.5 size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Al anular esta venta completada se revertirá
+                                automáticamente el stock descontado y se
+                                registrará la devolución en la caja abierta de
+                                la sucursal.
+                            </span>
+                        </div>
+                    )}
+
+                    {isCancellingCompleted &&
+                        hasPayments &&
+                        !hasOpenCashRegister && (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                                <div className="flex items-start gap-2.5">
+                                    <AlertTriangleIcon
+                                        className="mt-0.5 size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        No hay una caja abierta para esta
+                                        sucursal. Abrí una caja para registrar
+                                        la devolución de la venta.
+                                    </span>
+                                </div>
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={cashRegistersIndex.url()}>
+                                        Ir a Caja diaria
+                                    </Link>
+                                </Button>
+                            </div>
+                        )}
 
                     {/* Ítems (solo lectura) */}
                     <div className="space-y-2">
@@ -232,7 +302,7 @@ export default function SalesEdit({
                         </div>
                     </div>
 
-                    {/* Totales editables */}
+                    {/* Totales */}
                     <div className="ml-auto max-w-xs space-y-2 rounded-md border p-4">
                         <div className="flex justify-between text-sm">
                             <span className="text-muted-foreground">
@@ -242,44 +312,67 @@ export default function SalesEdit({
                                 ${Number(sale.subtotal).toFixed(2)}
                             </span>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <span className="w-24 shrink-0 text-sm text-muted-foreground">
-                                Descuento
-                            </span>
-                            <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={data.discount}
-                                onChange={(e) =>
-                                    setData(
-                                        'discount',
-                                        parseFloat(e.target.value) || 0,
-                                    )
-                                }
-                                className="h-7 text-right text-sm"
-                            />
-                        </div>
-                        <InputError message={errors.discount} />
-                        <div className="flex items-center gap-3">
-                            <span className="w-24 shrink-0 text-sm text-muted-foreground">
-                                Impuesto
-                            </span>
-                            <Input
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                value={data.tax}
-                                onChange={(e) =>
-                                    setData(
-                                        'tax',
-                                        parseFloat(e.target.value) || 0,
-                                    )
-                                }
-                                className="h-7 text-right text-sm"
-                            />
-                        </div>
-                        <InputError message={errors.tax} />
+                        {isPending ? (
+                            <>
+                                <div className="flex items-center gap-3">
+                                    <span className="w-24 shrink-0 text-sm text-muted-foreground">
+                                        Descuento
+                                    </span>
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={data.discount}
+                                        onChange={(e) =>
+                                            setData(
+                                                'discount',
+                                                parseFloat(e.target.value) || 0,
+                                            )
+                                        }
+                                        className="min-h-7 py-1 text-right text-sm tabular-nums"
+                                    />
+                                </div>
+                                <InputError message={errors.discount} />
+                                <div className="flex items-center gap-3">
+                                    <span className="w-24 shrink-0 text-sm text-muted-foreground">
+                                        Impuesto
+                                    </span>
+                                    <Input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={data.tax}
+                                        onChange={(e) =>
+                                            setData(
+                                                'tax',
+                                                parseFloat(e.target.value) || 0,
+                                            )
+                                        }
+                                        className="min-h-7 py-1 text-right text-sm tabular-nums"
+                                    />
+                                </div>
+                                <InputError message={errors.tax} />
+                            </>
+                        ) : (
+                            <>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">
+                                        Descuento
+                                    </span>
+                                    <span className="tabular-nums">
+                                        -${Number(sale.discount).toFixed(2)}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">
+                                        Impuesto
+                                    </span>
+                                    <span className="tabular-nums">
+                                        ${Number(sale.tax).toFixed(2)}
+                                    </span>
+                                </div>
+                            </>
+                        )}
                         <div className="flex justify-between border-t pt-2 text-sm font-semibold">
                             <span>Total</span>
                             <span className="tabular-nums">

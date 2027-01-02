@@ -183,13 +183,36 @@ export type StockMovementData = {
 id: number,
 type: App.Enums.StockMovementType,
 quantity: string,
+delta: number,
 previous_stock: number,
 current_stock: number,
 reason: string | null,
+reason_code: App.Enums.StockMovementReason | null,
+reason_code_label: string | null,
+reference_type: string | null,
+reference_id: number | null,
+reference_label: string | null,
+reference_url: string | null,
 created_at: string | null,
 product: App.Data.Shared.ProductOptionData,
 branch: App.Data.Shared.OptionData,
 user: App.Data.Shared.OptionData,
+};
+export type StockTransferData = {
+id: number,
+transfer_number: string,
+notes: string | null,
+created_at: string | null,
+from_branch: App.Data.Shared.OptionData,
+to_branch: App.Data.Shared.OptionData,
+user: App.Data.Shared.OptionData,
+items_count: number,
+items: App.Data.Inventory.StockTransferItemData[] | null,
+};
+export type StockTransferItemData = {
+id: number,
+quantity: number,
+product: App.Data.Shared.ProductOptionData,
 };
 }
 namespace Purchases {
@@ -280,6 +303,29 @@ cost: string | null,
 };
 }
 namespace Shared {
+export type BulkOperationResultData = {
+dry_run: boolean,
+summary: {
+total: number,
+to_create?: number,
+to_update?: number,
+created?: number,
+updated?: number,
+unchanged: number,
+errors: number,
+},
+items: {
+index: number,
+status: unknown,
+match_by: string | null,
+identifier: string | null,
+entity_id?: number | null,
+changes: Record<string, any>,
+errors: string[],
+warnings: string[],
+}[],
+meta: Record<string, any>,
+};
 export type EnumOptionData = {
 value: string,
 label: string,
@@ -326,7 +372,8 @@ export type PaymentMethod = 'CASH' | 'DEBIT_CARD' | 'CREDIT_CARD' | 'BANK_TRANSF
 export type ProductUnit = 'unidad' | 'kg' | 'g' | 'm' | 'm2' | 'l' | 'ml' | 'caja' | 'docena' | 'par';
 export type PurchaseStatus = 'DRAFT' | 'ORDERED' | 'RECEIVED' | 'CANCELLED';
 export type SaleStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
-export type StockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT';
+export type StockMovementReason = 'INITIAL_STOCK' | 'PURCHASE' | 'SALE' | 'SALE_REVERSAL' | 'CUSTOMER_RETURN' | 'DAMAGE_LOSS' | 'EXPIRED' | 'INTERNAL_USE' | 'PHYSICAL_COUNT' | 'TRANSFER' | 'OTHER';
+export type StockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT' | 'TRANSFER_OUT' | 'TRANSFER_IN';
 export type UserRole = 'admin' | 'employee';
 }
 }

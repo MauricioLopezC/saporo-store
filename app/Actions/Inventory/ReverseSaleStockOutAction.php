@@ -2,6 +2,7 @@
 
 namespace App\Actions\Inventory;
 
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
@@ -48,10 +49,13 @@ class ReverseSaleStockOutAction
                 'branch_id' => $sale->branch_id,
                 'user_id' => $userId ?? Auth::id(),
                 'type' => StockMovementType::In,
-                'quantity' => $item->quantity,
+                'quantity' => abs((float) $item->quantity),
+                'delta' => abs((float) $item->quantity),
                 'previous_stock' => $previous,
                 'current_stock' => $stock->stock,
                 'reason' => "Reversión venta {$sale->sale_number}",
+                'reason_code' => StockMovementReason::SaleReversal,
+                'reference_type' => Sale::class,
                 'reference_id' => $sale->id,
             ]);
         }

@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\StockMovementReason;
+use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Product;
 use App\Models\Inventory\ProductStock;
+use App\Models\Inventory\StockMovement;
 use App\Models\Users\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -81,7 +84,7 @@ test('create page renders with products and branches', function () {
         );
 });
 
-test('store creates a product stock record', function () {
+test('store creates a product stock record and initial stock movement', function () {
     $product = Product::factory()->create();
     $branch = Branch::factory()->create();
 
@@ -97,9 +100,19 @@ test('store creates a product stock record', function () {
         'branch_id' => $branch->id,
         'stock' => 50,
     ]);
+
+    $movement = StockMovement::query()->first();
+
+    expect($movement)->not->toBeNull()
+        ->and($movement->type)->toBe(StockMovementType::In)
+        ->and($movement->reason_code)->toBe(StockMovementReason::InitialStock)
+        ->and((float) $movement->previous_stock)->toBe(0.0)
+        ->and((float) $movement->delta)->toBe(50.0)
+        ->and((float) $movement->current_stock)->toBe(50.0)
+        ->and($movement->user_id)->toBe($this->user->id);
 });
 
-test('store updates existing stock via updateOrCreate', function () {
+test('store rejects duplicate product stock for branch without overwriting existing stock', function () {
     $existing = ProductStock::factory()->create(['stock' => 10]);
 
     $this->post(route('product-stock.store'), [
@@ -107,11 +120,11 @@ test('store updates existing stock via updateOrCreate', function () {
         'branch_id' => $existing->branch_id,
         'stock' => 99,
         'min_stock' => 5,
-    ])->assertRedirect(route('product-stock.index'));
+    ])->assertSessionHasErrors('product_id');
 
     $this->assertDatabaseHas('product_stock', [
         'id' => $existing->id,
-        'stock' => 99,
+        'stock' => 10,
     ]);
 });
 
@@ -132,7 +145,7 @@ test('edit page renders', function () {
         );
 });
 
-test('update modifies stock values', function () {
+test('update modifies only min_stock and location and never overwrites stock', function () {
     $stock = ProductStock::factory()->create(['stock' => 10, 'min_stock' => 5]);
 
     $this->put(route('product-stock.update', $stock), [
@@ -143,7 +156,7 @@ test('update modifies stock values', function () {
 
     $this->assertDatabaseHas('product_stock', [
         'id' => $stock->id,
-        'stock' => 75,
+        'stock' => 10,
         'min_stock' => 15,
         'location' => 'Pasillo 2 - Estante B',
     ]);

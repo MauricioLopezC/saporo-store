@@ -14,6 +14,8 @@ export type Permissions = {
     managePurchases: boolean;
     manageProductStock: boolean;
     createStockMovements: boolean;
+    adjustStock: boolean;
+    createStockTransfers: boolean;
     cancelOrDeleteCompletedSales: boolean;
     closeCashRegister: boolean;
 };
