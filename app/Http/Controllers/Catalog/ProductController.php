@@ -129,7 +129,7 @@ class ProductController extends Controller
             ->where('product_id', $product->id)
             ->with('branch:id,name')
             ->get()
-            ->sortBy(fn (ProductStock $stock): string => $stock->branch->name)
+            ->sortBy(fn (ProductStock $stock): string => $stock->branch !== null ? $stock->branch->name : '')
             ->values()
             ->map(fn (ProductStock $stock): array => [
                 'id' => $stock->id,
@@ -151,13 +151,15 @@ class ProductController extends Controller
             ->when($dateFrom !== '', fn ($q) => $q->whereDate('created_at', '>=', $dateFrom))
             ->when($dateTo !== '', fn ($q) => $q->whereDate('created_at', '<=', $dateTo));
 
+        /** @var object{total_in: numeric-string|int|float|null, total_out: numeric-string|int|float|null}|null $totals */
         $totals = (clone $kardexQuery)
+            ->toBase()
             ->selectRaw('COALESCE(SUM(CASE WHEN delta > 0 THEN delta ELSE 0 END), 0) as total_in')
             ->selectRaw('COALESCE(SUM(CASE WHEN delta < 0 THEN ABS(delta) ELSE 0 END), 0) as total_out')
             ->first();
 
-        $totalIn = round((float) ($totals?->total_in ?? 0), 3);
-        $totalOut = round((float) ($totals?->total_out ?? 0), 3);
+        $totalIn = $totals !== null && is_numeric($totals->total_in) ? round((float) $totals->total_in, 3) : 0.0;
+        $totalOut = $totals !== null && is_numeric($totals->total_out) ? round((float) $totals->total_out, 3) : 0.0;
 
         $kardexPaginator = $kardexQuery
             ->with(['product:id,name,sku', 'branch:id,name', 'user:id,name', 'reference'])

@@ -26,6 +26,7 @@ class StockMovementFactory extends Factory
     {
         $previousStock = fake()->numberBetween(50, 500);
         $quantity = fake()->numberBetween(1, 50);
+        /** @var StockMovementType $type */
         $type = fake()->randomElement([
             StockMovementType::In,
             StockMovementType::Out,

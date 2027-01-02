@@ -56,10 +56,8 @@ export default function SalesEdit({
         ? parseFloat(sale.subtotal) - data.discount + data.tax
         : parseFloat(sale.total);
     const roundedTotal = Number(Math.max(0, total).toFixed(2));
-    const isCompletingPending =
-        isPending && data.status === 'COMPLETED';
-    const isCancellingCompleted =
-        isCompleted && data.status === 'CANCELLED';
+    const isCompletingPending = isPending && data.status === 'COMPLETED';
+    const isCancellingCompleted = isCompleted && data.status === 'CANCELLED';
 
     const availableStatuses = statuses.filter((s) => {
         if (sale.status === 'CANCELLED') {

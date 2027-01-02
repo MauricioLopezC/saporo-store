@@ -4,6 +4,7 @@ use App\Enums\StockMovementType;
 use App\Models\Purchases\Purchase;
 use App\Models\Sales\Sale;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -37,7 +38,7 @@ return new class extends Migration
         DB::table('stock_movements')
             ->whereNotNull('reference_id')
             ->whereNull('reference_type')
-            ->where(function ($query): void {
+            ->where(function (Builder $query): void {
                 $query->where('reason', 'like', 'Venta %')
                     ->orWhere('reason', 'like', 'Reversión venta %');
             })

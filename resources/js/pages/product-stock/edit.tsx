@@ -58,11 +58,7 @@ export default function ProductStockEdit({
                                             {stock.stock}
                                         </p>
                                     </div>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        asChild
-                                    >
+                                    <Button variant="outline" size="sm" asChild>
                                         <Link
                                             href={StockMovementController.create.url(
                                                 {

@@ -35,7 +35,7 @@ class StoreProductStockRequest extends FormRequest
                 'integer',
                 'exists:products,id',
                 Rule::unique('product_stock', 'product_id')
-                    ->where('branch_id', $this->input('branch_id')),
+                    ->where('branch_id', $this->integer('branch_id')),
             ],
             'branch_id' => ['required', 'integer', 'exists:branches,id'],
             'stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],

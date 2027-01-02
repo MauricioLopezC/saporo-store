@@ -89,11 +89,13 @@ class CreateStockTransferAction
 
             foreach ($items as $index => $item) {
                 $productId = (int) $item['product_id'];
-                $available = (float) ($originStocks->get($productId)?->stock ?? 0.0);
+                $originStock = $originStocks->get($productId);
+                $available = $originStock !== null ? (float) $originStock->stock : 0.0;
                 $needed = $requiredByProduct[$productId];
 
                 if ($available < $needed) {
-                    $productName = $products->get($productId)?->name ?? "Producto #{$productId}";
+                    $product = $products->get($productId);
+                    $productName = $product !== null ? $product->name : "Producto #{$productId}";
 
                     throw ValidationException::withMessages([
                         "items.{$index}.quantity" => "Stock insuficiente en {$fromBranch->name} para '{$productName}'. Disponible: {$available}",

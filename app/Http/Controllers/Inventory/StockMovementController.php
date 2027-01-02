@@ -112,7 +112,10 @@ class StockMovementController extends Controller
         Gate::authorize('create', StockMovement::class);
 
         $validated = $request->validated();
-        $reasonCode = StockMovementReason::tryFrom((string) ($validated['reason_code'] ?? ''));
+        $rawReasonCode = $validated['reason_code'] ?? null;
+        $reasonCode = $rawReasonCode instanceof StockMovementReason
+            ? $rawReasonCode
+            : (is_string($rawReasonCode) ? StockMovementReason::tryFrom($rawReasonCode) : null);
 
         if (! isset($validated['reason']) || trim((string) $validated['reason']) === '') {
             $validated['reason'] = $reasonCode?->label() ?? 'Movimiento manual';

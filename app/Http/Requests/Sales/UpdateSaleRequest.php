@@ -181,7 +181,7 @@ class UpdateSaleRequest extends FormRequest
                     }
                 }
 
-                if ($sale->status !== SaleStatus::Pending || $this->input('status') !== SaleStatus::Completed->value) {
+                if ($this->input('status') !== SaleStatus::Completed->value) {
                     return;
                 }
 
@@ -226,7 +226,7 @@ class UpdateSaleRequest extends FormRequest
     }
 
     /**
-     * @param  array<int|string, array<string, mixed>>  $payments
+     * @param  array<int|string, array<mixed, mixed>>  $payments
      */
     private function paymentsDifferFromSale(Sale $sale, array $payments): bool
     {
@@ -244,12 +244,14 @@ class UpdateSaleRequest extends FormRequest
 
         $incoming = array_values(array_map(static function (array $payment): array {
             $amountTendered = $payment['amount_tendered'] ?? null;
-            $reference = isset($payment['reference']) && trim((string) $payment['reference']) !== ''
-                ? trim((string) $payment['reference'])
+            $rawReference = $payment['reference'] ?? null;
+            $reference = is_string($rawReference) && trim($rawReference) !== ''
+                ? trim($rawReference)
                 : null;
+            $rawMethod = $payment['payment_method'] ?? null;
 
             return [
-                'payment_method' => (string) ($payment['payment_method'] ?? ''),
+                'payment_method' => is_string($rawMethod) ? $rawMethod : '',
                 'amount' => is_numeric($payment['amount'] ?? null) ? round((float) $payment['amount'], 2) : null,
                 'amount_tendered' => $amountTendered !== null && $amountTendered !== '' && is_numeric($amountTendered)
                     ? round((float) $amountTendered, 2)

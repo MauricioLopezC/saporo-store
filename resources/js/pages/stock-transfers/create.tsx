@@ -45,6 +45,7 @@ export default function StockTransferCreate({
         if (data.items.length <= 1) {
             return;
         }
+
         setData(
             'items',
             data.items.filter((_, i) => i !== index),
@@ -158,7 +159,9 @@ export default function StockTransferCreate({
                                     className="grid items-start gap-3 rounded-md border border-border p-3 sm:grid-cols-[1fr_140px_auto]"
                                 >
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor={`item-product-${index}`}>
+                                        <Label
+                                            htmlFor={`item-product-${index}`}
+                                        >
                                             Producto
                                         </Label>
                                         <select

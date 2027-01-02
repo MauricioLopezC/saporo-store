@@ -30,7 +30,7 @@ class StoreStockMovementRequest extends FormRequest
             return false;
         }
 
-        $type = StockMovementType::tryFrom((string) $this->input('type'));
+        $type = StockMovementType::tryFrom($this->string('type')->toString());
         if ($type !== null && $type->allowsManualCreation()) {
             return $user->can('createType', [StockMovement::class, $type]);
         }
@@ -43,7 +43,7 @@ class StoreStockMovementRequest extends FormRequest
      */
     public function rules(): array
     {
-        $type = StockMovementType::tryFrom((string) $this->input('type'));
+        $type = StockMovementType::tryFrom($this->string('type')->toString());
         $allowedReasonCodes = $type !== null && $type->allowsManualCreation()
             ? array_column(StockMovementReason::forMovementType($type), 'value')
             : array_column(StockMovementReason::cases(), 'value');

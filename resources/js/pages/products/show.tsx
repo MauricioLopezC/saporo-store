@@ -88,7 +88,11 @@ export default function ProductsShow({
     function handleKardexFilter(key: string, value: string) {
         router.get(
             ProductController.show.url(product),
-            { ...kardexFilters, [key]: value || undefined, kardex_page: undefined },
+            {
+                ...kardexFilters,
+                [key]: value || undefined,
+                kardex_page: undefined,
+            },
             {
                 preserveState: true,
                 preserveScroll: true,
@@ -113,9 +117,9 @@ export default function ProductsShow({
 
     const hasActiveKardexFilters = Boolean(
         kardexFilters.branch_id ||
-            kardexFilters.type ||
-            kardexFilters.date_from ||
-            kardexFilters.date_to,
+        kardexFilters.type ||
+        kardexFilters.date_from ||
+        kardexFilters.date_to,
     );
 
     return (

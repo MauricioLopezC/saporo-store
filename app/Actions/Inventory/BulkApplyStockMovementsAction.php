@@ -154,7 +154,7 @@ class BulkApplyStockMovementsAction
             $delta = 0.0;
             $currentStock = $previousStock;
 
-            if ($errors === [] && $product !== null && $type !== null && $quantity !== null) {
+            if ($errors === []) {
                 $delta = round($type === StockMovementType::Out ? -abs($quantity) : $quantity, 3);
                 $currentStock = round($previousStock + $delta, 3);
 
