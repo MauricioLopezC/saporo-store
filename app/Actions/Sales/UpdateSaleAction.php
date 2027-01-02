@@ -34,26 +34,31 @@ class UpdateSaleAction
      */
     public function handle(Sale $sale, array $data, ?int $userId = null): Sale
     {
-        return DB::transaction(function () use ($sale, $data, $userId) {
-            $previousStatus = $sale->status;
+        return DB::transaction(function () use ($sale, $data, $userId): Sale {
+            $lockedSale = Sale::query()->lockForUpdate()->findOrFail($sale->id);
+            $previousStatus = $lockedSale->status;
 
-            $discount = $data['discount'] ?? $sale->discount;
-            $tax = $data['tax'] ?? $sale->tax;
-            $total = $sale->subtotal - $discount + $tax;
-
-            $sale->update([
+            $updateData = [
                 'status' => $data['status'],
-                'discount' => $discount,
-                'tax' => $tax,
-                'total' => $total,
-                'notes' => $data['notes'] ?? null,
-            ]);
+                'notes' => array_key_exists('notes', $data) ? $data['notes'] : $lockedSale->notes,
+            ];
 
-            $newStatus = $sale->status;
+            if ($previousStatus === SaleStatus::Pending) {
+                $discount = $data['discount'] ?? $lockedSale->discount;
+                $tax = $data['tax'] ?? $lockedSale->tax;
+
+                $updateData['discount'] = $discount;
+                $updateData['tax'] = $tax;
+                $updateData['total'] = $lockedSale->subtotal - $discount + $tax;
+            }
+
+            $lockedSale->update($updateData);
+
+            $newStatus = $lockedSale->status;
 
             if ($previousStatus === SaleStatus::Pending && $newStatus === SaleStatus::Completed) {
                 if (! empty($data['payments'])) {
-                    $sale->payments()->delete();
+                    $lockedSale->payments()->delete();
 
                     foreach ($data['payments'] as $payment) {
                         $isCash = $payment['payment_method'] === PaymentMethod::Cash->value;
@@ -62,7 +67,7 @@ class UpdateSaleAction
                             ? trim((string) $payment['reference'])
                             : null;
 
-                        $sale->payments()->create([
+                        $lockedSale->payments()->create([
                             'payment_method' => $payment['payment_method'],
                             'amount' => $payment['amount'],
                             'amount_tendered' => $amountTendered,
@@ -71,16 +76,16 @@ class UpdateSaleAction
                     }
                 }
 
-                $this->processStockOut->handle($sale->load('items.product'), 'status', $userId);
-                $this->recordSaleCashMovements->handle($sale->load('payments'), 'status', $userId);
+                $this->processStockOut->handle($lockedSale->load('items.product'), 'status', $userId);
+                $this->recordSaleCashMovements->handle($lockedSale->load('payments'), 'status', $userId);
             }
 
             if ($previousStatus === SaleStatus::Completed && $newStatus === SaleStatus::Cancelled) {
-                $this->reverseStockOut->handle($sale->load('items'), $userId);
-                $this->reverseSaleCashMovements->handle($sale->load('payments'), $userId);
+                $this->reverseStockOut->handle($lockedSale->load('items'), $userId);
+                $this->reverseSaleCashMovements->handle($lockedSale->load('payments'), $userId);
             }
 
-            return $sale;
+            return $lockedSale;
         });
     }
 

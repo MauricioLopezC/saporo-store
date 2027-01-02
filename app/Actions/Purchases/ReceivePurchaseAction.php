@@ -3,7 +3,9 @@
 namespace App\Actions\Purchases;
 
 use App\Enums\PurchaseStatus;
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
+use App\Models\Catalog\PriceChange;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use App\Models\Purchases\Purchase;
@@ -89,17 +91,41 @@ class ReceivePurchaseAction
                     'branch_id' => $lockedPurchase->branch_id,
                     'user_id' => $userId ?? Auth::id(),
                     'type' => StockMovementType::In,
-                    'quantity' => $quantity,
+                    'quantity' => abs($quantity),
+                    'delta' => abs($quantity),
                     'previous_stock' => $previousStock,
                     'current_stock' => $currentStock,
                     'reason' => "Compra {$lockedPurchase->purchase_number}",
+                    'reason_code' => StockMovementReason::Purchase,
+                    'reference_type' => Purchase::class,
                     'reference_id' => $lockedPurchase->id,
                 ]);
 
                 if ($updateProductCost && $item->product !== null) {
-                    $item->product->update([
-                        'cost' => $item->unit_cost,
-                    ]);
+                    $previousCost = $item->product->cost !== null
+                        ? number_format((float) $item->product->cost, 2, '.', '')
+                        : null;
+                    $newCost = number_format((float) $item->unit_cost, 2, '.', '');
+
+                    if ($previousCost !== $newCost) {
+                        $price = number_format((float) $item->product->price, 2, '.', '');
+
+                        $item->product->update([
+                            'cost' => $item->unit_cost,
+                        ]);
+
+                        PriceChange::create([
+                            'product_id' => $item->product->id,
+                            'user_id' => $userId ?? Auth::id(),
+                            'previous_price' => $price,
+                            'new_price' => $price,
+                            'previous_cost' => $previousCost,
+                            'new_cost' => $newCost,
+                            'percentage' => null,
+                            'reason' => "Recepción compra {$lockedPurchase->purchase_number}",
+                            'batch_id' => null,
+                        ]);
+                    }
                 }
             }
 

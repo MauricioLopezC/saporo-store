@@ -12,7 +12,7 @@ use App\Actions\Inventory\GetProductStockOverviewAction;
 use App\Actions\Purchases\CreatePurchaseAction;
 use App\Actions\Purchases\ReceivePurchaseAction;
 use App\Actions\Sales\CreateSaleAction;
-use App\Actions\Sales\DeleteSaleAction;
+use App\Actions\Sales\UpdateSaleAction;
 use App\Enums\CashMovementType;
 use App\Enums\PaymentMethod;
 use App\Enums\ProductUnit;
@@ -128,7 +128,9 @@ test('actions record explicit userId when no web session is authenticated', func
     expect(StockMovement::query()->where('reference_id', $sale->id)->value('user_id'))->toBe($actor->id);
     expect(CashMovement::query()->where('sale_id', $sale->id)->value('user_id'))->toBe($actor->id);
 
-    app(DeleteSaleAction::class)->handle($sale, $actor->id);
+    app(UpdateSaleAction::class)->handle($sale, [
+        'status' => SaleStatus::Cancelled->value,
+    ], $actor->id);
     expect(StockMovement::query()->where('reference_id', $sale->id)->where('type', StockMovementType::In)->value('user_id'))
         ->toBe($actor->id);
 

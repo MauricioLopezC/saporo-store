@@ -2,6 +2,7 @@
 
 namespace App\Actions\Inventory;
 
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
@@ -55,10 +56,13 @@ class ProcessSaleStockOutAction
                 'branch_id' => $sale->branch_id,
                 'user_id' => $userId ?? Auth::id(),
                 'type' => StockMovementType::Out,
-                'quantity' => $item->quantity,
+                'quantity' => abs((float) $item->quantity),
+                'delta' => -abs((float) $item->quantity),
                 'previous_stock' => $previousStock,
                 'current_stock' => $currentStock,
                 'reason' => "Venta {$sale->sale_number}",
+                'reason_code' => StockMovementReason::Sale,
+                'reference_type' => Sale::class,
                 'reference_id' => $sale->id,
             ]);
         }

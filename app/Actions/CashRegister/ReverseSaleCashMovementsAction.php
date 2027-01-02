@@ -6,6 +6,7 @@ use App\Enums\CashMovementType;
 use App\Models\CashRegister\CashRegister;
 use App\Models\Sales\Sale;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class ReverseSaleCashMovementsAction
 {
@@ -24,7 +25,9 @@ class ReverseSaleCashMovementsAction
             ->first();
 
         if (! $cashRegister) {
-            return;
+            throw ValidationException::withMessages([
+                'status' => 'No hay una caja abierta para esta sucursal. Abrí una caja para registrar la devolución de la venta.',
+            ]);
         }
 
         foreach ($sale->payments as $payment) {

@@ -4,12 +4,14 @@ namespace App\Http\Requests\Inventory;
 
 use App\Actions\Inventory\ApplyStockMovementAction;
 use App\Concerns\ValidatesUnitQuantities;
+use App\Enums\StockMovementReason;
 use App\Enums\StockMovementType;
 use App\Models\Inventory\ProductStock;
 use App\Models\Inventory\StockMovement;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
@@ -23,7 +25,17 @@ class StoreStockMovementRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->can('create', StockMovement::class) ?? false;
+        $user = $this->user();
+        if ($user === null || ! $user->can('create', StockMovement::class)) {
+            return false;
+        }
+
+        $type = StockMovementType::tryFrom($this->string('type')->toString());
+        if ($type !== null && $type->allowsManualCreation()) {
+            return $user->can('createType', [StockMovement::class, $type]);
+        }
+
+        return true;
     }
 
     /**
@@ -31,10 +43,25 @@ class StoreStockMovementRequest extends FormRequest
      */
     public function rules(): array
     {
+        $type = StockMovementType::tryFrom($this->string('type')->toString());
+        $allowedReasonCodes = $type !== null && $type->allowsManualCreation()
+            ? array_column(StockMovementReason::forMovementType($type), 'value')
+            : array_column(StockMovementReason::cases(), 'value');
+
+        $reasonCode = $this->input('reason_code');
+        $reasonRules = $reasonCode === StockMovementReason::Other->value
+            ? ['required', 'string', 'max:255']
+            : ['nullable', 'string', 'max:255'];
+
         return [
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'branch_id' => ['required', 'integer', 'exists:branches,id'],
-            'type' => ['required', 'string', 'in:IN,ADJUSTMENT'],
+            'type' => ['required', 'string', Rule::in([
+                StockMovementType::In->value,
+                StockMovementType::Out->value,
+                StockMovementType::Adjustment->value,
+            ])],
+            'reason_code' => ['required', 'string', Rule::in($allowedReasonCodes)],
             'quantity' => [
                 'required',
                 'numeric',
@@ -43,27 +70,50 @@ class StoreStockMovementRequest extends FormRequest
                         return;
                     }
 
-                    if ((float) $value == 0) {
+                    $qty = (float) $value;
+
+                    if ($qty == 0.0) {
                         $fail('La cantidad no puede ser cero.');
 
                         return;
                     }
-                    if ($this->input('type') === StockMovementType::In->value && $value < 0) {
+
+                    $typeValue = $this->input('type');
+
+                    if ($typeValue === StockMovementType::In->value && $qty < 0) {
                         $fail('La cantidad para una entrada debe ser positiva.');
 
                         return;
                     }
-                    if ($this->input('type') === StockMovementType::Adjustment->value) {
-                        $stockExists = ProductStock::where('product_id', $this->input('product_id'))
+
+                    if ($typeValue === StockMovementType::Out->value && $qty < 0) {
+                        $fail('La cantidad para una salida debe ser positiva.');
+
+                        return;
+                    }
+
+                    if (in_array($typeValue, [StockMovementType::Out->value, StockMovementType::Adjustment->value], true)) {
+                        $stock = ProductStock::query()
+                            ->where('product_id', $this->input('product_id'))
                             ->where('branch_id', $this->input('branch_id'))
-                            ->exists();
-                        if (! $stockExists) {
+                            ->first();
+
+                        if ($stock === null) {
                             $fail('No existe registro de stock para este producto en la sucursal seleccionada.');
+
+                            return;
+                        }
+
+                        $available = (float) $stock->stock;
+                        $delta = $typeValue === StockMovementType::Out->value ? -abs($qty) : $qty;
+
+                        if (round($available + $delta, 3) < 0) {
+                            $fail("Stock insuficiente. Disponible: {$available}");
                         }
                     }
                 },
             ],
-            'reason' => ['required', 'string', 'max:255'],
+            'reason' => $reasonRules,
         ];
     }
 
@@ -81,14 +131,19 @@ class StoreStockMovementRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
             'product_id.required' => 'El producto es obligatorio.',
             'branch_id.required' => 'La sucursal es obligatoria.',
             'type.required' => 'El tipo de movimiento es obligatorio.',
+            'reason_code.required' => 'El motivo es obligatorio.',
+            'reason_code.in' => 'El motivo seleccionado no es válido para este tipo de movimiento.',
             'quantity.required' => 'La cantidad es obligatoria.',
-            'reason.required' => 'El motivo es obligatorio.',
+            'reason.required' => 'El detalle es obligatorio cuando el motivo es "Otro".',
         ];
     }
 }

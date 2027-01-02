@@ -25,10 +25,7 @@ export default function SalesIndex({
     filters: { status?: string; branch_id?: string };
     statuses: App.Data.Shared.EnumOptionData[];
 }) {
-    const { auth, flash } = usePage().props;
-    const canCancelOrDeleteCompletedSales = Boolean(
-        auth.can?.cancelOrDeleteCompletedSales,
-    );
+    const { flash } = usePage().props;
 
     function handleFilter(key: string, value: string) {
         router.get(
@@ -227,8 +224,7 @@ export default function SalesIndex({
                                                     </span>
                                                 </Link>
                                             </Button>
-                                            {(sale.status === 'PENDING' ||
-                                                canCancelOrDeleteCompletedSales) && (
+                                            {sale.status === 'PENDING' && (
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"

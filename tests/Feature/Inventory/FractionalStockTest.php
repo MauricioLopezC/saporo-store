@@ -62,7 +62,7 @@ test('cancelling a sale returns the fractional quantity', function () {
 test('a sale can use up all the stock split across several lines', function () {
     ProductStock::factory()->create(['product_id' => $this->product->id, 'branch_id' => $this->branch->id, 'stock' => 0]);
     $this->post(route('stock-movements.store'), [
-        'product_id' => $this->product->id, 'branch_id' => $this->branch->id, 'type' => 'IN', 'quantity' => 0.3, 'reason' => 'Carga',
+        'product_id' => $this->product->id, 'branch_id' => $this->branch->id, 'type' => 'IN', 'reason_code' => 'OTHER', 'quantity' => 0.3, 'reason' => 'Carga',
     ])->assertSessionHasNoErrors();
 
     ($this->sell)(0.1, 0.2)->assertSessionHasNoErrors();
@@ -77,6 +77,7 @@ test('stock movements record fractional quantities', function (string $type, flo
         'product_id' => $this->product->id,
         'branch_id' => $this->branch->id,
         'type' => $type,
+        'reason_code' => 'OTHER',
         'quantity' => $quantity,
         'reason' => 'Conteo físico',
     ])->assertSessionHasNoErrors()->assertRedirect(route('stock-movements.index'));
@@ -110,10 +111,10 @@ test('the stock form accepts decimals for fractional units', function () {
 
     $stock = ProductStock::query()->firstOrFail();
 
-    $this->put(route('product-stock.update', $stock), ['stock' => 9.125, 'min_stock' => 0.5])
+    $this->put(route('product-stock.update', $stock), ['min_stock' => 0.5])
         ->assertSessionHasNoErrors();
 
-    expect((float) $stock->refresh()->stock)->toBe(9.125)
+    expect((float) $stock->refresh()->stock)->toBe(9.6)
         ->and((float) $stock->min_stock)->toBe(0.5);
 });
 
@@ -124,9 +125,9 @@ test('units sold whole reject decimals wherever stock is loaded', function () {
 
     $this->post(route('product-stock.store'), [...$key, 'stock' => 1.5, 'min_stock' => 0.5])
         ->assertSessionHasErrors(['stock', 'min_stock']);
-    $this->put(route('product-stock.update', $stock), ['stock' => 1.5, 'min_stock' => 0.5])
-        ->assertSessionHasErrors(['stock', 'min_stock']);
-    $this->post(route('stock-movements.store'), [...$key, 'type' => 'IN', 'quantity' => 1.5, 'reason' => 'Carga'])
+    $this->put(route('product-stock.update', $stock), ['min_stock' => 0.5])
+        ->assertSessionHasErrors('min_stock');
+    $this->post(route('stock-movements.store'), [...$key, 'type' => 'IN', 'reason_code' => 'OTHER', 'quantity' => 1.5, 'reason' => 'Carga'])
         ->assertSessionHasErrors('quantity');
 
     $purchase = Purchase::factory()->draft()->create(['branch_id' => $this->branch->id]);

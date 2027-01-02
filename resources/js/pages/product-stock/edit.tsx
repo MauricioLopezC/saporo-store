@@ -1,8 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
-import { Form } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
+import { ArrowUpDownIcon } from 'lucide-react';
 import ProductStockController, {
     index as stockIndex,
 } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
+import StockMovementController from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -16,11 +17,11 @@ export default function ProductStockEdit({
 }) {
     return (
         <>
-            <Head title={`Editar stock — ${stock.product.name}`} />
+            <Head title={`Configurar stock — ${stock.product.name}`} />
 
             <div className="space-y-6 p-6">
                 <Heading
-                    title="Editar stock"
+                    title="Configurar stock"
                     description={`${stock.product.name} · ${stock.branch.name}`}
                 />
 
@@ -33,7 +34,10 @@ export default function ProductStockEdit({
                             <div className="grid gap-2">
                                 <Label>Producto</Label>
                                 <p className="rounded-md border border-input bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-                                    [{stock.product.sku}] {stock.product.name}
+                                    <span className="font-mono text-xs">
+                                        [{stock.product.sku}]
+                                    </span>{' '}
+                                    {stock.product.name}
                                 </p>
                             </div>
 
@@ -44,18 +48,42 @@ export default function ProductStockEdit({
                                 </p>
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="stock">Stock actual</Label>
-                                <Input
-                                    id="stock"
-                                    name="stock"
-                                    type="number"
-                                    step="0.001"
-                                    min="0"
-                                    defaultValue={stock.stock}
-                                    required
-                                />
-                                <InputError message={errors.stock} />
+                            <div className="grid gap-2 rounded-md border border-border bg-muted/30 p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <Label className="text-muted-foreground">
+                                            Stock actual
+                                        </Label>
+                                        <p className="mt-1 text-2xl font-semibold tabular-nums">
+                                            {stock.stock}
+                                        </p>
+                                    </div>
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link
+                                            href={StockMovementController.create.url(
+                                                {
+                                                    query: {
+                                                        product_id:
+                                                            stock.product.id,
+                                                        branch_id:
+                                                            stock.branch.id,
+                                                    },
+                                                },
+                                            )}
+                                        >
+                                            <ArrowUpDownIcon
+                                                className="size-4"
+                                                aria-hidden="true"
+                                            />
+                                            Registrar movimiento
+                                        </Link>
+                                    </Button>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Para modificar la cantidad, registrá un
+                                    movimiento de stock para mantener la
+                                    trazabilidad del kárdex.
+                                </p>
                             </div>
 
                             <div className="grid gap-2">
@@ -91,7 +119,7 @@ export default function ProductStockEdit({
                                 <Button type="submit" disabled={processing}>
                                     {processing
                                         ? 'Guardando...'
-                                        : 'Guardar cambios'}
+                                        : 'Guardar configuración'}
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <Link href={stockIndex.url()}>
@@ -110,6 +138,6 @@ export default function ProductStockEdit({
 ProductStockEdit.layout = {
     breadcrumbs: [
         { title: 'Inventario', href: stockIndex.url() },
-        { title: 'Editar stock', href: '#' },
+        { title: 'Configurar stock', href: '#' },
     ],
 };

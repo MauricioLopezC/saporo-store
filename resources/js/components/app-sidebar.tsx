@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    ArrowLeftRight,
     Building2,
     ClipboardList,
     LayoutGrid,
@@ -20,6 +21,7 @@ import { index as productsIndex } from '@/actions/App/Http/Controllers/Catalog/P
 import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
 import { index as productStockIndex } from '@/actions/App/Http/Controllers/Inventory/ProductStockController';
 import { index as stockMovementsIndex } from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import { index as stockTransfersIndex } from '@/actions/App/Http/Controllers/Inventory/StockTransferController';
 import { index as purchasesIndex } from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
 import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
 import { index as suppliersIndex } from '@/actions/App/Http/Controllers/Suppliers/SupplierController';
@@ -118,6 +120,11 @@ export function AppSidebar() {
                     title: 'Movimientos',
                     href: stockMovementsIndex.url(),
                     icon: TrendingUp,
+                },
+                {
+                    title: 'Transferencias',
+                    href: stockTransfersIndex.url(),
+                    icon: ArrowLeftRight,
                 },
             ],
         },

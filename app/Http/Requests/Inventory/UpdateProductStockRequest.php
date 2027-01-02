@@ -29,7 +29,6 @@ class UpdateProductStockRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],
             'min_stock' => ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:999999999'],
             'location' => ['nullable', 'string', 'max:100'],
         ];
@@ -46,7 +45,6 @@ class UpdateProductStockRequest extends FormRequest
                 $productStock = $this->route('product_stock');
 
                 $this->validateUnitQuantities($validator, [
-                    'stock' => ['product_id' => $productStock->product_id, 'quantity' => $this->input('stock')],
                     'min_stock' => ['product_id' => $productStock->product_id, 'quantity' => $this->input('min_stock')],
                 ]);
             },

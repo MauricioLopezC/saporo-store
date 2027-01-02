@@ -2,9 +2,12 @@
 
 namespace App\Actions\Catalog;
 
+use App\Actions\Inventory\ApplyStockMovementAction;
 use App\Actions\Inventory\UpsertProductStockAction;
 use App\Data\Shared\BulkOperationResultData;
 use App\Enums\ProductUnit;
+use App\Enums\StockMovementReason;
+use App\Enums\StockMovementType;
 use App\Models\Branches\Branch;
 use App\Models\Catalog\Category;
 use App\Models\Catalog\Product;
@@ -64,6 +67,7 @@ class BulkUpsertProductsAction
         private readonly CreateProductAction $createProduct,
         private readonly UpdateProductAction $updateProduct,
         private readonly UpsertProductStockAction $upsertProductStock,
+        private readonly ApplyStockMovementAction $applyStockMovement,
     ) {}
 
     /**
@@ -589,7 +593,7 @@ class BulkUpsertProductsAction
                             'stock' => $plan['stock_payload']['stock'],
                             'min_stock' => $plan['stock_payload']['min_stock'],
                             'location' => $plan['stock_payload']['location'],
-                        ]);
+                        ], $userId);
                     }
                 } elseif ($plan['action'] === 'update' && $plan['product'] !== null) {
                     $product = $plan['product'];
@@ -607,13 +611,42 @@ class BulkUpsertProductsAction
                     $results[$index] = $row;
 
                     if ($plan['stock_payload'] !== null && $branchId !== null) {
-                        $this->upsertProductStock->handle([
-                            'product_id' => $product->id,
-                            'branch_id' => $branchId,
-                            'stock' => $plan['stock_payload']['stock'],
-                            'min_stock' => $plan['stock_payload']['min_stock'],
-                            'location' => $plan['stock_payload']['location'],
-                        ]);
+                        $existingStock = ProductStock::query()
+                            ->where('product_id', $product->id)
+                            ->where('branch_id', $branchId)
+                            ->lockForUpdate()
+                            ->first();
+
+                        if ($existingStock === null) {
+                            $this->upsertProductStock->handle([
+                                'product_id' => $product->id,
+                                'branch_id' => $branchId,
+                                'stock' => $plan['stock_payload']['stock'],
+                                'min_stock' => $plan['stock_payload']['min_stock'],
+                                'location' => $plan['stock_payload']['location'],
+                            ], $userId);
+                        } else {
+                            $location = $plan['stock_payload']['location'] !== null && trim($plan['stock_payload']['location']) !== ''
+                                ? trim($plan['stock_payload']['location'])
+                                : null;
+
+                            $existingStock->update([
+                                'min_stock' => $plan['stock_payload']['min_stock'],
+                                'location' => $location,
+                            ]);
+
+                            $delta = round((float) $plan['stock_payload']['stock'] - (float) $existingStock->stock, 3);
+                            if ($delta !== 0.0) {
+                                $this->applyStockMovement->handle([
+                                    'product_id' => $product->id,
+                                    'branch_id' => $branchId,
+                                    'type' => StockMovementType::Adjustment,
+                                    'quantity' => $delta,
+                                    'reason' => 'Carga masiva',
+                                    'reason_code' => StockMovementReason::PhysicalCount,
+                                ], $userId);
+                            }
+                        }
                     }
                 }
             }

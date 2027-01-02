@@ -389,6 +389,8 @@ test('validates branchId for stock fields and upserts product stock when dryRun 
         'category_id' => $category->id,
     ]);
 
+    $user = User::factory()->admin()->create();
+
     $result = app(BulkUpsertProductsAction::class)->handle(
         items: [
             [
@@ -409,6 +411,7 @@ test('validates branchId for stock fields and upserts product stock when dryRun 
         ],
         dryRun: false,
         branchId: $branch->id,
+        userId: $user->id,
     );
 
     expect($result->summary['created'])->toBe(1)

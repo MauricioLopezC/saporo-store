@@ -73,7 +73,7 @@ class BulkAdjustStockTool extends Tool
         }
 
         try {
-            Gate::forUser($user)->authorize('create', StockMovement::class);
+            Gate::forUser($user)->authorize('adjust', StockMovement::class);
         } catch (AuthorizationException) {
             return Response::error('No tenés permisos para realizar esta operación.');
         }

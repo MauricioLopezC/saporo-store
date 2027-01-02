@@ -9,6 +9,7 @@ use App\Http\Controllers\Customers\CustomerController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Inventory\ProductStockController;
 use App\Http\Controllers\Inventory\StockMovementController;
+use App\Http\Controllers\Inventory\StockTransferController;
 use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Sales\SaleController;
 use App\Http\Controllers\Suppliers\SupplierController;
@@ -42,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('cash-registers/{cashRegister}/movements', [CashRegisterController::class, 'storeMovement'])->name('cash-registers.movements.store');
     Route::post('cash-registers/{cashRegister}/close', [CashRegisterController::class, 'close'])->name('cash-registers.close');
     Route::resource('stock-movements', StockMovementController::class)->only(['index', 'create', 'store']);
+    Route::resource('stock-transfers', StockTransferController::class)->only(['index', 'create', 'store', 'show']);
 });
 
 require __DIR__.'/settings.php';

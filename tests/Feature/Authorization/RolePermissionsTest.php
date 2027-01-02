@@ -32,6 +32,8 @@ test('shared inertia auth.can reflects admin and employee permissions', function
             ->where('auth.can.managePurchases', true)
             ->where('auth.can.manageProductStock', true)
             ->where('auth.can.createStockMovements', true)
+            ->where('auth.can.adjustStock', true)
+            ->where('auth.can.createStockTransfers', true)
             ->where('auth.can.cancelOrDeleteCompletedSales', true)
             ->where('auth.can.closeCashRegister', true)
         );
@@ -49,7 +51,9 @@ test('shared inertia auth.can reflects admin and employee permissions', function
             ->where('auth.can.manageUsers', false)
             ->where('auth.can.managePurchases', false)
             ->where('auth.can.manageProductStock', false)
-            ->where('auth.can.createStockMovements', false)
+            ->where('auth.can.createStockMovements', true)
+            ->where('auth.can.adjustStock', false)
+            ->where('auth.can.createStockTransfers', true)
             ->where('auth.can.cancelOrDeleteCompletedSales', false)
             ->where('auth.can.closeCashRegister', false)
         );
@@ -148,9 +152,14 @@ test('employee receives 403 on catalog CUD, inventory mutations, completed sale 
     $this->get(route('product-stock.edit', $stock))->assertForbidden();
     $this->put(route('product-stock.update', $stock), [])->assertForbidden();
 
-    // Stock movements C
-    $this->get(route('stock-movements.create'))->assertForbidden();
-    $this->post(route('stock-movements.store'), [])->assertForbidden();
+    // Stock movements ADJUSTMENT is admin-only
+    $this->post(route('stock-movements.store'), [
+        'product_id' => $product->id,
+        'branch_id' => $branch->id,
+        'type' => 'ADJUSTMENT',
+        'reason_code' => 'PHYSICAL_COUNT',
+        'quantity' => 1,
+    ])->assertForbidden();
 
     // Sales edit/update/delete on completed and cancelled sales
     $this->get(route('sales.edit', $completedSale))->assertForbidden();
@@ -274,7 +283,7 @@ test('admin is allowed on all restricted endpoints', function () {
     $this->put(route('sales.update', $completedSale), [
         'status' => SaleStatus::Cancelled->value,
     ])->assertRedirect();
-    $this->delete(route('sales.destroy', $completedSale))->assertRedirect();
+    $this->delete(route('sales.destroy', $completedSale))->assertForbidden();
 
     $this->post(route('cash-registers.close', $cashRegister), [
         'actual_closing_amount' => 500,

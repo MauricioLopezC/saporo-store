@@ -30,6 +30,6 @@ class SalePolicy
 
     public function delete(User $user, Sale $sale): bool
     {
-        return $user->isAdmin() || $sale->status === SaleStatus::Pending;
+        return $sale->status === SaleStatus::Pending;
     }
 }
