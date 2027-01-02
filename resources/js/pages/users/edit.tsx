@@ -55,10 +55,7 @@ export default function UsersEdit({
                     description={`Modificando la cuenta de ${user.name}`}
                 />
 
-                <form
-                    onSubmit={submit}
-                    className="saporo-card space-y-5 p-6"
-                >
+                <form onSubmit={submit} className="saporo-card space-y-5 p-6">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label htmlFor="name">Nombre completo</Label>
@@ -89,66 +86,65 @@ export default function UsersEdit({
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label>Rol</Label>
+                            <Select
+                                value={data.role}
+                                onValueChange={(v) =>
+                                    setData('role', v as App.Enums.UserRole)
+                                }
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map((role) => (
+                                        <SelectItem
+                                            key={role.value}
+                                            value={role.value}
+                                        >
+                                            {role.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <InputError message={errors.role} />
+                        </div>
 
-                    <div className="grid gap-2">
-                        <Label>Rol</Label>
-                        <Select
-                            value={data.role}
-                            onValueChange={(v) =>
-                                setData('role', v as App.Enums.UserRole)
-                            }
-                        >
-                            <SelectTrigger className="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {roles.map((role) => (
-                                    <SelectItem
-                                        key={role.value}
-                                        value={role.value}
-                                    >
-                                        {role.label}
+                        <div className="grid gap-2">
+                            <Label>Sucursal por defecto</Label>
+                            <Select
+                                value={
+                                    data.default_branch_id !== ''
+                                        ? String(data.default_branch_id)
+                                        : 'none'
+                                }
+                                onValueChange={(v) =>
+                                    setData(
+                                        'default_branch_id',
+                                        v === 'none' ? '' : Number(v),
+                                    )
+                                }
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Sin sucursal por defecto" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">
+                                        Sin sucursal por defecto
                                     </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.role} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label>Sucursal por defecto</Label>
-                        <Select
-                            value={
-                                data.default_branch_id !== ''
-                                    ? String(data.default_branch_id)
-                                    : 'none'
-                            }
-                            onValueChange={(v) =>
-                                setData(
-                                    'default_branch_id',
-                                    v === 'none' ? '' : Number(v),
-                                )
-                            }
-                        >
-                            <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Sin sucursal por defecto" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">
-                                    Sin sucursal por defecto
-                                </SelectItem>
-                                {branches.map((branch) => (
-                                    <SelectItem
-                                        key={branch.id}
-                                        value={String(branch.id)}
-                                    >
-                                        {branch.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.default_branch_id} />
-                    </div>
+                                    {branches.map((branch) => (
+                                        <SelectItem
+                                            key={branch.id}
+                                            value={String(branch.id)}
+                                        >
+                                            {branch.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <InputError message={errors.default_branch_id} />
+                        </div>
                     </div>
 
                     <div className="space-y-4 rounded-lg border p-4">
