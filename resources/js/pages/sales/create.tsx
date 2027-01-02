@@ -17,6 +17,13 @@ import type { SalePaymentForm } from '@/components/sale-payments-section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 interface SaleItemForm {
     product_id: number;
@@ -270,42 +277,47 @@ export default function SalesCreate({
         post(SaleController.store.url());
     }
 
-    const selectClass =
-        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
-
     return (
         <>
             <Head title="Nueva venta" />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
                 <Heading
                     title="Nueva venta"
                     description="Registra una venta con sus ítems"
                 />
 
-                <form onSubmit={submit} className="max-w-4xl space-y-6">
+                <form onSubmit={submit} className="space-y-6">
                     {/* Cabecera */}
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="saporo-card grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="grid gap-2">
                             <Label htmlFor="branch_id">Sucursal *</Label>
-                            <select
-                                id="branch_id"
-                                value={data.branch_id}
-                                onChange={(e) =>
-                                    handleBranchChange(e.target.value)
+                            <Select
+                                value={
+                                    data.branch_id !== ''
+                                        ? String(data.branch_id)
+                                        : ''
                                 }
-                                required
-                                className={selectClass}
+                                onValueChange={handleBranchChange}
                             >
-                                <option value="">
-                                    Selecciona una sucursal
-                                </option>
-                                {branches.map((b) => (
-                                    <option key={b.id} value={b.id}>
-                                        {b.name}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger
+                                    id="branch_id"
+                                    className="w-full"
+                                    aria-invalid={Boolean(errors.branch_id)}
+                                >
+                                    <SelectValue placeholder="Seleccioná una sucursal" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {branches.map((b) => (
+                                        <SelectItem
+                                            key={b.id}
+                                            value={String(b.id)}
+                                        >
+                                            {b.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.branch_id} />
                         </div>
 
@@ -326,17 +338,22 @@ export default function SalesCreate({
 
                         <div className="grid gap-2">
                             <Label htmlFor="status">Estado</Label>
-                            <select
-                                id="status"
+                            <Select
                                 value={data.status}
-                                onChange={(e) =>
-                                    setData('status', e.target.value)
-                                }
-                                className={selectClass}
+                                onValueChange={(v) => setData('status', v)}
                             >
-                                <option value="PENDING">Pendiente</option>
-                                <option value="COMPLETED">Completada</option>
-                            </select>
+                                <SelectTrigger id="status" className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="PENDING">
+                                        Pendiente
+                                    </SelectItem>
+                                    <SelectItem value="COMPLETED">
+                                        Completada
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.status} />
                         </div>
 

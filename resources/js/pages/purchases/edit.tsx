@@ -9,6 +9,13 @@ import ProductSearchSelect from '@/components/product-search-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 interface EditItemRow {
     product_id: number;
@@ -141,76 +148,98 @@ export default function PurchasesEdit({
                     <div className="grid gap-4 rounded-md border p-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="space-y-2">
                             <Label htmlFor="branch_id">Sucursal *</Label>
-                            <select
-                                id="branch_id"
-                                value={data.branch_id}
-                                onChange={(e) =>
+                            <Select
+                                value={
+                                    data.branch_id !== ''
+                                        ? String(data.branch_id)
+                                        : ''
+                                }
+                                onValueChange={(value) =>
                                     setData(
                                         'branch_id',
-                                        e.target.value
-                                            ? Number(e.target.value)
-                                            : '',
+                                        value ? Number(value) : '',
                                     )
                                 }
-                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-                                required
                             >
-                                <option value="">
-                                    Seleccionar sucursal...
-                                </option>
-                                {branches.map((b) => (
-                                    <option key={b.id} value={b.id}>
-                                        {b.name}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger
+                                    id="branch_id"
+                                    className="w-full"
+                                    aria-invalid={Boolean(errors.branch_id)}
+                                >
+                                    <SelectValue placeholder="Seleccionar sucursal..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {branches.map((b) => (
+                                        <SelectItem
+                                            key={b.id}
+                                            value={String(b.id)}
+                                        >
+                                            {b.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.branch_id} />
                         </div>
 
                         <div className="space-y-2">
                             <Label htmlFor="supplier_id">Proveedor *</Label>
-                            <select
-                                id="supplier_id"
-                                value={data.supplier_id}
-                                onChange={(e) =>
+                            <Select
+                                value={
+                                    data.supplier_id !== ''
+                                        ? String(data.supplier_id)
+                                        : ''
+                                }
+                                onValueChange={(value) =>
                                     setData(
                                         'supplier_id',
-                                        e.target.value
-                                            ? Number(e.target.value)
-                                            : '',
+                                        value ? Number(value) : '',
                                     )
                                 }
-                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-                                required
                             >
-                                <option value="">
-                                    Seleccionar proveedor...
-                                </option>
-                                {suppliers.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                        {s.name}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger
+                                    id="supplier_id"
+                                    className="w-full"
+                                    aria-invalid={Boolean(errors.supplier_id)}
+                                >
+                                    <SelectValue placeholder="Seleccionar proveedor..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {suppliers.map((s) => (
+                                        <SelectItem
+                                            key={s.id}
+                                            value={String(s.id)}
+                                        >
+                                            {s.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.supplier_id} />
                         </div>
 
                         <div className="space-y-2">
                             <Label htmlFor="status">Estado *</Label>
-                            <select
-                                id="status"
+                            <Select
                                 value={data.status}
-                                onChange={(e) =>
-                                    setData('status', e.target.value)
+                                onValueChange={(value) =>
+                                    setData('status', value)
                                 }
-                                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                             >
-                                {statuses.map((s) => (
-                                    <option key={s.value} value={s.value}>
-                                        {s.label}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger id="status" className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {statuses.map((s) => (
+                                        <SelectItem
+                                            key={s.value}
+                                            value={s.value}
+                                        >
+                                            {s.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.status} />
                         </div>
 

@@ -12,9 +12,17 @@ import { index as bulkPricesIndex } from '@/actions/App/Http/Controllers/Catalog
 import ProductController, {
     index as productsIndex,
 } from '@/actions/App/Http/Controllers/Catalog/ProductController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 export default function ProductsIndex({
     products,
@@ -40,6 +48,8 @@ export default function ProductsIndex({
     const canBulkUpdatePrices = Boolean(auth.can?.bulkUpdatePrices);
     const [search, setSearch] = useState(filters.search ?? '');
     const [prevFilterSearch, setPrevFilterSearch] = useState(filters.search);
+    const [deletingProduct, setDeletingProduct] =
+        useState<App.Data.Catalog.ProductData | null>(null);
     const isFirstRender = useRef(true);
 
     if (prevFilterSearch !== filters.search) {
@@ -93,13 +103,19 @@ export default function ProductsIndex({
         (filters.is_active !== undefined && filters.is_active !== ''),
     );
 
-    const selectClass =
-        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
-
     function handleDelete(product: App.Data.Catalog.ProductData) {
-        if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
-            router.delete(ProductController.destroy.url(product));
+        setDeletingProduct(product);
+    }
+
+    function confirmDelete() {
+        if (!deletingProduct) {
+            return;
         }
+
+        router.delete(ProductController.destroy.url(deletingProduct), {
+            preserveScroll: true,
+            onFinish: () => setDeletingProduct(null),
+        });
     }
 
     return (
@@ -150,50 +166,80 @@ export default function ProductsIndex({
                         />
                     </div>
 
-                    <select
-                        aria-label="Categoría"
-                        value={filters.category_id ?? ''}
-                        onChange={(e) =>
-                            handleFilter('category_id', e.target.value)
+                    <Select
+                        value={filters.category_id ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'category_id',
+                                value === 'all' ? '' : value,
+                            )
                         }
-                        className={selectClass}
                     >
-                        <option value="">Todas las categorías</option>
-                        {categories.map((category) => (
-                            <option key={category.id} value={category.id}>
-                                {category.name}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger aria-label="Categoría" className="w-48">
+                            <SelectValue placeholder="Todas las categorías" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todas las categorías
+                            </SelectItem>
+                            {categories.map((category) => (
+                                <SelectItem
+                                    key={category.id}
+                                    value={String(category.id)}
+                                >
+                                    {category.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                    <select
-                        aria-label="Proveedor"
-                        value={filters.supplier_id ?? ''}
-                        onChange={(e) =>
-                            handleFilter('supplier_id', e.target.value)
+                    <Select
+                        value={filters.supplier_id ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'supplier_id',
+                                value === 'all' ? '' : value,
+                            )
                         }
-                        className={selectClass}
                     >
-                        <option value="">Todos los proveedores</option>
-                        {suppliers.map((supplier) => (
-                            <option key={supplier.id} value={supplier.id}>
-                                {supplier.name}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger aria-label="Proveedor" className="w-48">
+                            <SelectValue placeholder="Todos los proveedores" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todos los proveedores
+                            </SelectItem>
+                            {suppliers.map((supplier) => (
+                                <SelectItem
+                                    key={supplier.id}
+                                    value={String(supplier.id)}
+                                >
+                                    {supplier.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                    <select
-                        aria-label="Estado"
-                        value={filters.is_active ?? ''}
-                        onChange={(e) =>
-                            handleFilter('is_active', e.target.value)
+                    <Select
+                        value={filters.is_active ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'is_active',
+                                value === 'all' ? '' : value,
+                            )
                         }
-                        className={selectClass}
                     >
-                        <option value="">Todos los estados</option>
-                        <option value="1">Activo</option>
-                        <option value="0">Inactivo</option>
-                    </select>
+                        <SelectTrigger aria-label="Estado" className="w-44">
+                            <SelectValue placeholder="Todos los estados" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todos los estados
+                            </SelectItem>
+                            <SelectItem value="1">Activo</SelectItem>
+                            <SelectItem value="0">Inactivo</SelectItem>
+                        </SelectContent>
+                    </Select>
 
                     {hasActiveFilters && (
                         <Button
@@ -208,12 +254,17 @@ export default function ProductsIndex({
                 </div>
 
                 {flash.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
+                    <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
                         {flash.success}
                     </div>
                 )}
 
-                <div className="rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Listado de productos"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
@@ -379,6 +430,23 @@ export default function ProductsIndex({
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={deletingProduct !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingProduct(null);
+                    }
+                }}
+                title="Eliminar producto"
+                description={
+                    deletingProduct
+                        ? `¿Eliminar el producto "${deletingProduct.name}"? Esta acción no se puede deshacer.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

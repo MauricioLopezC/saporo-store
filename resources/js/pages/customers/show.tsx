@@ -1,8 +1,10 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { PencilIcon, TrashIcon, ArrowLeftIcon } from 'lucide-react';
+import { ArrowLeftIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
 import CustomerController, {
     index as customersIndex,
 } from '@/actions/App/Http/Controllers/Customers/CustomerController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -11,17 +13,19 @@ export default function CustomersShow({
 }: {
     customer: App.Data.Customers.CustomerData;
 }) {
-    function handleDelete() {
-        if (confirm(`¿Eliminar al cliente "${customer.name}"?`)) {
-            router.delete(CustomerController.destroy.url(customer));
-        }
+    const [deleteOpen, setDeleteOpen] = useState(false);
+
+    function confirmDelete() {
+        router.delete(CustomerController.destroy.url(customer), {
+            onFinish: () => setDeleteOpen(false),
+        });
     }
 
     return (
         <>
             <Head title={customer.name} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
                 <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                         <Button variant="ghost" size="icon" asChild>
@@ -52,14 +56,18 @@ export default function CustomersShow({
                                 Editar
                             </Link>
                         </Button>
-                        <Button variant="destructive" onClick={handleDelete}>
-                            <TrashIcon />
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={() => setDeleteOpen(true)}
+                        >
+                            <TrashIcon className="size-4" aria-hidden="true" />
                             Eliminar
                         </Button>
                     </div>
                 </div>
 
-                <div className="max-w-lg divide-y rounded-md border">
+                <div className="saporo-card divide-y overflow-hidden">
                     <Row label="Nombre" value={customer.name} />
                     <Row label="Correo electrónico" value={customer.email} />
                     <Row label="Teléfono" value={customer.phone} />
@@ -80,6 +88,15 @@ export default function CustomersShow({
                     />
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={deleteOpen}
+                onOpenChange={setDeleteOpen}
+                title="Eliminar cliente"
+                description={`¿Eliminar al cliente "${customer.name}"? Esta acción no se puede deshacer.`}
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

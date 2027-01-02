@@ -1,9 +1,24 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { PlusIcon, PencilIcon, TrashIcon, EyeIcon } from 'lucide-react';
-import CustomerController from '@/actions/App/Http/Controllers/Customers/CustomerController';
-import { index as customersIndex } from '@/actions/App/Http/Controllers/Customers/CustomerController';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { EyeIcon, PencilIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
+import CustomerController, {
+    index as customersIndex,
+} from '@/actions/App/Http/Controllers/Customers/CustomerController';
+import ConfirmDialog from '@/components/confirm-dialog';
+import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function CustomersIndex({
     customers,
@@ -15,10 +30,73 @@ export default function CustomersIndex({
 }) {
     const { flash } = usePage().props;
 
-    function handleDelete(customer: App.Data.Customers.CustomerData) {
-        if (confirm(`¿Eliminar al cliente "${customer.name}"?`)) {
-            router.delete(CustomerController.destroy.url(customer));
+    const [formOpen, setFormOpen] = useState(false);
+    const [editingCustomer, setEditingCustomer] =
+        useState<App.Data.Customers.CustomerData | null>(null);
+    const [deletingCustomer, setDeletingCustomer] =
+        useState<App.Data.Customers.CustomerData | null>(null);
+
+    const form = useForm({
+        name: '',
+        email: '',
+        phone: '',
+        address: '',
+        is_active: true,
+    });
+
+    function openCreate() {
+        setEditingCustomer(null);
+        form.setData({
+            name: '',
+            email: '',
+            phone: '',
+            address: '',
+            is_active: true,
+        });
+        form.clearErrors();
+        setFormOpen(true);
+    }
+
+    function openEdit(customer: App.Data.Customers.CustomerData) {
+        setEditingCustomer(customer);
+        form.setData({
+            name: customer.name,
+            email: customer.email ?? '',
+            phone: customer.phone ?? '',
+            address: customer.address ?? '',
+            is_active: customer.is_active,
+        });
+        form.clearErrors();
+        setFormOpen(true);
+    }
+
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+
+        if (editingCustomer) {
+            form.put(CustomerController.update.url(editingCustomer), {
+                preserveScroll: true,
+                onSuccess: () => setFormOpen(false),
+            });
+
+            return;
         }
+
+        form.post(CustomerController.store.url(), {
+            preserveScroll: true,
+            onSuccess: () => setFormOpen(false),
+        });
+    }
+
+    function confirmDelete() {
+        if (!deletingCustomer) {
+            return;
+        }
+
+        router.delete(CustomerController.destroy.url(deletingCustomer), {
+            preserveScroll: true,
+            onFinish: () => setDeletingCustomer(null),
+        });
     }
 
     return (
@@ -26,32 +104,35 @@ export default function CustomersIndex({
             <Head title="Clientes" />
 
             <div className="space-y-6 p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
+                        <h1 className="font-heading text-xl font-semibold tracking-tight">
                             Clientes
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground tabular-nums">
                             {customers.meta.total} cliente
                             {customers.meta.total !== 1 ? 's' : ''} registrado
                             {customers.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href={CustomerController.create.url()}>
-                            <PlusIcon />
-                            Nuevo cliente
-                        </Link>
+                    <Button type="button" onClick={openCreate}>
+                        <PlusIcon className="size-4" aria-hidden="true" />
+                        Nuevo cliente
                     </Button>
                 </div>
 
                 {flash.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
+                    <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
                         {flash.success}
                     </div>
                 )}
 
-                <div className="rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Listado de clientes"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
@@ -111,7 +192,7 @@ export default function CustomersIndex({
                                         </Badge>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <div className="flex items-center justify-end gap-2">
+                                        <div className="flex items-center justify-end gap-1">
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
@@ -122,37 +203,46 @@ export default function CustomersIndex({
                                                         customer,
                                                     )}
                                                 >
-                                                    <EyeIcon />
+                                                    <EyeIcon
+                                                        className="size-4"
+                                                        aria-hidden="true"
+                                                    />
                                                     <span className="sr-only">
                                                         Ver
                                                     </span>
                                                 </Link>
                                             </Button>
                                             <Button
+                                                type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                asChild
+                                                onClick={() =>
+                                                    openEdit(customer)
+                                                }
                                             >
-                                                <Link
-                                                    href={CustomerController.edit.url(
-                                                        customer,
-                                                    )}
-                                                >
-                                                    <PencilIcon />
-                                                    <span className="sr-only">
-                                                        Editar
-                                                    </span>
-                                                </Link>
+                                                <PencilIcon
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                <span className="sr-only">
+                                                    Editar
+                                                </span>
                                             </Button>
                                             <Button
+                                                type="button"
                                                 variant="ghost"
                                                 size="icon"
                                                 className="text-destructive hover:text-destructive"
                                                 onClick={() =>
-                                                    handleDelete(customer)
+                                                    setDeletingCustomer(
+                                                        customer,
+                                                    )
                                                 }
                                             >
-                                                <TrashIcon />
+                                                <TrashIcon
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
                                                 <span className="sr-only">
                                                     Eliminar
                                                 </span>
@@ -174,11 +264,6 @@ export default function CustomersIndex({
                                 size="sm"
                                 disabled={!link.url}
                                 asChild={!!link.url && !link.active}
-                                onClick={
-                                    link.url && !link.active
-                                        ? undefined
-                                        : undefined
-                                }
                             >
                                 {link.url && !link.active ? (
                                     <Link
@@ -199,6 +284,137 @@ export default function CustomersIndex({
                     </div>
                 )}
             </div>
+
+            <Dialog open={formOpen} onOpenChange={setFormOpen}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {editingCustomer
+                                ? 'Editar cliente'
+                                : 'Nuevo cliente'}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {editingCustomer
+                                ? `Modificando "${editingCustomer.name}"`
+                                : 'Registrá un nuevo cliente de la ferretería.'}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="cust-name">Nombre completo</Label>
+                            <Input
+                                id="cust-name"
+                                value={form.data.name}
+                                onChange={(e) =>
+                                    form.setData('name', e.target.value)
+                                }
+                                autoComplete="name"
+                                placeholder="Ej: Juan Pérez"
+                                required
+                                autoFocus
+                            />
+                            <InputError message={form.errors.name} />
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-2">
+                                <Label htmlFor="cust-email">
+                                    Correo electrónico
+                                </Label>
+                                <Input
+                                    id="cust-email"
+                                    type="email"
+                                    value={form.data.email}
+                                    onChange={(e) =>
+                                        form.setData('email', e.target.value)
+                                    }
+                                    autoComplete="email"
+                                    placeholder="juan@ejemplo.com"
+                                    required
+                                />
+                                <InputError message={form.errors.email} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="cust-phone">Teléfono</Label>
+                                <Input
+                                    id="cust-phone"
+                                    value={form.data.phone}
+                                    onChange={(e) =>
+                                        form.setData('phone', e.target.value)
+                                    }
+                                    autoComplete="tel"
+                                    placeholder="Ej: +54 11 5555-0100"
+                                    required
+                                />
+                                <InputError message={form.errors.phone} />
+                            </div>
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="cust-address">Dirección</Label>
+                            <Input
+                                id="cust-address"
+                                value={form.data.address}
+                                onChange={(e) =>
+                                    form.setData('address', e.target.value)
+                                }
+                                autoComplete="street-address"
+                                placeholder="Opcional"
+                            />
+                            <InputError message={form.errors.address} />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Checkbox
+                                id="cust-is-active"
+                                checked={form.data.is_active}
+                                onCheckedChange={(checked) =>
+                                    form.setData('is_active', Boolean(checked))
+                                }
+                            />
+                            <Label htmlFor="cust-is-active">
+                                Cliente activo
+                            </Label>
+                        </div>
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setFormOpen(false)}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button type="submit" disabled={form.processing}>
+                                {form.processing
+                                    ? 'Guardando...'
+                                    : editingCustomer
+                                      ? 'Guardar cambios'
+                                      : 'Registrar cliente'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <ConfirmDialog
+                open={deletingCustomer !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingCustomer(null);
+                    }
+                }}
+                title="Eliminar cliente"
+                description={
+                    deletingCustomer
+                        ? `¿Eliminar al cliente "${deletingCustomer.name}"? Esta acción no se puede deshacer.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

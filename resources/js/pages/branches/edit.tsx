@@ -19,7 +19,7 @@ export default function BranchesEdit({
         <>
             <Head title={`Editar — ${branch.name}`} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-2xl space-y-6 p-6">
                 <Heading
                     title="Editar sucursal"
                     description={`Modificando los datos de ${branch.name}`}
@@ -27,7 +27,7 @@ export default function BranchesEdit({
 
                 <Form
                     {...BranchController.update.form(branch)}
-                    className="max-w-lg space-y-5"
+                    className="saporo-card space-y-5 p-6"
                 >
                     {({ errors, processing }) => (
                         <>

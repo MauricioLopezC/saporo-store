@@ -19,7 +19,7 @@ export default function SuppliersEdit({
         <>
             <Head title={`Editar — ${supplier.name}`} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-2xl space-y-6 p-6">
                 <Heading
                     title="Editar proveedor"
                     description={`Modificando los datos de ${supplier.name}`}
@@ -27,7 +27,7 @@ export default function SuppliersEdit({
 
                 <Form
                     {...SupplierController.update.form(supplier)}
-                    className="max-w-lg space-y-5"
+                    className="saporo-card space-y-5 p-6"
                 >
                     {({ errors, processing }) => (
                         <>

@@ -6,12 +6,22 @@ import {
     PencilIcon,
     TrashIcon,
 } from 'lucide-react';
+import { useState } from 'react';
 import ProductController, {
     index as productsIndex,
 } from '@/actions/App/Http/Controllers/Catalog/ProductController';
 import StockMovementController from '@/actions/App/Http/Controllers/Inventory/StockMovementController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 type ProductBranchStock = {
     id: number;
@@ -78,11 +88,12 @@ export default function ProductsShow({
     const canManageProducts = Boolean(auth.can?.manageProducts);
     const canViewProductCost = Boolean(auth.can?.viewProductCost);
     const canCreateStockMovements = Boolean(auth.can?.createStockMovements);
+    const [deleteOpen, setDeleteOpen] = useState(false);
 
-    function handleDelete() {
-        if (confirm(`¿Eliminar el producto "${product.name}"?`)) {
-            router.delete(ProductController.destroy.url(product));
-        }
+    function confirmDelete() {
+        router.delete(ProductController.destroy.url(product), {
+            onFinish: () => setDeleteOpen(false),
+        });
     }
 
     function handleKardexFilter(key: string, value: string) {
@@ -126,7 +137,7 @@ export default function ProductsShow({
         <>
             <Head title={product.name} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                         <Button variant="ghost" size="icon" asChild>
@@ -168,7 +179,7 @@ export default function ProductsShow({
                             </Button>
                             <Button
                                 variant="destructive"
-                                onClick={handleDelete}
+                                onClick={() => setDeleteOpen(true)}
                             >
                                 <TrashIcon aria-hidden="true" />
                                 Eliminar
@@ -177,7 +188,7 @@ export default function ProductsShow({
                     )}
                 </div>
 
-                <div className="grid max-w-2xl gap-6 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2">
                     <div className="divide-y rounded-md border">
                         <SectionTitle>Información general</SectionTitle>
                         <Row label="SKU" value={product.sku} />
@@ -243,7 +254,7 @@ export default function ProductsShow({
                 </div>
 
                 {/* Stock por sucursal */}
-                <div className="max-w-5xl overflow-hidden rounded-md border">
+                <div className="overflow-hidden rounded-md border">
                     <div className="flex items-center justify-between bg-muted/50 px-4 py-2">
                         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Stock por sucursal
@@ -378,52 +389,72 @@ export default function ProductsShow({
 
                 {/* Kárdex de stock */}
                 {kardex && (
-                    <div className="max-w-5xl space-y-4 overflow-hidden rounded-md border">
+                    <div className="space-y-4 overflow-hidden rounded-md border">
                         <SectionTitle>Kárdex de stock</SectionTitle>
 
                         <div className="space-y-4 px-4 pb-4">
                             <div className="flex flex-wrap items-center gap-3">
-                                <select
-                                    value={kardexFilters.branch_id ?? ''}
-                                    onChange={(e) =>
+                                <Select
+                                    value={kardexFilters.branch_id ?? 'all'}
+                                    onValueChange={(value) =>
                                         handleKardexFilter(
                                             'branch_id',
-                                            e.target.value,
+                                            value === 'all' ? '' : value,
                                         )
                                     }
-                                    aria-label="Filtrar kárdex por sucursal"
-                                    className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                                 >
-                                    <option value="">
-                                        Todas las sucursales
-                                    </option>
-                                    {branches.map((b) => (
-                                        <option key={b.id} value={b.id}>
-                                            {b.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        aria-label="Filtrar kárdex por sucursal"
+                                        className="w-48"
+                                    >
+                                        <SelectValue placeholder="Todas las sucursales" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todas las sucursales
+                                        </SelectItem>
+                                        {branches.map((b) => (
+                                            <SelectItem
+                                                key={b.id}
+                                                value={String(b.id)}
+                                            >
+                                                {b.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
 
-                                <select
-                                    value={kardexFilters.type ?? ''}
-                                    onChange={(e) =>
+                                <Select
+                                    value={kardexFilters.type ?? 'all'}
+                                    onValueChange={(value) =>
                                         handleKardexFilter(
                                             'type',
-                                            e.target.value,
+                                            value === 'all' ? '' : value,
                                         )
                                     }
-                                    aria-label="Filtrar kárdex por tipo"
-                                    className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                                 >
-                                    <option value="">Todos los tipos</option>
-                                    {movementTypes.map((t) => (
-                                        <option key={t.value} value={t.value}>
-                                            {t.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        aria-label="Filtrar kárdex por tipo"
+                                        className="w-44"
+                                    >
+                                        <SelectValue placeholder="Todos los tipos" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todos los tipos
+                                        </SelectItem>
+                                        {movementTypes.map((t) => (
+                                            <SelectItem
+                                                key={t.value}
+                                                value={t.value}
+                                            >
+                                                {t.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
 
-                                <input
+                                <Input
                                     type="date"
                                     value={kardexFilters.date_from ?? ''}
                                     onChange={(e) =>
@@ -433,10 +464,10 @@ export default function ProductsShow({
                                         )
                                     }
                                     aria-label="Desde fecha"
-                                    className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+                                    className="w-40"
                                 />
 
-                                <input
+                                <Input
                                     type="date"
                                     value={kardexFilters.date_to ?? ''}
                                     onChange={(e) =>
@@ -446,7 +477,7 @@ export default function ProductsShow({
                                         )
                                     }
                                     aria-label="Hasta fecha"
-                                    className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+                                    className="w-40"
                                 />
 
                                 {hasActiveKardexFilters && (
@@ -668,7 +699,7 @@ export default function ProductsShow({
                     </div>
                 )}
 
-                <div className="max-w-5xl overflow-hidden rounded-md border">
+                <div className="overflow-hidden rounded-md border">
                     <SectionTitle>Historial de precios</SectionTitle>
                     <div
                         tabIndex={0}
@@ -815,6 +846,15 @@ export default function ProductsShow({
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                open={deleteOpen}
+                onOpenChange={setDeleteOpen}
+                title="Eliminar producto"
+                description={`¿Eliminar el producto "${product.name}"? Esta acción no se puede deshacer.`}
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

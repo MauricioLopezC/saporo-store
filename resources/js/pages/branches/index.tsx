@@ -1,9 +1,24 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { PlusIcon, PencilIcon, TrashIcon } from 'lucide-react';
-import BranchController from '@/actions/App/Http/Controllers/Branches/BranchController';
-import { index as branchesIndex } from '@/actions/App/Http/Controllers/Branches/BranchController';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { PencilIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
+import BranchController, {
+    index as branchesIndex,
+} from '@/actions/App/Http/Controllers/Branches/BranchController';
+import ConfirmDialog from '@/components/confirm-dialog';
+import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function BranchesIndex({
     branches,
@@ -15,10 +30,73 @@ export default function BranchesIndex({
 }) {
     const { flash } = usePage().props;
 
-    function handleDelete(branch: App.Data.Branches.BranchData) {
-        if (confirm(`¿Eliminar la sucursal "${branch.name}"?`)) {
-            router.delete(BranchController.destroy.url(branch));
+    const [formOpen, setFormOpen] = useState(false);
+    const [editingBranch, setEditingBranch] =
+        useState<App.Data.Branches.BranchData | null>(null);
+    const [deletingBranch, setDeletingBranch] =
+        useState<App.Data.Branches.BranchData | null>(null);
+
+    const form = useForm({
+        name: '',
+        sale_prefix: '',
+        address: '',
+        phone: '',
+        is_active: true,
+    });
+
+    function openCreate() {
+        setEditingBranch(null);
+        form.setData({
+            name: '',
+            sale_prefix: '',
+            address: '',
+            phone: '',
+            is_active: true,
+        });
+        form.clearErrors();
+        setFormOpen(true);
+    }
+
+    function openEdit(branch: App.Data.Branches.BranchData) {
+        setEditingBranch(branch);
+        form.setData({
+            name: branch.name,
+            sale_prefix: branch.sale_prefix ?? '',
+            address: branch.address,
+            phone: branch.phone ?? '',
+            is_active: branch.is_active,
+        });
+        form.clearErrors();
+        setFormOpen(true);
+    }
+
+    function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+
+        if (editingBranch) {
+            form.put(BranchController.update.url(editingBranch), {
+                preserveScroll: true,
+                onSuccess: () => setFormOpen(false),
+            });
+
+            return;
         }
+
+        form.post(BranchController.store.url(), {
+            preserveScroll: true,
+            onSuccess: () => setFormOpen(false),
+        });
+    }
+
+    function confirmDelete() {
+        if (!deletingBranch) {
+            return;
+        }
+
+        router.delete(BranchController.destroy.url(deletingBranch), {
+            preserveScroll: true,
+            onFinish: () => setDeletingBranch(null),
+        });
     }
 
     return (
@@ -26,32 +104,35 @@ export default function BranchesIndex({
             <Head title="Sucursales" />
 
             <div className="space-y-6 p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
+                        <h1 className="font-heading text-xl font-semibold tracking-tight">
                             Sucursales
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground tabular-nums">
                             {branches.meta.total} sucursal
                             {branches.meta.total !== 1 ? 'es' : ''} registrada
                             {branches.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href={BranchController.create.url()}>
-                            <PlusIcon />
-                            Nueva sucursal
-                        </Link>
+                    <Button type="button" onClick={openCreate}>
+                        <PlusIcon className="size-4" aria-hidden="true" />
+                        Nueva sucursal
                     </Button>
                 </div>
 
-                {(flash as any).success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
-                        {(flash as any).success}
+                {(flash as { success?: string }).success && (
+                    <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
+                        {(flash as { success?: string }).success}
                     </div>
                 )}
 
-                <div className="rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Listado de sucursales"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
@@ -125,32 +206,34 @@ export default function BranchesIndex({
                                         </Badge>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <div className="flex items-center justify-end gap-2">
+                                        <div className="flex items-center justify-end gap-1">
                                             <Button
+                                                type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                asChild
+                                                onClick={() => openEdit(branch)}
                                             >
-                                                <Link
-                                                    href={BranchController.edit.url(
-                                                        branch,
-                                                    )}
-                                                >
-                                                    <PencilIcon />
-                                                    <span className="sr-only">
-                                                        Editar
-                                                    </span>
-                                                </Link>
+                                                <PencilIcon
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                <span className="sr-only">
+                                                    Editar
+                                                </span>
                                             </Button>
                                             <Button
+                                                type="button"
                                                 variant="ghost"
                                                 size="icon"
                                                 className="text-destructive hover:text-destructive"
                                                 onClick={() =>
-                                                    handleDelete(branch)
+                                                    setDeletingBranch(branch)
                                                 }
                                             >
-                                                <TrashIcon />
+                                                <TrashIcon
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
                                                 <span className="sr-only">
                                                     Eliminar
                                                 </span>
@@ -192,6 +275,142 @@ export default function BranchesIndex({
                     </div>
                 )}
             </div>
+
+            <Dialog open={formOpen} onOpenChange={setFormOpen}>
+                <DialogContent className="sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {editingBranch
+                                ? 'Editar sucursal'
+                                : 'Nueva sucursal'}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {editingBranch
+                                ? `Modificando "${editingBranch.name}"`
+                                : 'Registrá una nueva sucursal de la ferretería.'}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-2">
+                                <Label htmlFor="branch-name">Nombre</Label>
+                                <Input
+                                    id="branch-name"
+                                    value={form.data.name}
+                                    onChange={(e) =>
+                                        form.setData('name', e.target.value)
+                                    }
+                                    autoComplete="off"
+                                    placeholder="Ej: Sucursal Centro"
+                                    required
+                                    autoFocus
+                                />
+                                <InputError message={form.errors.name} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="branch-prefix">
+                                    Prefijo de venta
+                                </Label>
+                                <Input
+                                    id="branch-prefix"
+                                    value={form.data.sale_prefix}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'sale_prefix',
+                                            e.target.value,
+                                        )
+                                    }
+                                    autoComplete="off"
+                                    maxLength={10}
+                                    placeholder="Ej: SUC1"
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                    Opcional. Si se omite, se usa VTA.
+                                </p>
+                                <InputError message={form.errors.sale_prefix} />
+                            </div>
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="branch-address">Dirección</Label>
+                            <Input
+                                id="branch-address"
+                                value={form.data.address}
+                                onChange={(e) =>
+                                    form.setData('address', e.target.value)
+                                }
+                                autoComplete="street-address"
+                                placeholder="Ej: Av. Principal #123"
+                                required
+                            />
+                            <InputError message={form.errors.address} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="branch-phone">Teléfono</Label>
+                            <Input
+                                id="branch-phone"
+                                value={form.data.phone}
+                                onChange={(e) =>
+                                    form.setData('phone', e.target.value)
+                                }
+                                autoComplete="tel"
+                                placeholder="Opcional"
+                            />
+                            <InputError message={form.errors.phone} />
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Checkbox
+                                id="branch-is-active"
+                                checked={form.data.is_active}
+                                onCheckedChange={(checked) =>
+                                    form.setData('is_active', Boolean(checked))
+                                }
+                            />
+                            <Label htmlFor="branch-is-active">
+                                Sucursal activa
+                            </Label>
+                        </div>
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setFormOpen(false)}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button type="submit" disabled={form.processing}>
+                                {form.processing
+                                    ? 'Guardando...'
+                                    : editingBranch
+                                      ? 'Guardar cambios'
+                                      : 'Registrar sucursal'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <ConfirmDialog
+                open={deletingBranch !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingBranch(null);
+                    }
+                }}
+                title="Eliminar sucursal"
+                description={
+                    deletingBranch
+                        ? `¿Eliminar la sucursal "${deletingBranch.name}"? Esta acción no se puede deshacer.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }
