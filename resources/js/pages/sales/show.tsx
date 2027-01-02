@@ -10,6 +10,7 @@ import { useState } from 'react';
 import SaleController, {
     index as salesIndex,
 } from '@/actions/App/Http/Controllers/Sales/SaleController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import SaleReceiptPrint from '@/components/sale-receipt-print';
 import type { ReceiptPrintFormat } from '@/components/sale-receipt-print';
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +42,7 @@ export default function SalesShow({
     const canDeleteSale = sale.status === 'PENDING';
     const [printFormat, setPrintFormat] =
         useState<ReceiptPrintFormat>('thermal');
+    const [deleteOpen, setDeleteOpen] = useState(false);
     const items = sale.items ?? [];
     const payments = sale.payments ?? [];
 
@@ -53,10 +55,10 @@ export default function SalesShow({
         });
     }
 
-    function handleDelete() {
-        if (confirm(`¿Eliminar la venta "${sale.sale_number}"?`)) {
-            router.delete(SaleController.destroy.url(sale));
-        }
+    function confirmDelete() {
+        router.delete(SaleController.destroy.url(sale), {
+            onFinish: () => setDeleteOpen(false),
+        });
     }
 
     return (
@@ -69,7 +71,7 @@ export default function SalesShow({
                 format={printFormat}
             />
 
-            <div className="space-y-6 p-6 print:hidden">
+            <div className="mx-auto w-full max-w-5xl space-y-6 p-6 print:hidden">
                 <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
                         <Button variant="ghost" size="icon" asChild>
@@ -130,17 +132,21 @@ export default function SalesShow({
                         )}
                         {canDeleteSale && (
                             <Button
+                                type="button"
                                 variant="destructive"
-                                onClick={handleDelete}
+                                onClick={() => setDeleteOpen(true)}
                             >
-                                <TrashIcon />
+                                <TrashIcon
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
                                 Eliminar
                             </Button>
                         )}
                     </div>
                 </div>
 
-                <div className="grid max-w-3xl gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-2">
                     <div className="divide-y rounded-md border">
                         <div className="bg-muted/50 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Información
@@ -184,7 +190,12 @@ export default function SalesShow({
                     </div>
                 </div>
 
-                <div className="max-w-3xl rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Ítems de la venta"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <div className="bg-muted/50 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                         Ítems ({items.length})
                     </div>
@@ -243,7 +254,12 @@ export default function SalesShow({
                 </div>
 
                 {payments.length > 0 && (
-                    <div className="max-w-3xl rounded-md border">
+                    <div
+                        tabIndex={0}
+                        role="region"
+                        aria-label="Medios de pago"
+                        className="saporo-table-scroll rounded-md border"
+                    >
                         <div className="bg-muted/50 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                             Medios de pago ({payments.length})
                         </div>
@@ -296,6 +312,15 @@ export default function SalesShow({
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={deleteOpen}
+                onOpenChange={setDeleteOpen}
+                title="Eliminar venta"
+                description={`¿Eliminar la venta "${sale.sale_number}"? Esta acción no se puede deshacer.`}
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

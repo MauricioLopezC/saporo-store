@@ -1,8 +1,10 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { PlusIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
 import UserController, {
     index as usersIndex,
 } from '@/actions/App/Http/Controllers/Users/UserController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -22,11 +24,22 @@ export default function UsersIndex({
         roles.find((r) => r.value === value)?.label ?? value;
 
     const isAdmin = auth.user.role === 'admin';
+    const [deletingUser, setDeletingUser] =
+        useState<App.Data.Users.UserData | null>(null);
 
     function handleDelete(user: App.Data.Users.UserData) {
-        if (confirm(`¿Eliminar al usuario "${user.name}"?`)) {
-            router.delete(UserController.destroy.url(user));
+        setDeletingUser(user);
+    }
+
+    function confirmDelete() {
+        if (!deletingUser) {
+            return;
         }
+
+        router.delete(UserController.destroy.url(deletingUser), {
+            preserveScroll: true,
+            onFinish: () => setDeletingUser(null),
+        });
     }
 
     return (
@@ -53,12 +66,17 @@ export default function UsersIndex({
                 </div>
 
                 {flash.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
+                    <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
                         {flash.success}
                     </div>
                 )}
 
-                <div className="rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Listado de usuarios"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
@@ -188,6 +206,23 @@ export default function UsersIndex({
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={deletingUser !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingUser(null);
+                    }
+                }}
+                title="Eliminar usuario"
+                description={
+                    deletingUser
+                        ? `¿Eliminar al usuario "${deletingUser.name}"? Esta acción no se puede deshacer.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

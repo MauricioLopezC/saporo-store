@@ -8,6 +8,13 @@ import StockMovementController, {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 const typeVariants: Record<
     string,
@@ -130,70 +137,100 @@ export default function StockMovementsIndex({
                         />
                     </div>
 
-                    <select
-                        value={filters.type ?? ''}
-                        onChange={(e) => handleFilter('type', e.target.value)}
-                        aria-label="Filtrar por tipo"
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-                    >
-                        <option value="">Todos los tipos</option>
-                        {types.map((t) => (
-                            <option key={t.value} value={t.value}>
-                                {t.label}
-                            </option>
-                        ))}
-                    </select>
-
-                    <select
-                        value={filters.branch_id ?? ''}
-                        onChange={(e) =>
-                            handleFilter('branch_id', e.target.value)
+                    <Select
+                        value={filters.type ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter('type', value === 'all' ? '' : value)
                         }
-                        aria-label="Filtrar por sucursal"
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     >
-                        <option value="">Todas las sucursales</option>
-                        {branches.map((b) => (
-                            <option key={b.id} value={b.id}>
-                                {b.name}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger
+                            aria-label="Filtrar por tipo"
+                            className="w-44"
+                        >
+                            <SelectValue placeholder="Todos los tipos" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todos los tipos</SelectItem>
+                            {types.map((t) => (
+                                <SelectItem key={t.value} value={t.value}>
+                                    {t.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                    <select
-                        value={filters.user_id ?? ''}
-                        onChange={(e) =>
-                            handleFilter('user_id', e.target.value)
+                    <Select
+                        value={filters.branch_id ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'branch_id',
+                                value === 'all' ? '' : value,
+                            )
                         }
-                        aria-label="Filtrar por usuario"
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     >
-                        <option value="">Todos los usuarios</option>
-                        {users.map((u) => (
-                            <option key={u.id} value={u.id}>
-                                {u.name}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger
+                            aria-label="Filtrar por sucursal"
+                            className="w-48"
+                        >
+                            <SelectValue placeholder="Todas las sucursales" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todas las sucursales
+                            </SelectItem>
+                            {branches.map((b) => (
+                                <SelectItem key={b.id} value={String(b.id)}>
+                                    {b.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                    <input
+                    <Select
+                        value={filters.user_id ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'user_id',
+                                value === 'all' ? '' : value,
+                            )
+                        }
+                    >
+                        <SelectTrigger
+                            aria-label="Filtrar por usuario"
+                            className="w-48"
+                        >
+                            <SelectValue placeholder="Todos los usuarios" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todos los usuarios
+                            </SelectItem>
+                            {users.map((u) => (
+                                <SelectItem key={u.id} value={String(u.id)}>
+                                    {u.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Input
                         type="date"
                         value={filters.date_from ?? ''}
                         onChange={(e) =>
                             handleFilter('date_from', e.target.value)
                         }
                         aria-label="Fecha desde"
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+                        className="w-40"
                     />
 
-                    <input
+                    <Input
                         type="date"
                         value={filters.date_to ?? ''}
                         onChange={(e) =>
                             handleFilter('date_to', e.target.value)
                         }
                         aria-label="Fecha hasta"
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+                        className="w-40"
                     />
                 </div>
 

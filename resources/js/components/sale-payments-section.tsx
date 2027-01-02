@@ -4,6 +4,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 export interface SalePaymentForm {
     payment_method: App.Enums.PaymentMethod;
@@ -90,9 +97,6 @@ export default function SalePaymentsSection({
         onChange(updated, field === 'amount');
     }
 
-    const selectClass =
-        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
-
     return (
         <div className="space-y-3 rounded-md border p-4">
             <div className="flex items-center justify-between">
@@ -139,27 +143,33 @@ export default function SalePaymentsSection({
                                 >
                                     Medio de pago
                                 </Label>
-                                <select
-                                    id={`payment_method_${index}`}
+                                <Select
                                     value={payment.payment_method}
-                                    onChange={(e) =>
+                                    onValueChange={(value) =>
                                         updatePayment(
                                             index,
                                             'payment_method',
-                                            e.target.value,
+                                            value,
                                         )
                                     }
-                                    className={selectClass}
                                 >
-                                    {paymentMethods.map((method) => (
-                                        <option
-                                            key={method.value}
-                                            value={method.value}
-                                        >
-                                            {method.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id={`payment_method_${index}`}
+                                        className="w-full"
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {paymentMethods.map((method) => (
+                                            <SelectItem
+                                                key={method.value}
+                                                value={method.value}
+                                            >
+                                                {method.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError
                                     message={
                                         errors[

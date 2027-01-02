@@ -18,7 +18,7 @@ export default function CategoriesEdit({
         <>
             <Head title={`Editar — ${category.name}`} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-xl space-y-6 p-6">
                 <Heading
                     title="Editar categoría"
                     description={`Modificando "${category.name}"`}
@@ -26,7 +26,7 @@ export default function CategoriesEdit({
 
                 <Form
                     {...CategoryController.update.form(category)}
-                    className="max-w-lg space-y-5"
+                    className="saporo-card space-y-5 p-6"
                 >
                     {({ errors, processing }) => (
                         <>

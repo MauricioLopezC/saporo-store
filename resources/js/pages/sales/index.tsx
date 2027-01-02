@@ -1,9 +1,19 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { PlusIcon, EyeIcon, TrashIcon } from 'lucide-react';
-import SaleController from '@/actions/App/Http/Controllers/Sales/SaleController';
-import { index as salesIndex } from '@/actions/App/Http/Controllers/Sales/SaleController';
+import { EyeIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import { useState } from 'react';
+import SaleController, {
+    index as salesIndex,
+} from '@/actions/App/Http/Controllers/Sales/SaleController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
     COMPLETED: 'default',
@@ -26,6 +36,8 @@ export default function SalesIndex({
     statuses: App.Data.Shared.EnumOptionData[];
 }) {
     const { flash } = usePage().props;
+    const [deletingSale, setDeletingSale] =
+        useState<App.Data.Sales.SaleData | null>(null);
 
     function handleFilter(key: string, value: string) {
         router.get(
@@ -36,9 +48,18 @@ export default function SalesIndex({
     }
 
     function handleDelete(sale: App.Data.Sales.SaleData) {
-        if (confirm(`¿Eliminar la venta "${sale.sale_number}"?`)) {
-            router.delete(SaleController.destroy.url(sale));
+        setDeletingSale(sale);
+    }
+
+    function confirmDelete() {
+        if (!deletingSale) {
+            return;
         }
+
+        router.delete(SaleController.destroy.url(deletingSale), {
+            preserveScroll: true,
+            onFinish: () => setDeletingSale(null),
+        });
     }
 
     return (
@@ -46,62 +67,94 @@ export default function SalesIndex({
             <Head title="Ventas" />
 
             <div className="space-y-6 p-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
+                        <h1 className="font-heading text-xl font-semibold tracking-tight">
                             Ventas
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-muted-foreground tabular-nums">
                             {sales.meta.total} venta
                             {sales.meta.total !== 1 ? 's' : ''} registrada
                             {sales.meta.total !== 1 ? 's' : ''}
                         </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <select
-                            value={filters.status ?? ''}
-                            onChange={(e) =>
-                                handleFilter('status', e.target.value)
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Select
+                            value={filters.status ?? 'all'}
+                            onValueChange={(value) =>
+                                handleFilter(
+                                    'status',
+                                    value === 'all' ? '' : value,
+                                )
                             }
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
-                            <option value="">Todos los estados</option>
-                            {statuses.map((s) => (
-                                <option key={s.value} value={s.value}>
-                                    {s.label}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            value={filters.branch_id ?? ''}
-                            onChange={(e) =>
-                                handleFilter('branch_id', e.target.value)
+                            <SelectTrigger
+                                aria-label="Filtrar por estado"
+                                className="w-44"
+                            >
+                                <SelectValue placeholder="Todos los estados" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Todos los estados
+                                </SelectItem>
+                                {statuses.map((s) => (
+                                    <SelectItem key={s.value} value={s.value}>
+                                        {s.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Select
+                            value={filters.branch_id ?? 'all'}
+                            onValueChange={(value) =>
+                                handleFilter(
+                                    'branch_id',
+                                    value === 'all' ? '' : value,
+                                )
                             }
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
-                            <option value="">Todas las sucursales</option>
-                            {branches.map((b) => (
-                                <option key={b.id} value={b.id}>
-                                    {b.name}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectTrigger
+                                aria-label="Filtrar por sucursal"
+                                className="w-48"
+                            >
+                                <SelectValue placeholder="Todas las sucursales" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Todas las sucursales
+                                </SelectItem>
+                                {branches.map((b) => (
+                                    <SelectItem key={b.id} value={String(b.id)}>
+                                        {b.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                         <Button asChild>
                             <Link href={SaleController.create.url()}>
-                                <PlusIcon />
+                                <PlusIcon
+                                    className="size-4"
+                                    aria-hidden="true"
+                                />
                                 Nueva venta
                             </Link>
                         </Button>
                     </div>
                 </div>
 
-                {(flash as any).success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/30 dark:bg-green-900/20 dark:text-green-400">
-                        {(flash as any).success}
+                {(flash as { success?: string }).success && (
+                    <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
+                        {(flash as { success?: string }).success}
                     </div>
                 )}
 
-                <div className="rounded-md border">
+                <div
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Listado de ventas"
+                    className="saporo-table-scroll rounded-md border"
+                >
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b bg-muted/50">
@@ -276,6 +329,23 @@ export default function SalesIndex({
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={deletingSale !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingSale(null);
+                    }
+                }}
+                title="Eliminar venta"
+                description={
+                    deletingSale
+                        ? `¿Eliminar la venta "${deletingSale.sale_number}"? Esta acción no se puede deshacer.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

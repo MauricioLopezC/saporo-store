@@ -6,6 +6,13 @@ import StockTransferController, {
 } from '@/actions/App/Http/Controllers/Inventory/StockTransferController';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 export default function StockTransferIndex({
     transfers,
@@ -70,40 +77,64 @@ export default function StockTransferIndex({
                                 className="pl-9"
                             />
                         </form>
-                        <select
-                            value={filters.from_branch_id ?? ''}
-                            onChange={(e) =>
+                        <Select
+                            value={filters.from_branch_id ?? 'all'}
+                            onValueChange={(value) =>
                                 applyFilters({
-                                    from_branch_id: e.target.value || undefined,
+                                    from_branch_id:
+                                        value === 'all' ? undefined : value,
                                 })
                             }
-                            aria-label="Filtrar por sucursal origen"
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
-                            <option value="">Origen: todas</option>
-                            {branches.map((branch) => (
-                                <option key={branch.id} value={branch.id}>
-                                    {branch.name}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            value={filters.to_branch_id ?? ''}
-                            onChange={(e) =>
+                            <SelectTrigger
+                                aria-label="Filtrar por sucursal origen"
+                                className="w-44"
+                            >
+                                <SelectValue placeholder="Origen: todas" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Origen: todas
+                                </SelectItem>
+                                {branches.map((branch) => (
+                                    <SelectItem
+                                        key={branch.id}
+                                        value={String(branch.id)}
+                                    >
+                                        {branch.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Select
+                            value={filters.to_branch_id ?? 'all'}
+                            onValueChange={(value) =>
                                 applyFilters({
-                                    to_branch_id: e.target.value || undefined,
+                                    to_branch_id:
+                                        value === 'all' ? undefined : value,
                                 })
                             }
-                            aria-label="Filtrar por sucursal destino"
-                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                         >
-                            <option value="">Destino: todas</option>
-                            {branches.map((branch) => (
-                                <option key={branch.id} value={branch.id}>
-                                    {branch.name}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectTrigger
+                                aria-label="Filtrar por sucursal destino"
+                                className="w-44"
+                            >
+                                <SelectValue placeholder="Destino: todas" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Destino: todas
+                                </SelectItem>
+                                {branches.map((branch) => (
+                                    <SelectItem
+                                        key={branch.id}
+                                        value={String(branch.id)}
+                                    >
+                                        {branch.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                         {canCreateTransfers && (
                             <Button asChild>
                                 <Link

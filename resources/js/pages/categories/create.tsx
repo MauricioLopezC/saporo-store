@@ -14,7 +14,7 @@ export default function CategoriesCreate() {
         <>
             <Head title="Nueva categoría" />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-xl space-y-6 p-6">
                 <Heading
                     title="Nueva categoría"
                     description="Agrega una categoría para organizar los productos"
@@ -22,7 +22,7 @@ export default function CategoriesCreate() {
 
                 <Form
                     {...CategoryController.store.form()}
-                    className="max-w-lg space-y-5"
+                    className="saporo-card space-y-5 p-6"
                 >
                     {({ errors, processing }) => (
                         <>

@@ -11,9 +11,17 @@ import { useEffect, useRef, useState } from 'react';
 import PurchaseController, {
     index as purchasesIndex,
 } from '@/actions/App/Http/Controllers/Purchases/PurchaseController';
+import ConfirmDialog from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 const statusVariant: Record<
     string,
@@ -88,10 +96,22 @@ export default function PurchasesIndex({
         );
     }
 
+    const [deletingPurchase, setDeletingPurchase] =
+        useState<App.Data.Purchases.PurchaseData | null>(null);
+
     function handleDelete(purchase: App.Data.Purchases.PurchaseData) {
-        if (confirm(`¿Eliminar la compra "${purchase.purchase_number}"?`)) {
-            router.delete(PurchaseController.destroy.url(purchase));
+        setDeletingPurchase(purchase);
+    }
+
+    function confirmDelete() {
+        if (!deletingPurchase) {
+            return;
         }
+
+        router.delete(PurchaseController.destroy.url(deletingPurchase), {
+            preserveScroll: true,
+            onFinish: () => setDeletingPurchase(null),
+        });
     }
 
     return (
@@ -128,46 +148,81 @@ export default function PurchasesIndex({
                             className="pl-9"
                         />
                     </div>
-                    <select
-                        value={filters.status ?? ''}
-                        onChange={(e) => handleFilter('status', e.target.value)}
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-                    >
-                        <option value="">Todos los estados</option>
-                        {statuses.map((s) => (
-                            <option key={s.value} value={s.value}>
-                                {s.label}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={filters.supplier_id ?? ''}
-                        onChange={(e) =>
-                            handleFilter('supplier_id', e.target.value)
+                    <Select
+                        value={filters.status ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter('status', value === 'all' ? '' : value)
                         }
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     >
-                        <option value="">Todos los proveedores</option>
-                        {suppliers.map((s) => (
-                            <option key={s.id} value={s.id}>
-                                {s.name}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={filters.branch_id ?? ''}
-                        onChange={(e) =>
-                            handleFilter('branch_id', e.target.value)
+                        <SelectTrigger
+                            aria-label="Filtrar por estado"
+                            className="w-44"
+                        >
+                            <SelectValue placeholder="Todos los estados" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todos los estados
+                            </SelectItem>
+                            {statuses.map((s) => (
+                                <SelectItem key={s.value} value={s.value}>
+                                    {s.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <Select
+                        value={filters.supplier_id ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'supplier_id',
+                                value === 'all' ? '' : value,
+                            )
                         }
-                        className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                     >
-                        <option value="">Todas las sucursales</option>
-                        {branches.map((b) => (
-                            <option key={b.id} value={b.id}>
-                                {b.name}
-                            </option>
-                        ))}
-                    </select>
+                        <SelectTrigger
+                            aria-label="Filtrar por proveedor"
+                            className="w-48"
+                        >
+                            <SelectValue placeholder="Todos los proveedores" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todos los proveedores
+                            </SelectItem>
+                            {suppliers.map((s) => (
+                                <SelectItem key={s.id} value={String(s.id)}>
+                                    {s.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <Select
+                        value={filters.branch_id ?? 'all'}
+                        onValueChange={(value) =>
+                            handleFilter(
+                                'branch_id',
+                                value === 'all' ? '' : value,
+                            )
+                        }
+                    >
+                        <SelectTrigger
+                            aria-label="Filtrar por sucursal"
+                            className="w-48"
+                        >
+                            <SelectValue placeholder="Todas las sucursales" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todas las sucursales
+                            </SelectItem>
+                            {branches.map((b) => (
+                                <SelectItem key={b.id} value={String(b.id)}>
+                                    {b.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
 
                 {(flash as any).success && (
@@ -415,6 +470,23 @@ export default function PurchasesIndex({
                     </div>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={deletingPurchase !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setDeletingPurchase(null);
+                    }
+                }}
+                title="Eliminar compra"
+                description={
+                    deletingPurchase
+                        ? `¿Eliminar la compra "${deletingPurchase.purchase_number}"? Esta acción no se puede deshacer.`
+                        : ''
+                }
+                confirmLabel="Eliminar"
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

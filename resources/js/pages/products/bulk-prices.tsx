@@ -19,6 +19,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 type ApplyToOption = 'price' | 'cost' | 'both';
 type RoundingOption =
@@ -189,9 +196,6 @@ export default function ProductsBulkPrices({
     const showCostColumns =
         data.apply_to === 'cost' || data.apply_to === 'both';
 
-    const selectClass =
-        'w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
-
     const combinedErrors = {
         supplier_id: errors.supplier_id ?? previewHttp.errors.supplier_id,
         category_id: errors.category_id ?? previewHttp.errors.category_id,
@@ -256,32 +260,42 @@ export default function ProductsBulkPrices({
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
                                 <Label htmlFor="supplier_id">Proveedor</Label>
-                                <select
-                                    id="supplier_id"
-                                    value={data.supplier_id}
-                                    onChange={(e) => {
+                                <Select
+                                    value={
+                                        data.supplier_id !== ''
+                                            ? String(data.supplier_id)
+                                            : 'all'
+                                    }
+                                    onValueChange={(value) => {
                                         setData(
                                             'supplier_id',
-                                            e.target.value
-                                                ? Number(e.target.value)
-                                                : '',
+                                            value === 'all'
+                                                ? ''
+                                                : Number(value),
                                         );
                                         invalidatePreview();
                                     }}
-                                    className={selectClass}
                                 >
-                                    <option value="">
-                                        Todos los proveedores
-                                    </option>
-                                    {suppliers.map((supplier) => (
-                                        <option
-                                            key={supplier.id}
-                                            value={supplier.id}
-                                        >
-                                            {supplier.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id="supplier_id"
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Todos los proveedores" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todos los proveedores
+                                        </SelectItem>
+                                        {suppliers.map((supplier) => (
+                                            <SelectItem
+                                                key={supplier.id}
+                                                value={String(supplier.id)}
+                                            >
+                                                {supplier.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError
                                     message={combinedErrors.supplier_id}
                                 />
@@ -289,32 +303,42 @@ export default function ProductsBulkPrices({
 
                             <div className="space-y-2">
                                 <Label htmlFor="category_id">Categoría</Label>
-                                <select
-                                    id="category_id"
-                                    value={data.category_id}
-                                    onChange={(e) => {
+                                <Select
+                                    value={
+                                        data.category_id !== ''
+                                            ? String(data.category_id)
+                                            : 'all'
+                                    }
+                                    onValueChange={(value) => {
                                         setData(
                                             'category_id',
-                                            e.target.value
-                                                ? Number(e.target.value)
-                                                : '',
+                                            value === 'all'
+                                                ? ''
+                                                : Number(value),
                                         );
                                         invalidatePreview();
                                     }}
-                                    className={selectClass}
                                 >
-                                    <option value="">
-                                        Todas las categorías
-                                    </option>
-                                    {categories.map((category) => (
-                                        <option
-                                            key={category.id}
-                                            value={category.id}
-                                        >
-                                            {category.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id="category_id"
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Todas las categorías" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">
+                                            Todas las categorías
+                                        </SelectItem>
+                                        {categories.map((category) => (
+                                            <SelectItem
+                                                key={category.id}
+                                                value={String(category.id)}
+                                            >
+                                                {category.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError
                                     message={combinedErrors.category_id}
                                 />
@@ -407,55 +431,73 @@ export default function ProductsBulkPrices({
                                 <Label htmlFor="apply_to">
                                     Aplicar sobre *
                                 </Label>
-                                <select
-                                    id="apply_to"
+                                <Select
                                     value={data.apply_to}
-                                    onChange={(e) => {
+                                    onValueChange={(value) => {
                                         setData(
                                             'apply_to',
-                                            e.target.value as ApplyToOption,
+                                            value as ApplyToOption,
                                         );
                                         invalidatePreview();
                                     }}
-                                    className={selectClass}
                                 >
-                                    <option value="price">
-                                        Solo precio de venta
-                                    </option>
-                                    <option value="cost">Solo costo</option>
-                                    <option value="both">Precio y costo</option>
-                                </select>
+                                    <SelectTrigger
+                                        id="apply_to"
+                                        className="w-full"
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="price">
+                                            Solo precio de venta
+                                        </SelectItem>
+                                        <SelectItem value="cost">
+                                            Solo costo
+                                        </SelectItem>
+                                        <SelectItem value="both">
+                                            Precio y costo
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                                 <InputError message={combinedErrors.apply_to} />
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="rounding">Redondeo *</Label>
-                                <select
-                                    id="rounding"
+                                <Select
                                     value={data.rounding}
-                                    onChange={(e) => {
+                                    onValueChange={(value) => {
                                         setData(
                                             'rounding',
-                                            e.target.value as RoundingOption,
+                                            value as RoundingOption,
                                         );
                                         invalidatePreview();
                                     }}
-                                    className={selectClass}
                                 >
-                                    <option value="none">Sin redondeo</option>
-                                    <option value="nearest_10">
-                                        Redondear a 10
-                                    </option>
-                                    <option value="nearest_100">
-                                        Redondear a 100
-                                    </option>
-                                    <option value="ceil_10">
-                                        Redondear hacia arriba a 10
-                                    </option>
-                                    <option value="ceil_100">
-                                        Redondear hacia arriba a 100
-                                    </option>
-                                </select>
+                                    <SelectTrigger
+                                        id="rounding"
+                                        className="w-full"
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="none">
+                                            Sin redondeo
+                                        </SelectItem>
+                                        <SelectItem value="nearest_10">
+                                            Redondear a 10
+                                        </SelectItem>
+                                        <SelectItem value="nearest_100">
+                                            Redondear a 100
+                                        </SelectItem>
+                                        <SelectItem value="ceil_10">
+                                            Redondear hacia arriba a 10
+                                        </SelectItem>
+                                        <SelectItem value="ceil_100">
+                                            Redondear hacia arriba a 100
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                                 <InputError message={combinedErrors.rounding} />
                             </div>
                         </div>

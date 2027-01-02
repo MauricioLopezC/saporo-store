@@ -15,7 +15,7 @@ export default function CustomersCreate() {
         <>
             <Head title="Nuevo cliente" />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-2xl space-y-6 p-6">
                 <Heading
                     title="Nuevo cliente"
                     description="Registra un nuevo cliente de la ferretería"
@@ -23,7 +23,7 @@ export default function CustomersCreate() {
 
                 <Form
                     {...CustomerController.store.form()}
-                    className="max-w-lg space-y-5"
+                    className="saporo-card space-y-5 p-6"
                 >
                     {({ errors, processing }) => (
                         <>

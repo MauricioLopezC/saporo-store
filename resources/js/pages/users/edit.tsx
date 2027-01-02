@@ -49,129 +49,141 @@ export default function UsersEdit({
         <>
             <Head title={`Editar — ${user.name}`} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-2xl space-y-6 p-6">
                 <Heading
                     title="Editar usuario"
                     description={`Modificando la cuenta de ${user.name}`}
                 />
 
-                <form onSubmit={submit} className="max-w-lg space-y-5">
-                    <div className="grid gap-2">
-                        <Label htmlFor="name">Nombre completo</Label>
-                        <Input
-                            id="name"
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            required
-                        />
-                        <InputError message={errors.name} />
+                <form onSubmit={submit} className="saporo-card space-y-5 p-6">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label htmlFor="name">Nombre completo</Label>
+                            <Input
+                                id="name"
+                                value={data.name}
+                                onChange={(e) =>
+                                    setData('name', e.target.value)
+                                }
+                                required
+                            />
+                            <InputError message={errors.name} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">Correo electrónico</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                value={data.email}
+                                onChange={(e) =>
+                                    setData('email', e.target.value)
+                                }
+                                required
+                            />
+                            <InputError message={errors.email} />
+                        </div>
                     </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Correo electrónico</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            required
-                        />
-                        <InputError message={errors.email} />
-                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label>Rol</Label>
+                            <Select
+                                value={data.role}
+                                onValueChange={(v) =>
+                                    setData('role', v as App.Enums.UserRole)
+                                }
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {roles.map((role) => (
+                                        <SelectItem
+                                            key={role.value}
+                                            value={role.value}
+                                        >
+                                            {role.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <InputError message={errors.role} />
+                        </div>
 
-                    <div className="grid gap-2">
-                        <Label>Rol</Label>
-                        <Select
-                            value={data.role}
-                            onValueChange={(v) =>
-                                setData('role', v as App.Enums.UserRole)
-                            }
-                        >
-                            <SelectTrigger className="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {roles.map((role) => (
-                                    <SelectItem
-                                        key={role.value}
-                                        value={role.value}
-                                    >
-                                        {role.label}
+                        <div className="grid gap-2">
+                            <Label>Sucursal por defecto</Label>
+                            <Select
+                                value={
+                                    data.default_branch_id !== ''
+                                        ? String(data.default_branch_id)
+                                        : 'none'
+                                }
+                                onValueChange={(v) =>
+                                    setData(
+                                        'default_branch_id',
+                                        v === 'none' ? '' : Number(v),
+                                    )
+                                }
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Sin sucursal por defecto" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">
+                                        Sin sucursal por defecto
                                     </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.role} />
+                                    {branches.map((branch) => (
+                                        <SelectItem
+                                            key={branch.id}
+                                            value={String(branch.id)}
+                                        >
+                                            {branch.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            <InputError message={errors.default_branch_id} />
+                        </div>
                     </div>
 
-                    <div className="grid gap-2">
-                        <Label>Sucursal por defecto</Label>
-                        <Select
-                            value={
-                                data.default_branch_id !== ''
-                                    ? String(data.default_branch_id)
-                                    : 'none'
-                            }
-                            onValueChange={(v) =>
-                                setData(
-                                    'default_branch_id',
-                                    v === 'none' ? '' : Number(v),
-                                )
-                            }
-                        >
-                            <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Sin sucursal por defecto" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">
-                                    Sin sucursal por defecto
-                                </SelectItem>
-                                {branches.map((branch) => (
-                                    <SelectItem
-                                        key={branch.id}
-                                        value={String(branch.id)}
-                                    >
-                                        {branch.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={errors.default_branch_id} />
-                    </div>
-
-                    <div className="space-y-4 rounded-md border p-4">
+                    <div className="space-y-4 rounded-lg border p-4">
                         <p className="text-sm text-muted-foreground">
                             Deja en blanco para mantener la contraseña actual.
                         </p>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Nueva contraseña</Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                value={data.password}
-                                onChange={(e) =>
-                                    setData('password', e.target.value)
-                                }
-                            />
-                            <InputError message={errors.password} />
-                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-2">
+                                <Label htmlFor="password">
+                                    Nueva contraseña
+                                </Label>
+                                <Input
+                                    id="password"
+                                    type="password"
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
+                                />
+                                <InputError message={errors.password} />
+                            </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">
-                                Confirmar contraseña
-                            </Label>
-                            <Input
-                                id="password_confirmation"
-                                type="password"
-                                value={data.password_confirmation}
-                                onChange={(e) =>
-                                    setData(
-                                        'password_confirmation',
-                                        e.target.value,
-                                    )
-                                }
-                            />
+                            <div className="grid gap-2">
+                                <Label htmlFor="password_confirmation">
+                                    Confirmar contraseña
+                                </Label>
+                                <Input
+                                    id="password_confirmation"
+                                    type="password"
+                                    value={data.password_confirmation}
+                                    onChange={(e) =>
+                                        setData(
+                                            'password_confirmation',
+                                            e.target.value,
+                                        )
+                                    }
+                                />
+                            </div>
                         </div>
                     </div>
 

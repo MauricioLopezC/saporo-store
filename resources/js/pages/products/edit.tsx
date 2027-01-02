@@ -49,14 +49,14 @@ export default function ProductsEdit({
         <>
             <Head title={`Editar — ${product.name}`} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-4xl space-y-6 p-6">
                 <Heading
                     title="Editar producto"
                     description={`Modificando "${product.name}"`}
                 />
 
-                <form onSubmit={submit} className="max-w-2xl space-y-5">
-                    <div className="grid grid-cols-2 gap-4">
+                <form onSubmit={submit} className="saporo-card space-y-6 p-6">
+                    <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label htmlFor="sku">SKU *</Label>
                             <Input
@@ -106,7 +106,7 @@ export default function ProductsEdit({
                         <InputError message={errors.description} />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid gap-4 sm:grid-cols-3">
                         <div className="grid gap-2">
                             <Label htmlFor="price">Precio de venta *</Label>
                             <Input
@@ -165,7 +165,7 @@ export default function ProductsEdit({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label>Categoría *</Label>
                             <Select
@@ -192,13 +192,21 @@ export default function ProductsEdit({
                         <div className="grid gap-2">
                             <Label>Proveedor</Label>
                             <Select
-                                value={data.supplier_id}
-                                onValueChange={(v) => setData('supplier_id', v)}
+                                value={data.supplier_id || 'none'}
+                                onValueChange={(v) =>
+                                    setData(
+                                        'supplier_id',
+                                        v === 'none' ? '' : v,
+                                    )
+                                }
                             >
                                 <SelectTrigger className="w-full">
                                     <SelectValue placeholder="Sin proveedor" />
                                 </SelectTrigger>
                                 <SelectContent>
+                                    <SelectItem value="none">
+                                        Sin proveedor
+                                    </SelectItem>
                                     {suppliers.map((sup) => (
                                         <SelectItem
                                             key={sup.id}

@@ -14,6 +14,13 @@ import type { SalePaymentForm } from '@/components/sale-payments-section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 export default function SalesEdit({
     sale,
@@ -125,41 +132,41 @@ export default function SalesEdit({
         put(SaleController.update.url(sale));
     }
 
-    const selectClass =
-        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 w-full';
-
     return (
         <>
             <Head title={`Editar — ${sale.sale_number}`} />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-5xl space-y-6 p-6">
                 <Heading
                     title="Editar venta"
                     description={`Modificando ${sale.sale_number}`}
                 />
 
-                <form onSubmit={submit} className="max-w-2xl space-y-6">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                <form onSubmit={submit} className="space-y-6">
+                    <div className="saporo-card grid gap-5 p-5 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label htmlFor="status">Estado</Label>
-                            <select
-                                id="status"
+                            <Select
                                 value={data.status}
-                                onChange={(e) =>
-                                    setData(
-                                        'status',
-                                        e.target.value as App.Enums.SaleStatus,
-                                    )
+                                onValueChange={(v) =>
+                                    setData('status', v as App.Enums.SaleStatus)
                                 }
                                 disabled={sale.status === 'CANCELLED'}
-                                className={selectClass}
                             >
-                                {availableStatuses.map((s) => (
-                                    <option key={s.value} value={s.value}>
-                                        {s.label}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger id="status" className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {availableStatuses.map((s) => (
+                                        <SelectItem
+                                            key={s.value}
+                                            value={s.value}
+                                        >
+                                            {s.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.status} />
                         </div>
 

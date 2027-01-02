@@ -1,14 +1,23 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { PlusIcon, Trash2Icon } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { useMemo } from 'react';
 import StockTransferController, {
     index as transfersIndex,
 } from '@/actions/App/Http/Controllers/Inventory/StockTransferController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import SearchableSelect from '@/components/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 type TransferItemRow = {
     product_id: string;
@@ -36,6 +45,16 @@ export default function StockTransferCreate({
         notes: '',
         items: [{ product_id: '', quantity: '1' }],
     });
+
+    const productOptions = useMemo(
+        () =>
+            products.map((p) => ({
+                value: String(p.id),
+                label: p.name,
+                sublabel: p.sku,
+            })),
+        [products],
+    );
 
     function addItem() {
         setData('items', [...data.items, { product_id: '', quantity: '1' }]);
@@ -74,36 +93,47 @@ export default function StockTransferCreate({
         <>
             <Head title="Nueva transferencia de stock" />
 
-            <div className="space-y-6 p-6">
+            <div className="mx-auto w-full max-w-4xl space-y-6 p-6">
                 <Heading
                     title="Nueva transferencia entre sucursales"
                     description="Descuenta stock en la sucursal de origen y lo acredita atómicamente en la sucursal de destino"
                 />
 
-                <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+                <form
+                    onSubmit={handleSubmit}
+                    className="saporo-card space-y-6 p-6"
+                >
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
                             <Label htmlFor="from_branch_id">
                                 Sucursal origen
                             </Label>
-                            <select
-                                id="from_branch_id"
+                            <Select
                                 value={data.from_branch_id}
-                                onChange={(e) =>
-                                    setData('from_branch_id', e.target.value)
+                                onValueChange={(v) =>
+                                    setData('from_branch_id', v)
                                 }
-                                required
-                                className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                             >
-                                <option value="">
-                                    Selecciona sucursal origen
-                                </option>
-                                {branches.map((branch) => (
-                                    <option key={branch.id} value={branch.id}>
-                                        {branch.name}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger
+                                    id="from_branch_id"
+                                    className="w-full"
+                                    aria-invalid={Boolean(
+                                        errors.from_branch_id,
+                                    )}
+                                >
+                                    <SelectValue placeholder="Seleccioná sucursal origen" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {branches.map((branch) => (
+                                        <SelectItem
+                                            key={branch.id}
+                                            value={String(branch.id)}
+                                        >
+                                            {branch.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.from_branch_id} />
                         </div>
 
@@ -111,24 +141,30 @@ export default function StockTransferCreate({
                             <Label htmlFor="to_branch_id">
                                 Sucursal destino
                             </Label>
-                            <select
-                                id="to_branch_id"
+                            <Select
                                 value={data.to_branch_id}
-                                onChange={(e) =>
-                                    setData('to_branch_id', e.target.value)
+                                onValueChange={(v) =>
+                                    setData('to_branch_id', v)
                                 }
-                                required
-                                className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
                             >
-                                <option value="">
-                                    Selecciona sucursal destino
-                                </option>
-                                {branches.map((branch) => (
-                                    <option key={branch.id} value={branch.id}>
-                                        {branch.name}
-                                    </option>
-                                ))}
-                            </select>
+                                <SelectTrigger
+                                    id="to_branch_id"
+                                    className="w-full"
+                                    aria-invalid={Boolean(errors.to_branch_id)}
+                                >
+                                    <SelectValue placeholder="Seleccioná sucursal destino" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {branches.map((branch) => (
+                                        <SelectItem
+                                            key={branch.id}
+                                            value={String(branch.id)}
+                                        >
+                                            {branch.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                             <InputError message={errors.to_branch_id} />
                         </div>
                     </div>
@@ -156,7 +192,7 @@ export default function StockTransferCreate({
                             {data.items.map((item, index) => (
                                 <div
                                     key={index}
-                                    className="grid items-start gap-3 rounded-md border border-border p-3 sm:grid-cols-[1fr_140px_auto]"
+                                    className="grid items-start gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_140px_auto]"
                                 >
                                     <div className="grid gap-1.5">
                                         <Label
@@ -164,32 +200,25 @@ export default function StockTransferCreate({
                                         >
                                             Producto
                                         </Label>
-                                        <select
+                                        <SearchableSelect
                                             id={`item-product-${index}`}
+                                            options={productOptions}
                                             value={item.product_id}
-                                            onChange={(e) =>
+                                            onValueChange={(v) =>
                                                 updateItem(
                                                     index,
                                                     'product_id',
-                                                    e.target.value,
+                                                    v,
                                                 )
                                             }
-                                            required
-                                            className="rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-                                        >
-                                            <option value="">
-                                                Selecciona un producto
-                                            </option>
-                                            {products.map((product) => (
-                                                <option
-                                                    key={product.id}
-                                                    value={product.id}
-                                                >
-                                                    [{product.sku}]{' '}
-                                                    {product.name}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            placeholder="Seleccioná un producto"
+                                            searchPlaceholder="Buscar por nombre o SKU..."
+                                            aria-invalid={Boolean(
+                                                errorMap[
+                                                    `items.${index}.product_id`
+                                                ],
+                                            )}
+                                        />
                                         <InputError
                                             message={
                                                 errorMap[

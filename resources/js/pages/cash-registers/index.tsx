@@ -25,6 +25,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 function formatMoney(value: string | number | null | undefined): string {
     const num = Number(value ?? 0);
@@ -143,9 +150,6 @@ export default function CashRegistersIndex({
         Number(activeRegister?.summary?.total_withdrawals ?? 0) +
         Number(activeRegister?.summary?.total_refunds ?? 0);
 
-    const selectClass =
-        'rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2';
-
     return (
         <>
             <Head title="Caja diaria" />
@@ -153,7 +157,7 @@ export default function CashRegistersIndex({
             <div className="space-y-6 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
+                        <h1 className="font-heading text-xl font-semibold tracking-tight">
                             Caja diaria
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -162,18 +166,32 @@ export default function CashRegistersIndex({
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                        <select
-                            value={selectedBranchId ?? ''}
-                            onChange={(e) => handleBranchChange(e.target.value)}
-                            className={selectClass}
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Select
+                            value={
+                                selectedBranchId !== null
+                                    ? String(selectedBranchId)
+                                    : ''
+                            }
+                            onValueChange={handleBranchChange}
                         >
-                            {branches.map((branch) => (
-                                <option key={branch.id} value={branch.id}>
-                                    {branch.name}
-                                </option>
-                            ))}
-                        </select>
+                            <SelectTrigger
+                                aria-label="Seleccionar sucursal"
+                                className="w-48"
+                            >
+                                <SelectValue placeholder="Seleccioná sucursal" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {branches.map((branch) => (
+                                    <SelectItem
+                                        key={branch.id}
+                                        value={String(branch.id)}
+                                    >
+                                        {branch.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
 
                         {activeRegister && (
                             <>
@@ -415,7 +433,7 @@ export default function CashRegistersIndex({
                     </div>
                 ) : (
                     /* Formulario de apertura de caja */
-                    <div className="max-w-lg rounded-md border p-6">
+                    <div className="saporo-card mx-auto w-full max-w-xl p-6">
                         <div className="mb-4 flex items-center gap-2">
                             <UnlockIcon className="h-5 w-5 text-muted-foreground" />
                             <div>
@@ -660,23 +678,29 @@ export default function CashRegistersIndex({
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
                                 <Label htmlFor="movement_type">Tipo *</Label>
-                                <select
-                                    id="movement_type"
+                                <Select
                                     value={movementForm.data.type}
-                                    onChange={(e) =>
-                                        movementForm.setData(
-                                            'type',
-                                            e.target.value,
-                                        )
+                                    onValueChange={(value) =>
+                                        movementForm.setData('type', value)
                                     }
-                                    className={`${selectClass} w-full`}
                                 >
-                                    {manualMovementTypes.map((t) => (
-                                        <option key={t.value} value={t.value}>
-                                            {t.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id="movement_type"
+                                        className="w-full"
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {manualMovementTypes.map((t) => (
+                                            <SelectItem
+                                                key={t.value}
+                                                value={t.value}
+                                            >
+                                                {t.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError
                                     message={movementForm.errors.type}
                                 />
@@ -684,23 +708,32 @@ export default function CashRegistersIndex({
 
                             <div className="grid gap-2">
                                 <Label htmlFor="movement_method">Medio *</Label>
-                                <select
-                                    id="movement_method"
+                                <Select
                                     value={movementForm.data.payment_method}
-                                    onChange={(e) =>
+                                    onValueChange={(value) =>
                                         movementForm.setData(
                                             'payment_method',
-                                            e.target.value,
+                                            value,
                                         )
                                     }
-                                    className={`${selectClass} w-full`}
                                 >
-                                    {paymentMethods.map((m) => (
-                                        <option key={m.value} value={m.value}>
-                                            {m.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    <SelectTrigger
+                                        id="movement_method"
+                                        className="w-full"
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {paymentMethods.map((m) => (
+                                            <SelectItem
+                                                key={m.value}
+                                                value={m.value}
+                                            >
+                                                {m.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError
                                     message={movementForm.errors.payment_method}
                                 />
